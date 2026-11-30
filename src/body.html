@@ -168,7 +168,7 @@ function seedTemplates(){
 function seed(){
   let old={};try{old=JSON.parse(localStorage.getItem('cap-objectifs-v1')||'{}').settings||{}}catch(e){}
   return {v:1,settings:{name:old.name||'',onboarded:0,reading:{on:false,label:'Lecture',min:10},supps:false,height:null,startWeight:null,targetWeight:null,targetDate:'',kcalTarget:null,protTarget:null,
-    countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
+    countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
     apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',career:{goal:5,relance:7}},
     days:{},workouts:[],templates:seedTemplates(),weekly:{},active:null,foods:[],jobs:[],events:[],contacts:[],todos:[],notes:[],fin:{tx:[],plans:[],goals:[],inv:[],budget:null}};
 }
@@ -183,6 +183,7 @@ if(db.settings.trainTime==null)db.settings.trainTime='';
 if(db.settings.payOn==null)db.settings.payOn=false;
 if(!db.settings.agShare)db.settings.agShare={};
 if(!db.settings.guide)db.settings.guide={hide:{},seen:{}};
+if(!db.settings.vac)db.settings.vac=[];
 if(db.settings.lastBackup==null)db.settings.lastBackup='';
 if(!db.settings.goalFix&&db.fin){(db.fin.goals||[]).forEach(g=>{if((g.hist||[]).length){const h=g.hist.slice().sort((a,b)=>String(a.d).localeCompare(String(b.d)));let v=0;h.forEach(x=>{v=Math.max(0,v+(+x.amt||0))});v=Math.round(v*100)/100;if(Math.abs(v-(g.saved||0))>=0.01)g.hist.push({d:new Date().toLocaleDateString('sv'),amt:Math.round(((g.saved||0)-v)*100)/100,adj:true});}});db.settings.goalFix=1;writeLocal()}
 /* suivis personnels (sans sucre, ballonnements) : gardés pour les journaux déjà utilisés, éteints pour les nouveaux */
@@ -243,12 +244,13 @@ const hasSugar=d=>{const D=peekDay(d);return D.meals.some(m=>m.sugar)||!!D.eveni
 const sugarFree=d=>eveningDone(d)&&!hasSugar(d);
 /* séries avec joker : 1 jour non rempli par semaine (lundi-dimanche) ne casse pas la série, jamais deux jours manqués de suite.
    ok(d) = jour réussi ; miss(d) = jour simplement non rempli (rattrapable). Le jour du joker ne s'ajoute pas au compteur. */
+const isVac=d=>(st().vac||[]).some(v=>d>=v.from&&d<=v.to);
 function runStreak(ok,miss){const t=TODAY();let d=ok(t)?t:addDays(t,-1),n=0,prev=false;const used=new Set();
-  for(let k=0;k<9999;k++){if(ok(d)){n++;prev=false}else{const w=weekStart(d);if(!miss(d)||prev||used.has(w))break;used.add(w);prev=true}d=addDays(d,-1)}
+  for(let k=0;k<9999;k++){if(isVac(d)&&!ok(d)){d=addDays(d,-1);continue}if(ok(d)){n++;prev=false}else{const w=weekStart(d);if(!miss(d)||prev||used.has(w))break;used.add(w);prev=true}d=addDays(d,-1)}
   return n}
 const jokerWeek=()=>{const ws=weekStart(TODAY());for(let d=ws;d<TODAY();d=addDays(d,1))if(!morningDone(d)&&!eveningDone(d))return d;return null};
 function sugarStreak(){const t=TODAY();if(hasSugar(t))return 0;return runStreak(sugarFree,d=>!hasSugar(d)&&!eveningDone(d))}
-function sugarBest(){const ds=Object.keys(db.days).sort();if(!ds.length)return 0;let best=0,cur=0,d=ds[0];const end=TODAY();while(d<=end){if(sugarFree(d)){cur++;best=Math.max(best,cur)}else if(d!==end)cur=0;d=addDays(d,1)}return best}
+function sugarBest(){const ds=Object.keys(db.days).sort();if(!ds.length)return 0;let best=0,cur=0,d=ds[0];const end=TODAY();while(d<=end){if(sugarFree(d)){cur++;best=Math.max(best,cur)}else if(d!==end&&!isVac(d))cur=0;d=addDays(d,1)}return best}
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.5 2c.4 3-1.3 4.8-2.8 6.4C8.1 10.1 6.5 11.8 6.5 14.6 6.5 18.7 9 22 12.6 22c3.7 0 6-2.8 6-6.6 0-2.9-1.4-4.7-2.5-6-.2 1.5-.8 2.6-1.8 3.2.3-3.6-.4-7.6-1.8-10.6Z"/></svg>';
 function streak(){return runStreak(d=>morningDone(d)||eveningDone(d),()=>true)}
 function weekStats(ref){
@@ -695,9 +697,9 @@ Placements : ${F.inv.map(a=>`${a.name} (${a.type}) valeur ${eur(invVal(a))}, ver
   return `${rd?.on?`Lecture chronométrée « ${rd.label} » (${rd.min} min) : faite ${Array.from({length:7},(_,k)=>addDays(TODAY(),-k)).filter(readDone).length} jours sur 7.\n`:''}${N.length} notes. Étiquettes : ${tags.join(', ')||'aucune'}.
 Notes (récentes d’abord, texte complet pour les plus récentes) :
 ${(()=>{let budget=60000;return N.slice(0,80).map(n=>{const full=String(n.body||''),txt=budget>0?full.slice(0,4000):cut(full,200);budget-=txt.length;return `--- « ${n.title} » [id ${n.id}${(n.tags||[]).length?' ; #'+n.tags.join(' #'):''} ; liens vers : ${brOut(n).join(', ')||'-'} ; citée par : ${brBack(n).map(x=>x.title).join(', ')||'-'}${(n.media||[]).length?' ; '+n.media.length+' média(s)':''}]\n${txt}${txt.length<full.length?' […]':''}`}).join('\n')})()||'aucune'}`},
- central(){const t=TODAY(),{today,soon}=agendaItems(),strip=x=>String(x).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+ central(){const vacs=(st().vac||[]).slice(-3).map(v=>v.from+' → '+v.to).join(', ');const t=TODAY(),{today,soon}=agendaItems(),strip=x=>String(x).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
   const F=fin(),m=monthKey(t),out=sum(F.tx.filter(x=>monthKey(x.date)===m&&spend(x)).map(x=>x.amount)),a7=lastWeightAvg(),s=st();
-  const txt=`Domaines suivis : ${AREA_PICK.filter(a=>areaOn(a[0])).map(a=>a[1]).join(', ')}.
+  const txt=`${vacs?'Vacances récentes (jours sans suivi, normal) : '+vacs+'.\n':''}Domaines suivis : ${AREA_PICK.filter(a=>areaOn(a[0])).map(a=>a[1]).join(', ')}.
 Agenda d’aujourd’hui : ${today.map(o=>strip(o.title)+(o.time?' à '+o.time:'')+' ('+(COACH_DOMS[o.area]||'agenda')+(o.late?', en retard':'')+')').join(' ; ')||'rien'}
 Prochains jours : ${soon.map(o=>o.day+' '+strip(o.title)+(o.time?' '+o.time:'')+' ('+(COACH_DOMS[o.area]||'agenda')+')').join(' ; ')||'rien'}
 Agenda Google (rendez-vous fixes, 14 jours) : ${gcalItems(t,addDays(t,14)).map(x=>`${x.d} ${x.allDay?'journée':x.time+(x.end?'-'+x.end:'')} ${x.title}${x.loc?' ('+x.loc+')':''}`).join(' ; ')||'aucun ou non connecté'}
@@ -814,6 +816,23 @@ function cleanPlan(p){if(!p||p==='bad')return null;const T=todos(),byId=new Map(
   const remove=(p.remove||[]).filter(id=>byId.has(id)&&!byId.get(id).done);
   return changes.length||add.length||remove.length?{changes,add,remove}:null}
 const pwhen=(d,t)=>d?(whenDay(d)+(t?' '+t:'')):(t||'sans échéance');
+/* ---------- retour de vacances : tout ce qui est en retard est remis à jour d'un coup ---------- */
+function backlog(){const t=TODAY(),y=addDays(t,-1),F=fin();
+  const missed=Array.from({length:30},(_,k)=>addDays(t,-k-1)).filter(d=>areaOn('forme')&&!isVac(d)&&!morningDone(d)&&!eveningDone(d)).length;
+  return {missed,late:todos().filter(x=>!x.done&&x.due&&dueLast(x)<t),pay:upcoming(addDays(t,-60),y).filter(({p})=>!pIn(p)),rel:jobs().filter(relanceDue),ct:contacts().filter(x=>x.next&&x.next<t)}}
+function vacAuto(){if(st().vacFix1)return false;st().vacFix1=1;const t=TODAY(),done=d=>morningDone(d)||eveningDone(d)||isVac(d);
+  let from=addDays(t,-1),k=0;while(k<90&&!done(addDays(from,-1))){from=addDays(from,-1);k++}
+  const hasHist=Object.keys(db.days||{}).some(d=>d<from),gap=diff(from,t);
+  if(!hasHist||gap<3){writeLocal();return false}
+  vacApply({from,to:addDays(t,-1),vtd:'today'},true);return true}
+function vacApply(v,quiet){const t=TODAY(),from=v.from&&v.from<=t?v.from:'',to=v.to&&v.to<t?v.to:addDays(t,-1);let n=0;
+  if(from&&from<=to){const V=st().vac||(st().vac=[]);V.push({from,to});st().vac=V.filter((x,i,a)=>a.findIndex(y=>y.from===x.from&&y.to===x.to)===i).slice(-20)}
+  const b=backlog(),ch=v.vtd||'today';
+  b.late.forEach(x=>{if(x.rep){let d=x.due;while(d<t)d=stepDue(d,x.rep,x.dom);x.due=d;n++}else if(ch==='del'){if(x.with?.length||x.busyFor?.length)invDrop(x.id);db.todos=todos().filter(y=>y!==x);n++}else if(ch==='today'){x.due=t;x.dueEnd='';n++}});
+  b.pay.forEach(({p,d})=>{(p.paid||(p.paid=[])).push(d);n++});
+  b.rel.forEach(j=>{j.snz=t;n++});
+  b.ct.forEach(x=>{x.next='';n++});
+  save();if(quiet)return n;closeSheet();refreshAll();hud(`Bon retour ! ${n} élément${n>1?'s':''} remis à jour`)}
 /* ================= guide de prise en main : carte « Bien démarrer » par section + page Guide ================= */
 const gSeen=k=>!!st().guide?.seen?.[k],gMark=k=>{const g=st().guide||(st().guide={hide:{},seen:{}});if(!g.seen[k]){g.seen[k]=1;save()}};
 const anyDay=f=>Object.values(db.days||{}).some(f);
@@ -1166,7 +1185,7 @@ function asheet(caption,items){
    <div class="group"><button class="cell tap cancel" data-act="closeSheet">Annuler</button></div></div></div>`}
 function closeSheet(now){setTimeout(()=>{const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y)},260);const s=$('#layer .scrim');if(!s)return;if(now||matchMedia('(prefers-reduced-motion: reduce)').matches){$('#layer').innerHTML='';return}s.classList.add('out');setTimeout(()=>{if($('#layer .scrim.out'))$('#layer').innerHTML=''},220)}
 
-function catchUps(){const out=[];for(const k of [1,2]){const d=addDays(TODAY(),-k);if(!morningDone(d))out.push({d,what:'morning',label:'Réveil'});if(!eveningDone(d))out.push({d,what:'evening',label:'Soir'})}return out}
+function catchUps(){const out=[];for(const k of [1,2]){const d=addDays(TODAY(),-k);if(isVac(d))continue;if(!morningDone(d))out.push({d,what:'morning',label:'Réveil'});if(!eveningDone(d))out.push({d,what:'evening',label:'Soir'})}return out}
 function catchUpMenu(){const c=catchUps(),y=addDays(TODAY(),-1),y2=addDays(TODAY(),-2);
   asheet('Compléter un jour passé : il comptera dans tes séries.',[...c.map(x=>({label:`${x.label} · ${x.d===y?'hier':fday(x.d)}`,act:x.what==='morning'?'pastMorning':'pastEvening',data:{d:x.d}})),
     {label:'Repas · hier',act:'pastMeal',data:{d:y}},{label:'Repas · '+fday(y2),act:'pastMeal',data:{d:y2}},{label:'Séance faite un autre jour',act:'pastWorkout'}])}
@@ -1532,7 +1551,7 @@ const IVKIND=[['tel','Téléphone'],['visio','Visio'],['place','Sur place']];
 const jobs=()=>db.jobs||(db.jobs=[]);
 const car=()=>st().career||(st().career={goal:5,relance:7});
 const jobOpen=j=>j.status==='envoyee'||j.status==='entretien';
-const lastContact=j=>[j.date,...(j.relances||[])].filter(Boolean).sort().pop()||TODAY();
+const lastContact=j=>[j.date,j.snz,...(j.relances||[])].filter(Boolean).sort().pop()||TODAY();
 const relanceDue=j=>j.status==='envoyee'&&diff(lastContact(j),TODAY())>=car().relance;
 const weekApps=(ref=TODAY())=>{const ws=weekStart(ref);return jobs().filter(j=>j.date>=ws&&j.date<=addDays(ws,6)).length};
 const ivUpcoming=()=>jobs().filter(jobOpen).flatMap(j=>(j.interviews||[]).filter(i=>i.date>=TODAY()).map(i=>({j,i}))).sort((a,b)=>(a.i.date+(a.i.time||'')).localeCompare(b.i.date+(b.i.time||'')));
@@ -2602,6 +2621,7 @@ async function cloudStart(user){
   const mine=!db.owner||db.owner===user.id;
   const changed=await cloudPull(false);
   if(!mine&&!changed){db=seed();db.owner=user.id;writeLocal()}
+  try{if(vacAuto())hud('Bon retour ! Ton retard des vacances est remis à jour')}catch(e){}
   hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();
   if(!st().onboarded)showWelcome()}
 async function cloudBoot(){
