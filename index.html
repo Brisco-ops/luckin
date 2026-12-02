@@ -1756,6 +1756,11 @@ function vacAuto(){if(st().vacFix1)return false;st().vacFix1=1;const t=TODAY(),d
   const hasHist=Object.keys(db.days||{}).some(d=>d<from),gap=diff(from,t);
   if(!hasHist||gap<3){writeLocal();return false}
   vacApply({from,to:addDays(t,-1),vtd:'today'},true);return true}
+/* remise à zéro demandée par Fabrice après ses vacances (2 déc. 2026) : séries gardées (jours sans rituel jusqu'à hier = vacances),
+   tâches en retard supprimées, reste du retard remis à jour. Une seule fois, et seulement sur son compte (il a déjà des vacances enregistrées). */
+function lateReset1(){const s0=st();if(s0.lateFix1||s0.name!=='Fabrice'||!(s0.vac||[]).length)return false;s0.lateFix1=1;
+  const t=TODAY(),done=d=>morningDone(d)||eveningDone(d)||isVac(d);let from=t,k=0;while(k<90&&!done(addDays(from,-1))){from=addDays(from,-1);k++}
+  vacApply({from:from<t?from:'',to:addDays(t,-1),vtd:'del'},true);return true}
 function vacApply(v,quiet){const t=TODAY(),from=v.from&&v.from<=t?v.from:'',to=v.to&&v.to<t?v.to:addDays(t,-1);let n=0;
   if(from&&from<=to){const V=st().vac||(st().vac=[]);V.push({from,to});st().vac=V.filter((x,i,a)=>a.findIndex(y=>y.from===x.from&&y.to===x.to)===i).slice(-20)}
   const b=backlog(),ch=v.vtd||'today';
@@ -3492,10 +3497,10 @@ async function cloudFlush(){
     /* quelqu'un (un autre appareil) a-t-il écrit depuis notre dernier état commun ? alors on fusionne avant d'envoyer */
     {const h=await sb.from('user_data').select('mod:data->mod').eq('user_id',me).maybeSingle();const rm=+(h.data?.mod||0);
       if(!h.error&&rm&&rm>A.base&&rm!==db.mod){const f=await sb.from('user_data').select('data').eq('user_id',me).maybeSingle();const R=f.data?.data;
-        if(R?.settings){const key=st().apiKey;db=mergeDb(db,R);db.settings.apiKey=key||'';db.owner=me;db.mod=Math.max(Date.now(),rm+1);writeLocal();A.merged=true}}}
-    const sentMod=db.mod;
+        if(R?.settings){const key=st().apiKey;db=mergeDb(db,R);setBase(rm,R);db.settings.apiKey=key||'';db.owner=me;db.mod=Math.max(Date.now(),rm+1);writeLocal();A.merged=true}}}
+    const sentMod=db.mod,sentIds=JSON.parse(JSON.stringify({todos:db.todos,events:db.events,contacts:db.contacts,jobs:db.jobs,notes:db.notes,workouts:db.workouts,templates:db.templates,fin:db.fin,days:db.days}));
     const r=await sb.from('user_data').upsert({user_id:me,data:cloudCopy(),updated_at:new Date().toISOString()});if(r.error)throw r.error;
-    setBase(sentMod);A.remoteN=dataCount(db);A.force=false;A.guarded=false;agPush(false);if(A.merged){A.merged=false;refreshAll()}
+    setBase(sentMod,sentIds);A.remoteN=dataCount(db);A.force=false;A.guarded=false;agPush(false);if(A.merged){A.merged=false;refreshAll()}
     const t=TODAY();const rows=Array.from({length:7},(_,k)=>shareRow(addDays(t,-k)));
     const r2=await sb.from('daily_share').upsert(rows,{onConflict:'user_id,day'});if(r2.error)throw r2.error;
     const nm=st().name||'';if(A.sentName!==nm){const r3=await sb.from('profiles').upsert({id:me,name:nm});if(!r3.error)A.sentName=nm}
@@ -3511,22 +3516,29 @@ document.addEventListener('visibilitychange',()=>{if(!A.user)return;
 /* plusieurs appareils (téléphone + ordinateur) : une page restée ouverte récupère les changements faits ailleurs */
 setInterval(()=>{if(A.user&&document.visibilityState==='visible')cloudPull(true).then(ch=>{if(ch)refreshAll();payPull()})},60e3);
 
-const blankLocal=()=>!Object.keys(db.days).length&&!db.workouts.length;
+const blankLocal=()=>dataCount(db)===0; /* vraiment vide (aucun jour, séance, tâche, note, opération…) */
 /* Récupère les données du compte. Renvoie true si les données locales ont été remplacées. */
 /* ---------- synchro sans perte : fusion quand les deux côtés ont changé ----------
    A.base = version (mod) du dernier état commun avec le compte. Si le téléphone ET le compte ont changé depuis, on fusionne
    (repas, séances, tâches, notes, opérations… réunis par identifiant) au lieu de garder l'un et jeter l'autre. */
-const BASEK=K+':base';A.base=(()=>{try{return +localStorage.getItem(BASEK)||0}catch(e){return 0}})();
-const setBase=m=>{A.base=m||0;try{localStorage.setItem(BASEK,String(A.base))}catch(e){}};
-function mergeById(L=[],R=[],stamp){const m=new Map();(R||[]).forEach(x=>x&&x.id!=null&&m.set(x.id,x));(L||[]).forEach(x=>{if(!x||x.id==null)return;const y=m.get(x.id);m.set(x.id,y&&stamp&&(y[stamp]||0)>(x[stamp]||0)?y:x)});
+const BASEK=K+':base',BIDK=K+':baseIds';A.base=(()=>{try{return +localStorage.getItem(BASEK)||0}catch(e){return 0}})();
+/* identifiants présents au dernier état commun : sert à reconnaître une suppression (absent d'un côté, présent avant) d'un ajout (nouveau) */
+const idsOf=d=>{const o=[];if(!d)return o;['todos','events','contacts','jobs','notes','workouts','templates'].forEach(k=>(d[k]||[]).forEach(x=>x&&x.id!=null&&o.push(k+':'+x.id)));
+  const f=d.fin||{};['tx','plans','goals','inv','accounts'].forEach(k=>(f[k]||[]).forEach(x=>x&&x.id!=null&&o.push('fin.'+k+':'+x.id)));
+  Object.values(d.days||{}).forEach(D=>(D.meals||[]).forEach(m=>m&&m.id!=null&&o.push('meal:'+m.id)));return o};
+let BASEIDS=(()=>{try{return new Set(JSON.parse(localStorage.getItem(BIDK)||'[]'))}catch(e){return new Set()}})();
+const setBase=(m,d)=>{A.base=m||0;try{localStorage.setItem(BASEK,String(A.base))}catch(e){}if(d){BASEIDS=new Set(idsOf(d));try{localStorage.setItem(BIDK,JSON.stringify([...BASEIDS]))}catch(e){}}};
+function mergeById(L=[],R=[],stamp,pre){const m=new Map(),lid=new Set((L||[]).filter(x=>x&&x.id!=null).map(x=>x.id)),rid=new Set((R||[]).filter(x=>x&&x.id!=null).map(x=>x.id)),was=id=>pre&&BASEIDS.has(pre+':'+id);
+  (R||[]).forEach(x=>{if(!x||x.id==null)return;if(!lid.has(x.id)&&was(x.id))return;/* supprimé ici depuis le dernier état commun */m.set(x.id,x)});
+  (L||[]).forEach(x=>{if(!x||x.id==null)return;if(!rid.has(x.id)&&was(x.id))return;/* supprimé sur l'autre appareil */const y=m.get(x.id);m.set(x.id,y&&stamp&&(y[stamp]||0)>(x[stamp]||0)?y:x)});
   const extra=(L||[]).filter(x=>x&&x.id==null);return [...m.values(),...extra]}
 function mergeDb(L,R){const o=JSON.parse(JSON.stringify(L)),r=JSON.parse(JSON.stringify(R));
   o.days=Object.assign({},r.days||{});Object.entries(L.days||{}).forEach(([d,D])=>{const x=r.days?.[d];if(!x){o.days[d]=D;return}
-    const y=Object.assign({},x,D);y.meals=mergeById(D.meals,x.meals);if(!D.morning&&x.morning)y.morning=x.morning;else if(D.morning&&x.morning)y.morning=Object.assign({},x.morning,D.morning);
+    const y=Object.assign({},x,D);y.meals=mergeById(D.meals,x.meals,null,'meal');if(!D.morning&&x.morning)y.morning=x.morning;else if(D.morning&&x.morning)y.morning=Object.assign({},x.morning,D.morning);
     if(!D.evening&&x.evening)y.evening=x.evening;else if(D.evening&&x.evening)y.evening=Object.assign({},x.evening,D.evening);o.days[d]=y});
-  ['workouts','templates','jobs','events','contacts','todos'].forEach(k=>o[k]=mergeById(L[k],r[k]));o.notes=mergeById(L.notes,r.notes,'updated');
+  ['workouts','templates','jobs','events','contacts','todos'].forEach(k=>o[k]=mergeById(L[k],r[k],null,k));o.notes=mergeById(L.notes,r.notes,'updated','notes');
   o.weekly=Object.assign({},r.weekly||{},L.weekly||{});o.foods=[...new Set([...(L.foods||[]),...(r.foods||[])])].slice(0,40);
-  const lf=L.fin||{},rf=r.fin||{};o.fin=Object.assign({},rf,lf);['tx','plans','goals','inv','accounts'].forEach(k=>o.fin[k]=mergeById(lf[k],rf[k]));o.fin.tx.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const lf=L.fin||{},rf=r.fin||{};o.fin=Object.assign({},rf,lf);['tx','plans','goals','inv','accounts'].forEach(k=>o.fin[k]=mergeById(lf[k],rf[k],null,'fin.'+k));o.fin.tx.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   return o}
 async function cloudPull(onlyIfNewer){
   if(!sb||!A.user)return false;
@@ -3536,11 +3548,11 @@ async function cloudPull(onlyIfNewer){
   const mine=!db.owner||db.owner===A.user.id;const remote=res.data?.data;if(remote&&mine)A.remoteN=dataCount(remote);
   if(remote&&remote.settings){
     /* appareil jamais relié à un compte (ex. ordinateur) qui se connecte à un compte existant : le compte gagne, pour ne jamais écraser le téléphone */
-    const adopt=()=>{const key=mine?st().apiKey:'';db=remote;db.settings.apiKey=key||'';db.owner=A.user.id;writeLocal();setBase(remote.mod);return true};
+    const adopt=()=>{const key=mine?st().apiKey:'';db=remote;db.settings.apiKey=key||'';db.owner=A.user.id;writeLocal();setBase(remote.mod,remote);return true};
     if(!mine||(!db.owner&&!onlyIfNewer)||blankLocal())return adopt();
-    const rm=remote.mod||0,lm=db.mod||0;if(rm===lm){setBase(rm);return false}
+    const rm=remote.mod||0,lm=db.mod||0;if(rm===lm){setBase(rm,remote);return false}
     const remoteChanged=rm>A.base,localChanged=lm>A.base;
-    if(remoteChanged&&localChanged){/* les deux ont bougé : on réunit tout, puis on renvoie le résultat */const key=st().apiKey;db=mergeDb(db,remote);db.settings.apiKey=key||'';db.owner=A.user.id;db.mod=Math.max(Date.now(),rm+1);writeLocal();cloudQueue();return true}
+    if(remoteChanged&&localChanged){/* les deux ont bougé : on réunit tout, puis on renvoie le résultat */const key=st().apiKey;db=mergeDb(db,remote);db.settings.apiKey=key||'';db.owner=A.user.id;db.mod=Math.max(Date.now(),rm+1);setBase(rm,remote);writeLocal();cloudQueue();return true}
     if(remoteChanged)return adopt();
     return false}
   if(onlyIfNewer)return false;
@@ -3553,6 +3565,7 @@ async function cloudStart(user){
   const changed=await cloudPull(false);
   if(!mine&&!changed){db=seed();db.owner=user.id;writeLocal()}
   try{if(vacAuto())hud('Bon retour ! Ton retard des vacances est remis à jour')}catch(e){}
+  try{if(lateReset1())hud('C’est reparti : séries gardées, retards supprimés')}catch(e){}
   hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();
   if(!st().onboarded)showWelcome()}
 async function cloudBoot(){
