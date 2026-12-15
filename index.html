@@ -962,6 +962,7 @@ const LOC=LANG==='en'?'en-GB':'fr-FR';
 const T=(fr,en)=>LANG==='en'?en:fr;
 const EN=new Map(Object.entries({
  // accueil, barre, sections
+ 'Famille':'Family','Note (score)':'Score','Statut pipeline':'Pipeline status','Pipeline':'Pipeline','Renseignés par le pipeline. Lecture seule.':'Filled in by the pipeline. Read-only.','Revenir à l’ancien stockage de la Carrière':'Go back to the old Career storage','Utiliser le nouveau stockage de la Carrière':'Use the new Career storage','Revenir à l’ancien stockage':'Go back to the old storage',
  'Accueil':'Home','Bonjour':'Hello','Ton coach':'Your coach','Il voit tout, anticipe et s’appuie sur tes coachs spécialisés':'Sees everything, plans ahead and relies on your specialist coaches','Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés':'Your coach: sees everything, plans ahead and relies on your specialist coaches','Luck, ton coach':'Luck, your coach','Dans la journée':'During the day','nouveau':'new','déplacé':'moved','Liste':'List','Semaine':'Week','Durée estimée':'Estimated time','Livre, méditation, prière…':'Book, meditation, prayer…','Développeur web, infirmière, chef de projet…':'Web developer, nurse, project manager…','Tech, santé, commerce, industrie…':'Tech, healthcare, retail, industry…','Langues, histoire, cuisine, développement personnel…':'Languages, history, cooking, personal growth…','J’ai déjà un compte · Me connecter':'I already have an account · Sign in','Notes du réveil':'Morning notes','Rêves, humeur, idées, intentions pour la journée…':'Dreams, mood, ideas, intentions for the day…','Se déconnecter de cet appareil ? Les données le quittent mais restent dans ton compte. Tes autres appareils restent connectés.':'Sign out of this device? Your data leaves it but stays in your account. Your other devices stay signed in.','journée suivie':'tracked day','Ton objectif':'Your goal','Suivis en plus':'Extra tracking','Série sans sucre ajouté':'No-added-sugar streak','Case « sucre ajouté » dans les repas et le soir, flamme en haut':'“Added sugar” box in meals and evening, flame at the top','Ballonnements':'Bloating','Note de 0 à 3 par repas dans la fiche du soir':'0–3 score per meal in the evening form','Facultatif : active seulement ce que tu veux suivre.':'Optional: turn on only what you want to track.','Calendrier':'Calendar','Carte des connexions':'Connection map','Heure habituelle de séance':'Usual workout time','Heure de séance enregistrée':'Workout time saved','Heure de séance retirée':'Workout time removed','Aperçu de ta semaine':'Your week at a glance',
  'Aujourd’hui':'Today','Demain':'Tomorrow','Rien de prévu aujourd’hui. Profite !':'Nothing planned today. Enjoy!','En retard':'Overdue','Marquer comme faite':'Mark as done',
  'Forme':'Fitness','Carrière':'Career','Tâches':'Tasks','Finances':'Finances','Savoir':'Knowledge','Apprentissage':'Learning',
@@ -1100,17 +1101,18 @@ function seed(){
   let old={};try{old=JSON.parse(localStorage.getItem('cap-objectifs-v1')||'{}').settings||{}}catch(e){}
   return {v:1,settings:{name:old.name||'',onboarded:0,reading:{on:false,label:'Lecture',min:10},supps:false,height:null,startWeight:null,targetWeight:null,targetDate:'',kcalTarget:null,protTarget:null,
     countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
-    apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',career:{goal:5,relance:7}},
+    apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7}},
     days:{},workouts:[],templates:seedTemplates(),weekly:{},active:null,foods:[],jobs:[],events:[],contacts:[],todos:[],notes:[],fin:{tx:[],plans:[],goals:[],inv:[],budget:null}};
 }
 let db;
 function load(){try{const s=localStorage.getItem(K);if(s)return JSON.parse(s)}catch(e){}return seed()}
 function writeLocal(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
-function save(){db.mod=Date.now();writeLocal();try{cloudQueue()}catch(e){}}
+function save(){db.mod=Date.now();writeLocal();try{crTouch()}catch(e){}try{cloudQueue()}catch(e){}}
 db=load();
 if(!db.settings.restFix){db.templates.forEach(t=>t.exercises.forEach(e=>e.rest=40));const aw=db.active&&db.workouts.find(w=>w.id===db.active.id);if(aw)aw.exercises.forEach(e=>e.rest=40);db.settings.restFix=1;save()}
 /* installations existantes : on garde le rituel et les compléments déjà en place */
 if(db.settings.trainTime==null)db.settings.trainTime='';
+if(db.settings.careerLegacy==null){db.settings.careerLegacy=false;writeLocal()}
 if(db.settings.payOn==null)db.settings.payOn=false;
 if(!db.settings.agShare)db.settings.agShare={};
 if(!db.settings.guide)db.settings.guide={hide:{},seen:{}};
@@ -1387,6 +1389,9 @@ function vSettings(){
 /* ================= réglages généraux (ouverts depuis l'accueil) ================= */
 const PREFS_C='#8E8E93';
 const prefsOn=()=>H.cur==='reglages'&&!$('#area').hidden;
+function crPrefs(){const v=st().careerV2;if(!A.user||(!CR.done&&!st().careerLegacy&&!v))return '';
+  if(st().careerLegacy)return `<div class="cell"><span class="body fn">Carrière : ancien stockage actif (dans ton journal). Les ajouts faits par l’assistant ne s’y affichent pas.</span></div><button type="button" class="cell tap link" data-act="crLegacyOff">Utiliser le nouveau stockage de la Carrière</button>`;
+  return `<div class="cell"><span class="body fn">Carrière : stockée dans des tables dédiées${v&&v.jobs!=null?` (${v.jobs} candidature${v.jobs>1?'s':''} et ${v.contacts} contact${v.contacts>1?'s':''} migrés le ${fdate(new Date(v.at).toLocaleDateString('sv'))})`:''}. Une copie de l’ancien journal reste en lecture seule.</span></div><button type="button" class="cell tap link" data-act="crLegacyAsk">Revenir à l’ancien stockage de la Carrière</button>`}
 function refreshView(){if(prefsOn())paintPrefs();else render()}
 function openPrefs(from){const go=()=>{H.cur='reglages';const r=document.documentElement;r.style.setProperty('--area',PREFS_C);r.classList.add('in-area');H.open=false;$('#home').hidden=true;
   const v=$('#area');v.hidden=false;v.style.setProperty('--c',PREFS_C);v.scrollTop=0;paintPrefs()};
@@ -1825,7 +1830,7 @@ function guidePage(focus){const sects=['home',...AREA_PICK.map(x=>x[0]).filter(a
       ${G.steps.map(([l],k)=>`<div class="cell gc-row"><span class="gc-c${done[k]?' on':''}">${done[k]?'✓':k+1}</span><span class="body">${esc(l)}</span></div>`).join('')}
       ${a!=='home'?`<button type="button" class="cell tap link" data-act="guideGo" data-v="${a}">Ouvrir ${esc(G.name)}</button>`:''}</div>
       <div class="sec-f"><b>Bon à savoir</b><ul class="gd-tips">${G.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></section>`}).join('')+
-   sec('Données',`<div class="cell"><span class="body fn">Tout est sauvegardé dans ton compte et gardé 90 jours dans l’historique (Réglages › Données › Versions précédentes). Fais une sauvegarde complète chaque mois dans iCloud Drive.</span></div><button type="button" class="cell tap link" data-act="guideReset">Réafficher les cartes « Bien démarrer »</button>`),{save:''});
+   sec('Données',`<div class="cell"><span class="body fn">Tout est sauvegardé dans ton compte et gardé 90 jours dans l’historique (Réglages › Données › Versions précédentes). Fais une sauvegarde complète chaque mois dans iCloud Drive.</span></div><button type="button" class="cell tap link" data-act="guideReset">Réafficher les cartes « Bien démarrer »</button>`+crPrefs()),{save:''});
   if(focus)setTimeout(()=>$('#gd-'+focus)?.scrollIntoView({block:'start'}),150)}
 /* ---------- vue de la semaine par jour et par heure (tâches, agenda, Carrière, séances) ---------- */
 const WK_H0=7,WK_H1=22,toMinS=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},minHM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -2486,7 +2491,43 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySel
 const HOMEBTN='<button class="homecirc" data-act="goHome" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.6 12 4.5l7.5 6.1V19a1.5 1.5 0 0 1-1.5 1.5h-3.6v-5.2a.9.9 0 0 0-.9-.9h-3a.9.9 0 0 0-.9.9v5.2H6A1.5 1.5 0 0 1 4.5 19Z"/></svg></button>';
 const JOBST=[['envoyee','Envoyée'],['entretien','Entretien'],['offre','Offre'],['refus','Refus'],['silence','Sans réponse']];
 const IVKIND=[['tel','Téléphone'],['visio','Visio'],['place','Sur place']];
-const jobs=()=>db.jobs||(db.jobs=[]);
+/* ---------- Carrière dans de vraies tables (career_*) : cache local + file d'envoi ----------
+   Après la migration (CR.done), jobs()/contacts() lisent ce cache ; db.jobs / db.contacts (dans user_data) ne bougent plus : sauvegarde en lecture seule.
+   Chaque appareil garde le cache dans localStorage (hors ligne) ; save() repère ce qui a changé (crScan) et l'envoie (crFlush) dès que le réseau revient. */
+var CR=(()=>{try{return JSON.parse(localStorage.getItem(K+':career'))||{}}catch(e){return {}}})();
+CR.jobs=CR.jobs||[];CR.contacts=CR.contacts||[];CR.sig=CR.sig||{};CR.dirty=CR.dirty||{};CR.del=CR.del||[];CR.known=CR.known||{iv:{},fu:{}};
+const crOn=()=>!!(CR.done&&CR.owner&&CR.owner===db.owner&&!db.settings.careerLegacy);
+const crSave=()=>{try{localStorage.setItem(K+':career',JSON.stringify(CR))}catch(e){}};
+const crUid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:r&3|8).toString(16)});
+const isUuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s||'');
+const canon=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+const d10=s=>/^\d{4}-\d{2}-\d{2}/.test(s||'')?String(s).slice(0,10):null;
+const s_=v=>v==null?'':String(v);
+const JOB_K=['id','rid','pf','company','role','contract','location','link','date','status','contact','note','stage','reason','relances','interviews'];
+const CT_K=['id','rid','pf','name','company','role','email','linkedin','phone','met','notes','next','last','msgs'];
+const PF_K=['pipeline_status','family','score','gap_reason','flow_type','source'];
+const crRest=(x,ks)=>{const e={};Object.keys(x).forEach(k=>{if(!ks.includes(k))e[k]=x[k]});return e};
+/* colonnes que l'app écrit (jamais celles du pipeline : pipeline_status, family, score… ne sont pas envoyées) */
+const jobCols=j=>({company:s_(j.company),role:s_(j.role),contract:s_(j.contract),location:s_(j.location),link:s_(j.link),applied_on:d10(j.date),status:JOBST.some(x=>x[0]===j.status)?j.status:'envoyee',contact:s_(j.contact),note:s_(j.note),stage:s_(j.stage),reason:s_(j.reason),extra:crRest(j,JOB_K)});
+const ctCols=c=>({name:s_(c.name),company:s_(c.company),role:s_(c.role),email:s_(c.email),linkedin:s_(c.linkedin),phone:s_(c.phone),met:s_(c.met),notes:s_(c.notes),next_on:d10(c.next),last_on:d10(c.last),msgs:c.msgs||[],extra:crRest(c,CT_K)});
+const crIvs=j=>(j.interviews||[]).filter(i=>i&&i.date).map(i=>[i.date,s_(i.time),s_(i.kind||'visio'),s_(i.note)]).sort((a,b)=>(a[0]+a[1]).localeCompare(b[0]+b[1])||(a[2]+a[3]).localeCompare(b[2]+b[3]));
+const crRels=j=>[...new Set((j.relances||[]).map(d10).filter(Boolean))].sort();
+const crSig=(t,x)=>t==='a'?canon([jobCols(x),crRels(x),crIvs(x)]):canon(ctCols(x));
+function rowJob(r,ivs,fus){const j=Object.assign({},r.extra||{},{id:r.legacy_id||r.id,rid:r.id,company:r.company,role:r.role,contract:r.contract,location:r.location,link:r.link,date:r.applied_on||'',status:r.status,contact:r.contact,note:r.note,stage:r.stage,reason:r.reason,
+  relances:[...new Set((fus||[]).map(f=>f.date))].sort(),interviews:(ivs||[]).map(i=>({rid:i.id,date:i.date||'',time:i.time||'',kind:i.kind||'visio',note:i.note||''})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),pf:{}});
+  PF_K.forEach(k=>{if(r[k]!=null)j.pf[k]=r[k]});return j}
+function rowCt(r){const c=Object.assign({},r.extra||{},{id:r.legacy_id||r.id,rid:r.id,name:r.name,company:r.company,role:r.role,email:r.email,linkedin:r.linkedin,phone:r.phone,met:r.met,notes:r.notes,next:r.next_on||'',last:r.last_on||'',msgs:r.msgs||[],pf:{}});
+  ['link_type','probability','path','ready_message','proposed_channel','approach_status','source_info'].forEach(k=>{if(r[k]!=null)c.pf[k]=r[k]});return c}
+/* repère ce qui a changé depuis le dernier envoi (modifié, nouveau, supprimé) */
+function crScan(){if(!crOn())return false;let ch=false;
+  [['a',CR.jobs],['c',CR.contacts]].forEach(([t,arr])=>{const seen=new Set();
+    arr.forEach(x=>{if(!x||x.id==null)return;if(!x.rid)x.rid=crUid();const k=t+':'+x.id;seen.add(k);if(!CR.sig[k]||CR.sig[k].s!==crSig(t,x)){if(!CR.dirty[k])ch=true;CR.dirty[k]=1}});
+    Object.keys(CR.sig).forEach(k=>{if(k[0]!==t||seen.has(k))return;CR.del.push({t,rid:CR.sig[k].r});delete CR.sig[k];delete CR.dirty[k];ch=true})});
+  if(ch)crSave();return ch}
+function crTouch(){if(!CR||!crOn())return;crScan();crSave();clearTimeout(CR.t);CR.t=setTimeout(()=>{try{crTick()}catch(e){}},1500)}
+const PST={trouvee:'Trouvée',ecartee:'Écartée',qualifiee:'Qualifiée',en_reserve:'En réserve',dossier_en_cours:'Dossier en cours',controle_qa:'Contrôle qualité',a_corriger:'À corriger',a_revoir_fabrice:'À revoir par toi',pret_a_valider:'Prêt à valider',valide:'Validée',abandonnee:'Abandonnée',candidature_en_cours:'Envoi en cours',attente_fabrice:'Attend ton aide',envoyee:'Envoyée',relancee_1:'Relancée (1)',relancee_2:'Relancée (2)',silence:'Sans réponse',entretien:'Entretien',offre:'Offre',refus:'Refus'};
+const jobs=()=>crOn()?CR.jobs:(db.jobs||(db.jobs=[]));
+const jobsSet=a=>{if(crOn())CR.jobs=a;else db.jobs=a};
 const car=()=>st().career||(st().career={goal:5,relance:7});
 const jobOpen=j=>j.status==='envoyee'||j.status==='entretien';
 const lastContact=j=>[j.date,j.snz,...(j.relances||[])].filter(Boolean).sort().pop()||TODAY();
@@ -2500,7 +2541,8 @@ const EVKIND=[['salon','Salon'],['masterclass','Masterclass'],['conf','Conféren
 const events=()=>db.events||(db.events=[]);
 const evWhen=e=>e.date+(e.time||'');
 const nQ=e=>(e.questions||'').split('\n').filter(x=>x.trim()).length;
-const contacts=()=>db.contacts||(db.contacts=[]);
+const contacts=()=>crOn()?CR.contacts:(db.contacts||(db.contacts=[]));
+const contactsSet=a=>{if(crOn())CR.contacts=a;else db.contacts=a};
 const careerOn2=()=>H.cur==='carriere'&&!$('#area').hidden;
 const CONTRACTS=['CDI','CDD','VIE','Stage','Alternance','Freelance','Autre'];
 /* import d'un tableau Excel ou CSV (bibliothèque SheetJS chargée seulement à ce moment-là) */
@@ -2629,9 +2671,11 @@ function ctSheet(x){const isNew=!x;x=x||{name:'',company:'',role:'',email:'',lin
 function ctSubmit(f,v){let x=contacts().find(c=>c.id===f.dataset.id);const isNew=!x;if(isNew){x={id:uid()};contacts().push(x)}
   Object.assign(x,{name:v.name.trim(),company:(v.company||'').trim(),role:(v.role||'').trim(),email:(v.email||'').trim(),linkedin:(v.linkedin||'').trim(),phone:(v.phone||'').trim(),met:(v.met||'').trim(),next:v.next||'',notes:(v.notes||'').trim()});
   save();closeSheet();paintCareer();haptic();hud(isNew?'Contact ajouté':'Contact enregistré')}
-function ivRow(i={date:'',time:'',kind:'visio',note:''}){return `<div class="cell block" data-ivrow><div class="mini three"><label>Date<input type="date" name="ivd" value="${i.date}"></label><label>Heure<input type="time" name="ivt" value="${i.time||''}"></label><label>Type<select name="ivk" style="font:16px var(--font);color:var(--label);background:var(--card);border:0;border-radius:8px;padding:7px 9px">${IVKIND.map(([k,l])=>`<option value="${k}" ${k===i.kind?'selected':''}>${l}</option>`).join('')}</select></label></div>
+function ivRow(i={date:'',time:'',kind:'visio',note:''}){return `<div class="cell block" data-ivrow data-rid="${esc(i.rid||'')}"><div class="mini three"><label>Date<input type="date" name="ivd" value="${i.date}"></label><label>Heure<input type="time" name="ivt" value="${i.time||''}"></label><label>Type<select name="ivk" style="font:16px var(--font);color:var(--label);background:var(--card);border:0;border-radius:8px;padding:7px 9px">${IVKIND.map(([k,l])=>`<option value="${k}" ${k===i.kind?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <div class="mini" style="grid-template-columns:1fr auto"><label>Note<input name="ivn" value="${esc(i.note||'')}" placeholder="Avec qui, points à préparer…"></label><button type="button" class="danger" data-act="rmIv" aria-label="Retirer" style="align-self:end;padding:8px">✕</button></div></div>`}
 const relTxt=j=>{const r=j.relances||[];return r.length?`${r.length} relance${r.length>1?'s':''} · dernière le ${fdate(r[r.length-1])}`:'Aucune relance'};
+const pfSec=j=>{const p=j.pf||{};const rows=[['Famille',p.family],['Note (score)',p.score],['Statut pipeline',p.pipeline_status?(PST[p.pipeline_status]||p.pipeline_status):null]].filter(r=>r[1]!=null&&r[1]!=='');
+  return rows.length?sec('Pipeline',rows.map(([l,v])=>`<div class="cell field"><span>${l}</span><span style="margin-left:auto;color:var(--label2)">${esc(String(v))}</span></div>`).join(''),'Renseignés par le pipeline. Lecture seule.'):''};
 function jobSheet(j,o={}){const isNew=!j;j=j||{company:'',role:'',link:'',date:TODAY(),status:'envoyee',note:'',relances:[],interviews:[]};
   const ivs=(j.interviews||[]).slice();if(o.addIv)ivs.push({date:'',time:'',kind:'visio',note:''});
   sheet(isNew?'Nouvelle candidature':'Candidature',`<form id="sf" data-form="job" data-id="${j.id||''}">
@@ -2643,6 +2687,7 @@ function jobSheet(j,o={}){const isNew=!j;j=j||{company:'',role:'',link:'',date:T
      <label class="cell field" for="jd"><span>Envoyée le</span><input id="jd" name="date" type="date" value="${j.date}" required></label>
      <label class="cell field" for="js"><span>Statut</span><select id="js" name="status">${JOBST.map(([k,l])=>`<option value="${k}" ${k===j.status?'selected':''}>${l}</option>`).join('')}</select></label>
      <label class="cell field" for="jcn"><span>Contact</span><input id="jcn" name="contact" value="${esc(j.contact||'')}" placeholder="Facultatif" autocomplete="off"></label>`)}
+   ${pfSec(j)}
    ${sec('Entretiens',`<div id="ivrows">${ivs.map(ivRow).join('')}</div>`+addCell('Ajouter un entretien','addIv'))}
    ${isNew?'':sec('Relances',`<div class="cell"><span class="body" id="jrel">${relTxt(j)}</span></div><button type="button" class="cell tap link" data-act="jobRelance" data-id="${j.id}">Noter une relance aujourd’hui</button>`,`Sans nouvelles, la candidature passe dans « À faire » ${car().relance} jours après le dernier contact.`)}
    ${sec('Résultat',`<label class="cell field" for="jst"><span>Étape atteinte</span><input id="jst" name="stage" value="${esc(j.stage||'')}" placeholder="Screening, entretien RH…" autocomplete="off"></label>
@@ -2680,6 +2725,9 @@ function jobAct(act,id,el){const j=jobs().find(x=>x.id===id);
    case 'jobEdit':if(j)jobSheet(j);break;
    case 'jobGoal':jobGoalSheet();break;
    case 'jobOld':S.carOld=!S.carOld;paintCareer();break;
+   case 'crLegacyAsk':asheet('Revenir à l’ancien stockage ? La Carrière actuelle est recopiée dans ton journal, comme avant. Ce que l’assistant ajoutera ensuite n’apparaîtra plus tant que tu ne réactives pas le nouveau stockage.',[{label:'Revenir à l’ancien stockage',act:'crLegacyOn',danger:true}]);break;
+   case 'crLegacyOn':crToLegacy();break;
+   case 'crLegacyOff':crFromLegacy();break;
    case 'carTab':if(S.car===el.dataset.v){const a=$('#area');if(a.scrollTop>8)a.scrollTo({top:0,behavior:reduce()?'auto':'smooth'});else if(S.car===CTABS[0][0])showHome(true);break}S.car=el.dataset.v;try{localStorage.setItem(K+':car',S.car)}catch(e){}haptic(6);paintCareer({top:true});break;
    case 'ctNew':ctSheet();break;
    case 'ctEdit':{const x=contacts().find(c=>c.id===id);if(x)ctSheet(x);break}
@@ -2693,7 +2741,7 @@ function jobAct(act,id,el){const j=jobs().find(x=>x.id===id);
      if(ch==='wa'){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else location.href=url;closeSheet();if(careerOn2())paintCareer();break}
    case 'ctDone':{const x=contacts().find(c=>c.id===id);x.last=TODAY();x.next='';const n=$('#cnx');if(n)n.value='';save();haptic();hud('Contact noté');const l=$('#clast');if(l)l.textContent='Dernier contact le '+fdate(x.last);paintCareer();break}
    case 'ctAskDel':asheet('Supprimer ce contact et ses notes ?',[{label:'Supprimer le contact',act:'ctDel',data:{id},danger:true}]);break;
-   case 'ctDel':db.contacts=contacts().filter(c=>c.id!==id);save();paintCareer();hud('Contact supprimé');break;
+   case 'ctDel':contactsSet(contacts().filter(c=>c.id!==id));save();paintCareer();hud('Contact supprimé');break;
    case 'evNew':evSheet();break;
    case 'evEdit':{const e=events().find(x=>x.id===id);if(e)evSheet(e);break}
    case 'evOld':S.evOld=!S.evOld;repaintArea();break;
@@ -2707,14 +2755,14 @@ function jobAct(act,id,el){const j=jobs().find(x=>x.id===id);
    case 'jobSilence':j.status='silence';save();paintCareer();hud('Classée sans réponse');break;
    case 'jobRefus':j.status='refus';save();paintCareer();hud('Refus noté. La suivante !');break;
    case 'askDelJob':asheet('Supprimer cette candidature ?',[{label:'Supprimer la candidature',act:'delJob',data:{id},danger:true}]);break;
-   case 'delJob':db.jobs=jobs().filter(x=>x.id!==id);save();paintCareer();hud('Candidature supprimée');break;
+   case 'delJob':jobsSet(jobs().filter(x=>x.id!==id));save();paintCareer();hud('Candidature supprimée');break;
    default:return false}
   return true}
 function jobSubmit(f,v){
   if(f.dataset.form==='jobGoal'){car().goal=Math.max(1,+v.goal||5);car().relance=+v.relance||7;save();closeSheet();paintCareer();hud('Objectif enregistré');return}
   let j=jobs().find(x=>x.id===f.dataset.id);const isNew=!j;const before=weekApps();
   if(isNew){j={id:uid(),relances:[]};jobs().push(j)}
-  const ivs=[...f.querySelectorAll('[data-ivrow]')].map(r=>({date:r.querySelector('[name=ivd]').value,time:r.querySelector('[name=ivt]').value,kind:r.querySelector('[name=ivk]').value,note:r.querySelector('[name=ivn]').value.trim()})).filter(i=>i.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const ivs=[...f.querySelectorAll('[data-ivrow]')].map(r=>({rid:r.dataset.rid||undefined,date:r.querySelector('[name=ivd]').value,time:r.querySelector('[name=ivt]').value,kind:r.querySelector('[name=ivk]').value,note:r.querySelector('[name=ivn]').value.trim()})).filter(i=>i.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   Object.assign(j,{company:v.company.trim(),role:(v.role||'').trim(),contract:v.contract||'',location:(v.location||'').trim(),contact:(v.contact||'').trim(),stage:(v.stage||'').trim(),reason:(v.reason||'').trim(),link:(v.link||'').trim(),date:v.date||TODAY(),status:v.status==='envoyee'&&ivs.length?'entretien':v.status,note:(v.note||'').trim(),interviews:ivs});
   save();closeSheet();paintCareer();haptic();
   hud(isNew&&before<car().goal&&weekApps()>=car().goal?'Objectif de la semaine atteint !':isNew?'Candidature ajoutée':'Candidature enregistrée')}
@@ -3016,7 +3064,7 @@ async function brExport(full){if(!full&&!notes().length){hud('Aucune note à exp
         +((n.links||[]).length?`\n## Liens\n\n${n.links.map(l=>`- [${(l.title||l.url).replace(/[\[\]]/g,'')}](${l.url})`).join('\n')}\n`:'');
       zip.file(`${root}/${names.get(n.id)}.md`,md);
       for(const m of n.media||[]){try{if(!sb||!A.user)throw 0;const r=await fetch(await brUrl(m.path));if(!r.ok)throw 0;zip.file(`${root}/Médias/${mfile(m)}`,await r.blob());nm++}catch(e){miss++}}}
-    if(full)zip.file('Luckin-journal.json',JSON.stringify(cloudCopy(),null,1));
+    if(full){const jc=cloudCopy();if(crOn()){jc.jobs=crClone(CR.jobs);jc.contacts=crClone(CR.contacts)}zip.file('Luckin-journal.json',JSON.stringify(jc,null,1))}
     const blob=await zip.generateAsync({type:'blob'});
     S.brZip=new File([blob],full?`Luckin-sauvegarde-${TODAY()}.zip`:`Luckin-deuxieme-cerveau-${TODAY()}.zip`,{type:'application/zip'});
     sheet(full?'Sauvegarde prête':'Export prêt',sec('',`<div class="cell"><span class="body"><span>${full?'Journal complet ('+dataCount(db)+' éléments) · ':''}${notes().length} note${notes().length>1?'s':''}${nm?` · ${nm} média${nm>1?'s':''}`:''}</span><span class="fn">${blob.size<1048576?Math.max(1,Math.round(blob.size/1024))+' Ko':(blob.size/1048576).toLocaleString(LOC,{maximumFractionDigits:1})+' Mo'}${miss?` · ${miss} média${miss>1?'s':''} non récupéré${miss>1?'s':''}`:''}</span></span></div>
@@ -3470,6 +3518,123 @@ let sb=null;try{if(window.supabase?.createClient)sb=window.supabase.createClient
 const A={user:null,group:null,members:[],shares:[],cheers:[],dirty:false,t:0,flushing:false,lastFetch:0,sentName:null};
 const LOGO=(()=>{const g=document.querySelector('#splash svg');return g?g.outerHTML.replace('class="lk"','class="lk lk-static"'):'Luck’In'})();
 
+/* ---------- Carrière : synchro avec les tables (career_*) ---------- */
+const CR_BASE='avant-bascule-carriere';
+function crReset(){CR={jobs:[],contacts:[],sig:{},dirty:{},del:[],known:{iv:{},fu:{}}};crSave()}
+const crClone=v=>JSON.parse(JSON.stringify(v));
+const crSnapSet=(J,C)=>{CR.snap={jobs:crClone(J||[]),contacts:crClone(C||[])};CR.snapc=canon([CR.snap.jobs,CR.snap.contacts])};
+/* envoi : lignes modifiées, puis entretiens et relances de chaque candidature, puis suppressions */
+async function crKids(x,me){const now=new Date().toISOString(),ivs=(x.interviews||[]).filter(i=>i&&i.date);ivs.forEach(i=>{if(!i.rid)i.rid=crUid()});const want=new Set(ivs.map(i=>i.rid));
+  if(ivs.length){const r=await sb.from('career_interviews').upsert(ivs.map(i=>({id:i.rid,user_id:me,application_id:x.rid,date:i.date,time:i.time||'',kind:i.kind||'visio',note:i.note||'',deleted_at:null})),{onConflict:'id'});if(r.error)throw r.error}
+  const old=(CR.known.iv[x.rid]||[]).filter(id=>!want.has(id));
+  if(old.length){const r=await sb.from('career_interviews').update({deleted_at:now}).in('id',old);if(r.error)throw r.error}
+  CR.known.iv[x.rid]=[...want];
+  const have=CR.known.fu[x.rid]||{},dates=crRels(x),add=dates.filter(d=>!have[d]),gone=Object.keys(have).filter(d=>!dates.includes(d));
+  if(add.length){const rows=add.map(d=>({id:crUid(),user_id:me,application_id:x.rid,date:d}));const r=await sb.from('career_followups').insert(rows);if(r.error)throw r.error;rows.forEach(w=>{have[w.date]=w.id})}
+  if(gone.length){const r=await sb.from('career_followups').update({deleted_at:now}).in('id',gone.map(d=>have[d]));if(r.error)throw r.error;gone.forEach(d=>{delete have[d]})}
+  CR.known.fu[x.rid]=have}
+async function crFlush(){if(!sb||!A.user||!crOn()||CR.busy||!navigator.onLine)return false;crScan();
+  const ks=Object.keys(CR.dirty);if(!ks.length&&!CR.del.length)return true;CR.busy=true;const me=A.user.id;let ok=true;
+  try{
+    for(const d of CR.del.slice()){const r=await sb.from(d.t==='a'?'career_applications':'career_contacts').update({deleted_at:new Date().toISOString()}).eq('id',d.rid);if(r.error)throw r.error;
+      CR.del.splice(CR.del.indexOf(d),1);if(d.t==='a'){delete CR.known.iv[d.rid];delete CR.known.fu[d.rid]}}
+    for(const k of ks){const t=k[0],id=k.slice(2),x=(t==='a'?CR.jobs:CR.contacts).find(y=>String(y.id)===id);if(!x){delete CR.dirty[k];continue}
+      const row=Object.assign({id:x.rid,user_id:me,deleted_at:null},t==='a'?jobCols(x):ctCols(x),isUuid(x.id)?{}:{legacy_id:String(x.id)});
+      const r=await sb.from(t==='a'?'career_applications':'career_contacts').upsert(row,{onConflict:'id'});if(r.error)throw r.error;
+      if(t==='a')await crKids(x,me);
+      CR.sig[k]={s:crSig(t,x),r:x.rid};delete CR.dirty[k]}
+  }catch(e){ok=false;CR.err=String(e?.message||e)}
+  CR.busy=false;crSave();if(!ok){clearTimeout(CR.t);CR.t=setTimeout(()=>{try{crTick()}catch(e){}},10000)}
+  return ok}
+/* lecture : tout est relu (quelques dizaines de lignes) ; ce qui attend d'être envoyé n'est jamais écrasé */
+async function crFetchMerge(){
+  const q=t=>sb.from(t).select('*').is('deleted_at',null).limit(5000);
+  const [a,i,f,c]=await Promise.all([q('career_applications'),q('career_interviews'),q('career_followups'),q('career_contacts')]);
+  if(a.error||i.error||f.error||c.error)return false;
+  return crMerge(a.data||[],i.data||[],f.data||[],c.data||[])}
+const crPull=()=>crOn()?crFetchMerge():Promise.resolve(false);
+function crMerge(RA,RI,RF,RC){const before=canon([CR.jobs,CR.contacts]);
+  const by=(rows)=>{const m={};rows.forEach(r=>(m[r.application_id]||(m[r.application_id]=[])).push(r));return m},ivBy=by(RI),fuBy=by(RF);
+  const live=new Set(RA.map(r=>r.id));CR.known={iv:{},fu:{}};
+  const put=(t,arr,fresh,r)=>{const i=arr.findIndex(x=>x.rid===r.id||(!x.rid&&r.legacy_id&&String(x.id)===r.legacy_id)),k=t+':'+fresh.id;
+    if(i<0){arr.push(fresh);CR.sig[k]={s:crSig(t,fresh),r:r.id};return}
+    const cur=arr[i],ck=t+':'+cur.id;if(CR.dirty[ck]){cur.pf=fresh.pf;cur.rid=r.id;return}
+    arr[i]=fresh;if(ck!==k)delete CR.sig[ck];CR.sig[k]={s:crSig(t,fresh),r:r.id}};
+  RA.forEach(r=>{CR.known.iv[r.id]=(ivBy[r.id]||[]).map(x=>x.id);const fu={};(fuBy[r.id]||[]).forEach(x=>{fu[x.date]=x.id});CR.known.fu[r.id]=fu;put('a',CR.jobs,rowJob(r,ivBy[r.id],fuBy[r.id]),r)});
+  RC.forEach(r=>put('c',CR.contacts,rowCt(r),r));
+  const gone=(t,arr,ids)=>arr.filter(x=>{if(!x.rid||ids.has(x.rid))return true;const k=t+':'+x.id;if(CR.dirty[k]||!CR.sig[k])return true;delete CR.sig[k];return false});
+  CR.jobs=gone('a',CR.jobs,live);CR.contacts=gone('c',CR.contacts,new Set(RC.map(r=>r.id)));
+  crSave();return before!==canon([CR.jobs,CR.contacts])}
+/* reprise d'anciennes données (ancien journal) : ajoute ce qui est nouveau, met à jour ce qui a changé seulement si la ligne n'a pas bougé depuis la référence, sinon garde la ligne et range la version reçue dans career_backup */
+async function crImport(L,C,base,me){L=L||[];C=C||[];base=base||{jobs:[],contacts:[]};const out={added:0,updated:0,deleted:0,conflict:0,ids:new Set()},now=new Date().toISOString();
+  const [ra,rc,ri,rf]=await Promise.all([sb.from('career_applications').select('*').limit(5000),sb.from('career_contacts').select('*').limit(5000),sb.from('career_interviews').select('*').is('deleted_at',null).limit(5000),sb.from('career_followups').select('*').is('deleted_at',null).limit(5000)]);
+  for(const r of [ra,rc,ri,rf])if(r.error)throw r.error;
+  const find=(rows,x)=>rows.data.find(r=>r.legacy_id===String(x.id)||r.id===x.id),baseOf=(arr,x)=>arr.find(y=>String(y.id)===String(x.id));
+  const kids=(r)=>[ri.data.filter(i=>i.application_id===r.id),rf.data.filter(f=>f.application_id===r.id)];
+  const nJ=[],nI=[],nF=[],nC=[],cJ=[],cC=[],upJ=[],upC=[],delJ=[],delC=[];
+  for(const x of L){const r=find(ra,x);
+    if(!r){const id=crUid();nJ.push(Object.assign({id,user_id:me,legacy_id:String(x.id)},jobCols(x)));
+      crIvs(x).forEach((i,n)=>nI.push({id:crUid(),user_id:me,application_id:id,legacy_key:x.id+':'+n,date:i[0],time:i[1],kind:i[2],note:i[3]}));
+      crRels(x).forEach(d=>nF.push({id:crUid(),user_id:me,application_id:id,legacy_key:x.id+':'+d,date:d}));out.added++;out.ids.add('a:'+x.id);continue}
+    if(r.deleted_at)continue;const b=baseOf(base.jobs,x);if(!b||crSig('a',x)===crSig('a',b))continue;
+    const [ivs,fus]=kids(r);if(crSig('a',rowJob(r,ivs,fus))===crSig('a',b))upJ.push([x,r,ivs,fus]);else{cJ.push(x);out.conflict++}}
+  for(const b of base.jobs){if(L.some(x=>String(x.id)===String(b.id)))continue;const r=find(ra,b);if(!r||r.deleted_at)continue;const [ivs,fus]=kids(r);if(crSig('a',rowJob(r,ivs,fus))===crSig('a',b))delJ.push(r.id)}
+  for(const x of C){const r=find(rc,x);
+    if(!r){nC.push(Object.assign({id:crUid(),user_id:me,legacy_id:String(x.id)},ctCols(x)));out.added++;out.ids.add('c:'+x.id);continue}
+    if(r.deleted_at)continue;const b=baseOf(base.contacts,x);if(!b||crSig('c',x)===crSig('c',b))continue;
+    if(crSig('c',rowCt(r))===crSig('c',b))upC.push([x,r]);else{cC.push(x);out.conflict++}}
+  for(const b of base.contacts){if(C.some(x=>String(x.id)===String(b.id)))continue;const r=find(rc,b);if(r&&!r.deleted_at&&crSig('c',rowCt(r))===crSig('c',b))delC.push(r.id)}
+  if(cJ.length||cC.length){const r=await sb.from('career_backup').insert({user_id:me,label:'conflit-import-'+new Date().toISOString().slice(0,16),data:{jobs:cJ,contacts:cC}});if(r.error)throw r.error}
+  if(nJ.length){const r=await sb.from('career_applications').insert(nJ);if(r.error)throw r.error}
+  if(nI.length){const r=await sb.from('career_interviews').insert(nI);if(r.error)throw r.error}
+  if(nF.length){const r=await sb.from('career_followups').insert(nF);if(r.error)throw r.error}
+  if(nC.length){const r=await sb.from('career_contacts').insert(nC);if(r.error)throw r.error}
+  for(const [x,r,ivs,fus] of upJ){const r1=await sb.from('career_applications').update(jobCols(x)).eq('id',r.id);if(r1.error)throw r1.error;
+    CR.known.iv[r.id]=ivs.map(i=>i.id);const have={};fus.forEach(f=>{have[f.date]=f.id});CR.known.fu[r.id]=have;await crKids(Object.assign({},x,{rid:r.id}),me);out.updated++;out.ids.add('a:'+x.id)}
+  for(const [x,r] of upC){const r1=await sb.from('career_contacts').update(ctCols(x)).eq('id',r.id);if(r1.error)throw r1.error;out.updated++;out.ids.add('c:'+x.id)}
+  if(delJ.length){const r=await sb.from('career_applications').update({deleted_at:now}).in('id',delJ);if(r.error)throw r.error;out.deleted+=delJ.length}
+  if(delC.length){const r=await sb.from('career_contacts').update({deleted_at:now}).in('id',delC);if(r.error)throw r.error;out.deleted+=delC.length}
+  return out}
+/* première ouverture de cette version : copie de sécurité vérifiée, puis migration par compte, avec comptage avant/après et contrôle ligne par ligne */
+async function crMigrate(){if(CR.done&&CR.owner===A.user.id)return false;const me=A.user.id;
+  const L=db.jobs||[],C=db.contacts||[];
+  let b=await sb.from('career_backup').select('data').eq('label',CR_BASE).limit(1);if(b.error)throw b.error;
+  if(!b.data?.length){const ins=await sb.from('career_backup').insert({user_id:me,label:CR_BASE,data:{jobs:crClone(L),contacts:crClone(C)}});if(ins.error)throw ins.error;
+    b=await sb.from('career_backup').select('data').eq('label',CR_BASE).limit(1);if(b.error||!b.data?.length)throw new Error('sauvegarde absente')}
+  const base=b.data[0].data;
+  const imp=await crImport(L,C,base,me);
+  CR.owner=me;CR.jobs=[];CR.contacts=[];CR.sig={};CR.dirty={};CR.del=[];CR.known={iv:{},fu:{}};
+  await crFetchMerge();
+  /* contrôle : ce qui vient d'être migré doit ressortir identique des tables (le reste est déjà géré par les tables : un autre appareil a pu le modifier ou le supprimer) */
+  const bad=[];L.forEach(x=>{if(!imp.ids.has('a:'+x.id))return;const y=CR.jobs.find(z=>z.id===String(x.id));if(!y||crSig('a',y)!==crSig('a',x))bad.push(x.id)});
+  C.forEach(x=>{if(!imp.ids.has('c:'+x.id))return;const y=CR.contacts.find(z=>z.id===String(x.id));if(!y||crSig('c',y)!==crSig('c',x))bad.push(x.id)});
+  const iv=L.reduce((n,x)=>n+crIvs(x).length,0),fu=L.reduce((n,x)=>n+crRels(x).length,0);
+  if(bad.length){CR.done=false;CR.jobs=[];CR.contacts=[];CR.sig={};crSave();db.settings.careerV2={err:bad.length+' élément(s) différents après migration',at:Date.now()};save();hud('Carrière : migration à revoir, rien n’a changé pour toi');return false}
+  crSnapSet(L,C);CR.done=true;CR.at=Date.now();CR.counts={jobs:L.length,contacts:C.length,iv,fu};crSave();
+  db.settings.careerV2={at:CR.at,jobs:L.length,contacts:C.length,iv,fu};save();
+  hud(`Carrière : ${L.length} candidature${L.length>1?'s':''} et ${C.length} contact${C.length>1?'s':''} migrés, vérifiés`);return true}
+/* une ancienne version (en cache sur un appareil) a réécrit data.jobs / data.contacts : on importe, on ne perd rien */
+async function crStale(remote){if(!crOn()||!CR.snapc)return false;const J=remote.jobs||[],C=remote.contacts||[];if(canon([J,C])===CR.snapc)return false;
+  const out=await crImport(J,C,CR.snap,A.user.id);crSnapSet(J,C);crSave();
+  const n=out.added+out.updated+out.deleted;if(n||out.conflict)hud(`Carrière : ${n} modification${n>1?'s':''} d’une ancienne version reprise${n>1?'s':''}`+(out.conflict?` · ${out.conflict} en conflit mis de côté`:''));
+  return true}
+async function crTick(){if(!sb||!A.user||!navigator.onLine||CR.tick||db.owner!==A.user.id)return false;CR.tick=true;let ch=false;
+  try{
+    if(CR.owner&&CR.owner!==A.user.id)crReset();
+    if(!CR.done&&!db.settings.careerLegacy){if(await crMigrate())ch=true}
+    if(crOn()){if(A.remoteBlob)await crStale(A.remoteBlob);await crFlush();if(await crPull())ch=true}
+  }catch(e){CR.err=String(e?.message||e)}finally{CR.tick=false}
+  if(ch)try{refreshAll()}catch(e){}return ch}
+/* interrupteur : revenir à l'ancien stockage (journal), puis y retourner */
+async function crToLegacy(){if(crOn())try{await crFlush()}catch(e){}
+  const strip=x=>{const y=crClone(x);delete y.rid;delete y.pf;if(y.interviews)y.interviews.forEach(i=>delete i.rid);return y};
+  db.jobs=CR.jobs.map(strip);db.contacts=CR.contacts.map(strip);crSnapSet(db.jobs,db.contacts);crSave();
+  db.settings.careerLegacy=true;save();refreshView();hud('Ancien stockage rétabli : la Carrière est de nouveau dans ton journal')}
+async function crFromLegacy(){if(!sb||!A.user||!navigator.onLine){hud('Connexion nécessaire pour revenir au nouveau stockage');return}
+  try{await crImport(db.jobs||[],db.contacts||[],CR.snap,A.user.id);db.settings.careerLegacy=false;CR.jobs=[];CR.contacts=[];CR.sig={};CR.dirty={};CR.del=[];CR.known={iv:{},fu:{}};
+    await crFetchMerge();crSnapSet(db.jobs,db.contacts);CR.done=true;CR.owner=A.user.id;crSave();save();refreshView();hud('Nouveau stockage de la Carrière réactivé')}
+  catch(e){hud('Retour impossible pour l’instant, rien n’a été perdu')}}
+
 function cloudQueue(){if(!sb||!A.user)return;A.dirty=true;clearTimeout(A.t);A.t=setTimeout(cloudFlush,1500)}
 /* nombre d'éléments du journal : sert au garde-fou anti-écrasement */
 const dataCount=d=>{if(!d)return 0;const f=d.fin||{};return Object.keys(d.days||{}).length+(d.workouts||[]).length+(d.jobs||[]).length+(d.events||[]).length+(d.contacts||[]).length+(d.todos||[]).length+(d.notes||[]).length+(f.tx||[]).length+(f.plans||[]).length+(f.goals||[]).length+(f.inv||[]).length};
@@ -3510,13 +3675,13 @@ async function cloudFlush(){
   A.flushing=false;
   if(A.dirty){clearTimeout(A.t);A.t=setTimeout(cloudFlush,ok?1500:10000)}
   return ok}
-window.addEventListener('online',()=>{if(A.dirty)cloudFlush()});
+window.addEventListener('online',()=>{if(A.dirty)cloudFlush();try{crTick()}catch(e){}});
 window.addEventListener('pagehide',()=>{if(A.user&&(A.dirty||(db.mod||0)>A.base))cloudFlush()});
 document.addEventListener('visibilitychange',()=>{if(!A.user)return;
   if(document.visibilityState==='hidden'){if(A.dirty||(db.mod||0)>A.base)cloudFlush()}
-  else{cloudPull(true).then(ch=>{if(ch)refreshAll();payPull()});loadGroup(true)}});
+  else{cloudPull(true).then(ch=>{if(ch)refreshAll();payPull();crTick()});loadGroup(true)}});
 /* plusieurs appareils (téléphone + ordinateur) : une page restée ouverte récupère les changements faits ailleurs */
-setInterval(()=>{if(A.user&&document.visibilityState==='visible')cloudPull(true).then(ch=>{if(ch)refreshAll();payPull()})},60e3);
+setInterval(()=>{if(A.user&&document.visibilityState==='visible')cloudPull(true).then(ch=>{if(ch)refreshAll();payPull();crTick()})},60e3);
 
 const blankLocal=()=>dataCount(db)===0; /* vraiment vide (aucun jour, séance, tâche, note, opération…) */
 /* Récupère les données du compte. Renvoie true si les données locales ont été remplacées. */
@@ -3547,7 +3712,7 @@ async function cloudPull(onlyIfNewer){
   if(onlyIfNewer&&(A.dirty||A.flushing||db.active||$('#layer').innerHTML))return false;
   let res;try{res=await sb.from('user_data').select('data').eq('user_id',A.user.id).maybeSingle()}catch(e){return false}
   if(res.error)return false;
-  const mine=!db.owner||db.owner===A.user.id;const remote=res.data?.data;if(remote&&mine)A.remoteN=dataCount(remote);
+  const mine=!db.owner||db.owner===A.user.id;const remote=res.data?.data;if(remote&&mine){A.remoteN=dataCount(remote);A.remoteBlob=remote}
   if(remote&&remote.settings){
     /* appareil jamais relié à un compte (ex. ordinateur) qui se connecte à un compte existant : le compte gagne, pour ne jamais écraser le téléphone */
     const adopt=()=>{const key=mine?st().apiKey:'';db=remote;db.settings.apiKey=key||'';db.owner=A.user.id;writeLocal();setBase(remote.mod,remote);return true};
@@ -3563,12 +3728,13 @@ async function cloudPull(onlyIfNewer){
 function refreshAll(){const pa=!$('#area').hidden&&!CC.busy&&(AREAS.find(x=>x.id===H.cur)?.paint||(H.cur==='reglages'&&paintPrefs)||(H.cur==='coach'&&paintCentral));if(!$('#home').hidden)paintHome();else if(pa)pa();else if($('#area').hidden)render();const ini=$('#tabs .ini');if(ini)ini.textContent=(st().name||'?').trim().charAt(0).toUpperCase()}
 async function cloudStart(user){
   A.user=user;A.sentName=null;try{localStorage.removeItem(AK)}catch(e){}
+  if(CR.owner&&CR.owner!==user.id)crReset();
   const mine=!db.owner||db.owner===user.id;
   const changed=await cloudPull(false);
   if(!mine&&!changed){db=seed();db.owner=user.id;writeLocal()}
   try{if(vacAuto())hud('Bon retour ! Ton retard des vacances est remis à jour')}catch(e){}
   try{if(lateReset1())hud('C’est reparti : séries gardées, retards supprimés')}catch(e){}
-  hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();
+  hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();crTick();
   if(!st().onboarded)showWelcome()}
 async function cloudBoot(){
   if(!sb){if(!st().onboarded)showWelcome();return}

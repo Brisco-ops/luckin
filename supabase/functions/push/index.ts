@@ -76,7 +76,7 @@ type Job = { id: string; company?: string; role?: string; status?: string; inter
 type Ev = { id: string; title?: string; kind?: string; date?: string; time?: string; place?: string; questions?: string };
 type Rem = { key: string; date: string; time?: string; what: string; who: string; how: string; prep: string; luck: string };
 type Todo = { id: string; title?: string; due?: string; dueEnd?: string; time?: string; prio?: string; done?: boolean };
-type Journal = { jobs?: Job[]; events?: Ev[]; todos?: Todo[] };
+type Journal = { jobs?: Job[]; events?: Ev[]; todos?: Todo[]; settings?: { careerV2?: { at?: number }; careerLegacy?: boolean } };
 const dataCache = new Map<string, Journal>();
 async function dataOf(userId: string) {
   if (!dataCache.has(userId)) {
@@ -88,7 +88,15 @@ async function dataOf(userId: string) {
 async function remindersOf(userId: string) {
   const d = await dataOf(userId);
   const out: Rem[] = [];
-  for (const j of d.jobs || []) {
+  // Carrière dans les tables career_* une fois migrée (journal gelé) ; sinon l'ancien journal
+  let jobs: Job[] = d.jobs || [];
+  if (d.settings?.careerV2?.at && !d.settings?.careerLegacy) {
+    const { data: apps } = await sb.from("career_applications").select("id,legacy_id,company,role,status").eq("user_id", userId).is("deleted_at", null);
+    const { data: ivs } = await sb.from("career_interviews").select("application_id,date,time,kind").eq("user_id", userId).is("deleted_at", null);
+    jobs = (apps || []).map((a: any) => ({ id: a.legacy_id || a.id, company: a.company, role: a.role, status: a.status,
+      interviews: (ivs || []).filter((i: any) => i.application_id === a.id).map((i: any) => ({ date: i.date, time: i.time, kind: i.kind })) }));
+  }
+  for (const j of jobs) {
     if (j.status !== "envoyee" && j.status !== "entretien") continue; // refus, offre, sans réponse : plus de rappel
     for (const iv of j.interviews || []) if (iv.date) out.push({
       key: `iv:${j.id}:${iv.date}:${iv.time || ""}`, date: iv.date, time: iv.time, what: "Entretien",
