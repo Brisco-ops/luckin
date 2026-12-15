@@ -13,6 +13,8 @@ PWA personnelle de Fabrice pour piloter sa vie par sections (Forme, Carrière, F
 
 ## Façon de travailler avec Fabrice
 
+- **Identifiants (UUID de comptes, ids de lignes) : ne jamais en reconstituer un de mémoire ni à partir d'un début tronqué.** Toujours le copier depuis le résultat d'une requête dans la base, ou le demander à Fabrice. Aucun UUID de compte dans le dépôt (public).
+
 - Réponses en français, directes, sans détour (« droit au but »). Phrases courtes et claires.
 - Il construit pas à pas : livrer une version qui marche, la tester, puis itérer sur ses retours.
 - Toute l’interface est en français. Vocabulaire simple, pas de jargon technique dans l’app.
