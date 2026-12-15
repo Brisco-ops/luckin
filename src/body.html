@@ -1564,6 +1564,7 @@ const IVKIND=[['tel','Téléphone'],['visio','Visio'],['place','Sur place']];
    Après la migration (CR.done), jobs()/contacts() lisent ce cache ; db.jobs / db.contacts (dans user_data) ne bougent plus : sauvegarde en lecture seule.
    Chaque appareil garde le cache dans localStorage (hors ligne) ; save() repère ce qui a changé (crScan) et l'envoie (crFlush) dès que le réseau revient. */
 var CR=(()=>{try{return JSON.parse(localStorage.getItem(K+':career'))||{}}catch(e){return {}}})();
+CR.tick=false;CR.busy=false;/* verrous de synchro : jamais conservés d'une session à l'autre (une page fermée en pleine synchro bloquait toute lecture) */
 CR.jobs=CR.jobs||[];CR.contacts=CR.contacts||[];CR.sig=CR.sig||{};CR.dirty=CR.dirty||{};CR.del=CR.del||[];CR.known=CR.known||{iv:{},fu:{}};
 const crOn=()=>!!(CR.done&&CR.owner&&CR.owner===db.owner&&!db.settings.careerLegacy);
 const crSave=()=>{try{localStorage.setItem(K+':career',JSON.stringify(CR))}catch(e){}};
