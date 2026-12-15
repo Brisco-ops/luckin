@@ -3553,7 +3553,11 @@ async function crFetchMerge(){
   if(a.error||i.error||f.error||c.error)return false;
   return crMerge(a.data||[],i.data||[],f.data||[],c.data||[])}
 const crPull=()=>crOn()?crFetchMerge():Promise.resolve(false);
-function crMerge(RA,RI,RF,RC){const before=canon([CR.jobs,CR.contacts]);
+/* Pipeline (agent de recherche) : seules les lignes sans statut pipeline (anciennes candidatures) ou à partir de « envoyée » sont des candidatures.
+   Les statuts antérieurs (trouvée, écartée, qualifiée, en réserve, dossier…) restent en base, hors de la liste, du Bilan, des compteurs et des relances. */
+const CR_PIPE_SENT=new Set(['envoyee','relancee_1','relancee_2','silence','entretien','offre','refus']);
+const crIsApplication=r=>!r.pipeline_status||CR_PIPE_SENT.has(r.pipeline_status);
+function crMerge(RA,RI,RF,RC){RA=RA.filter(crIsApplication);const before=canon([CR.jobs,CR.contacts]);
   const by=(rows)=>{const m={};rows.forEach(r=>(m[r.application_id]||(m[r.application_id]=[])).push(r));return m},ivBy=by(RI),fuBy=by(RF);
   const live=new Set(RA.map(r=>r.id));CR.known={iv:{},fu:{}};
   const put=(t,arr,fresh,r)=>{const i=arr.findIndex(x=>x.rid===r.id||(!x.rid&&r.legacy_id&&String(x.id)===r.legacy_id)),k=t+':'+fresh.id;
