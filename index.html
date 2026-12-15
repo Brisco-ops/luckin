@@ -3618,10 +3618,12 @@ async function crStale(remote){if(!crOn()||!CR.snapc)return false;const J=remote
   const out=await crImport(J,C,CR.snap,A.user.id);crSnapSet(J,C);crSave();
   const n=out.added+out.updated+out.deleted;if(n||out.conflict)hud(`Carrière : ${n} modification${n>1?'s':''} d’une ancienne version reprise${n>1?'s':''}`+(out.conflict?` · ${out.conflict} en conflit mis de côté`:''));
   return true}
+/* bascule ouverte compte par compte : la ligne se pose dans career_enabled (SQL, par le propriétaire) ; sans ligne, ou si la table est absente, ancien fonctionnement */
+async function crAllowed(){const r=await sb.from('career_enabled').select('user_id').eq('user_id',A.user.id).maybeSingle();return !r.error&&!!r.data}
 async function crTick(){if(!sb||!A.user||!navigator.onLine||CR.tick||db.owner!==A.user.id)return false;CR.tick=true;let ch=false;
   try{
     if(CR.owner&&CR.owner!==A.user.id)crReset();
-    if(!CR.done&&!db.settings.careerLegacy){if(await crMigrate())ch=true}
+    if(!CR.done&&!db.settings.careerLegacy&&await crAllowed()){if(await crMigrate())ch=true}
     if(crOn()){if(A.remoteBlob)await crStale(A.remoteBlob);await crFlush();if(await crPull())ch=true}
   }catch(e){CR.err=String(e?.message||e)}finally{CR.tick=false}
   if(ch)try{refreshAll()}catch(e){}return ch}
