@@ -1758,7 +1758,9 @@ function vacAuto(){if(st().vacFix1)return false;st().vacFix1=1;const t=TODAY(),d
   vacApply({from,to:addDays(t,-1),vtd:'today'},true);return true}
 /* remise à zéro demandée par Fabrice après ses vacances (2 déc. 2026) : séries gardées (jours sans rituel jusqu'à hier = vacances),
    tâches en retard supprimées, reste du retard remis à jour. Une seule fois, et seulement sur son compte (il a déjà des vacances enregistrées). */
-function lateReset1(){const s0=st();if(s0.lateFix1||s0.name!=='Fabrice'||!(s0.vac||[]).length)return false;s0.lateFix1=1;
+/* 2e remise à zéro (15 déc. 2026, flag lateFix2) : même règle. Pour une prochaine fois : ajouter 'lateFix3' à LATE_FIX. */
+const LATE_FIX=['lateFix1','lateFix2'];
+function lateReset1(){const s0=st(),f=LATE_FIX.find(k=>!s0[k]);if(!f||s0.name!=='Fabrice'||!(s0.vac||[]).length)return false;LATE_FIX.forEach(k=>s0[k]=1);
   const t=TODAY(),done=d=>morningDone(d)||eveningDone(d)||isVac(d);let from=t,k=0;while(k<90&&!done(addDays(from,-1))){from=addDays(from,-1);k++}
   vacApply({from:from<t?from:'',to:addDays(t,-1),vtd:'del'},true);return true}
 function vacApply(v,quiet){const t=TODAY(),from=v.from&&v.from<=t?v.from:'',to=v.to&&v.to<t?v.to:addDays(t,-1);let n=0;
