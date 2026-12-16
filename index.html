@@ -1809,6 +1809,9 @@ const LATE_FIX=['lateFix1','lateFix2'];
 function lateReset1(){const s0=st(),f=LATE_FIX.find(k=>!s0[k]);if(!f||s0.name!=='Fabrice'||!(s0.vac||[]).length)return false;LATE_FIX.forEach(k=>s0[k]=1);
   const t=TODAY(),done=d=>morningDone(d)||eveningDone(d)||isVac(d);let from=t,k=0;while(k<90&&!done(addDays(from,-1))){from=addDays(from,-1);k++}
   vacApply({from:from<t?from:'',to:addDays(t,-1),vtd:'del'},true);return true}
+/* demandé par Fabrice le 16 déc. 2026 : pas de rattrapage pour le 14 et le 15 déc. Les jours non remplis passent en vacances (série gardée, plus proposés au rattrapage). Une fois, son compte seulement. */
+function cuSkip1(){const s0=st();if(s0.cuFix1||s0.name!=='Fabrice'||!(s0.vac||[]).length)return false;s0.cuFix1=1;
+  const V=s0.vac;['2026-12-14','2026-12-15'].forEach(d=>{if(!isVac(d)&&(!morningDone(d)||!eveningDone(d)))V.push({from:d,to:d})});save();return true}
 function vacApply(v,quiet){const t=TODAY(),from=v.from&&v.from<=t?v.from:'',to=v.to&&v.to<t?v.to:addDays(t,-1);let n=0;
   if(from&&from<=to){const V=st().vac||(st().vac=[]);V.push({from,to});st().vac=V.filter((x,i,a)=>a.findIndex(y=>y.from===x.from&&y.to===x.to)===i).slice(-20)}
   const b=backlog(),ch=v.vtd||'today';
@@ -3794,6 +3797,7 @@ async function cloudStart(user){
   if(!mine&&!changed){db=seed();db.owner=user.id;writeLocal()}
   try{if(vacAuto())hud('Bon retour ! Ton retard des vacances est remis à jour')}catch(e){}
   try{if(lateReset1())hud('C’est reparti : séries gardées, retards supprimés')}catch(e){}
+  try{if(cuSkip1())hud('Rattrapages d’hier et d’avant-hier retirés')}catch(e){}
   hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();crTick();
   if(!st().onboarded)showWelcome()}
 async function cloudBoot(){
