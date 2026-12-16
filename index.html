@@ -1066,6 +1066,52 @@ a.cell{text-decoration:none}
 .gy-enter{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:4px 0 14px;border:0;border-radius:16px;background:#F2994A;color:#1A0F05;font:700 16px var(--font);cursor:pointer}
 .gy-enter svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion: reduce){.gy-stage,.gy-dots i.on,.gy-go,.gy-flash,.gy-medal,.gy-tm.over .gy-big{animation:none}}
+
+/* ===== Forme › Aujourd'hui : anneaux de la journée + tuiles qui se remplissent ===== */
+.dy-hero{display:flex;align-items:center;gap:18px;margin:4px 0 16px}
+.dy-rings{position:relative;width:min(44vw,180px);aspect-ratio:1;flex:none}
+.dy-rings svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dy-rings circle{fill:none;stroke-width:14;stroke-linecap:round}
+.dy-rings .fg{stroke-dasharray:100;stroke-dashoffset:var(--v);animation:dyRing 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dyRing{from{stroke-dashoffset:100}}
+.dy-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dy-c b{font:800 30px var(--display);letter-spacing:-.02em}
+.dy-c b small{font-size:17px;color:var(--label2);font-weight:700}
+.dy-c span{font:600 12px var(--font);color:var(--label2);margin-top:3px}
+.dy-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.dy-msg{margin:0;font:700 19px/1.2 var(--display);text-wrap:balance}
+.dy-streak{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:7px 12px 7px 9px;border-radius:999px;background:var(--card);font:600 14px var(--font);color:var(--label2)}
+.dy-streak svg{width:20px;height:20px;fill:var(--label3);stroke:none}
+.dy-streak b{font:800 18px var(--display);color:var(--label)}
+.dy-streak.hot svg{fill:#FF7A1A;animation:dyFlame 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes dyFlame{50%{transform:scale(1.12) rotate(-4deg)}}
+.dy-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font:600 12px var(--font);color:var(--label2)}
+.dy-leg span{display:inline-flex;align-items:center;gap:5px}
+.dy-leg i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.dy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.dy-grid>:last-child:nth-child(odd){grid-column:span 2}
+.dy-t{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px;padding:14px;border:0;border-radius:24px;text-align:left;cursor:pointer;color:var(--label);font:inherit;
+  background:color-mix(in srgb,var(--c) 11%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent);transition:transform .15s;animation:dyIn .5s cubic-bezier(.2,.9,.3,1) both}
+.dy-t:nth-child(2){animation-delay:60ms}.dy-t:nth-child(3){animation-delay:120ms}.dy-t:nth-child(4){animation-delay:180ms}
+@keyframes dyIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.dy-t::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--p);z-index:-1;background:linear-gradient(to top,color-mix(in srgb,var(--c) 34%,transparent),color-mix(in srgb,var(--c) 16%,transparent));transition:height .8s cubic-bezier(.2,.8,.2,1);animation:dyFill 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dyFill{from{height:0}}
+.dy-t:active{transform:scale(.96)}
+.dy-t.ok{background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.dy-top{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px}
+.dy-i{width:44px;height:44px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent)}
+.dy-i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dy-ok,.dy-plus{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.dy-ok{animation:dyPop .5s .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes dyPop{from{transform:scale(0)}}
+.dy-plus{background:color-mix(in srgb,var(--c) 25%,transparent);color:var(--c)}
+.dy-ok svg,.dy-plus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dy-tt{font:700 18px/1.15 var(--display)}
+.dy-v{font:800 26px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dy-v small{font:600 13px var(--font);color:var(--label2);letter-spacing:0}
+.dy-go{font:700 15px var(--font);color:var(--c);filter:brightness(.85)}
+.dy-sub{font:500 13px/1.3 var(--font);color:var(--label2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion: reduce){.dy-t,.dy-t::before,.dy-rings .fg,.dy-ok,.dy-streak.hot svg{animation:none}}
 </style>
 
 </head><body>
@@ -1381,27 +1427,46 @@ function barChart({days,vals,target,color='var(--tint)',h=130,fmtV=v=>fmt(v,0)})
 /* ================= views: today ================= */
 function vToday(){
   const t=TODAY(),D=peekDay(t),tt=totals(t),s=st();
-  const dateStr=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   const m=D.morning,e=D.evening;
-  const kp=(v,target,label,unit)=>`<div class="${target?'ringed':''}" style="--p:${target?clamp((v||0)/target)*100:0}%"><span class="v">${v==null?'–':fmt(v,0)}${unit}</span><span class="k">${label}${target?' / '+fmt(target,0):''}</span></div>`;
   const wo=workoutsOn(t),active=db.active&&db.workouts.find(w=>w.id===db.active.id);
   const tpl=nextTemplate();
+  /* tuiles de la journée : chacune se remplit selon ce qui est saisi (anneau + fond qui monte) */
+  const mp=m?1-morningMissing(t).length/6:0,ep=e?1-eveningMissing(t).length/6:0;
+  const mealP=s.kcalTarget&&tt.kcal!=null?clamp(tt.kcal/s.kcalTarget):tt.n?Math.min(1,tt.n/3):0;
+  const woOn=!!(active||wo.length||isTrainingDay(t));
+  const woP=wo.length&&wo.every(w=>w.end)?1:active?clamp(sum(active.exercises.map(x=>Math.min(x.logged.length,x.sets)))/Math.max(1,sum(active.exercises.map(x=>x.sets)))):0;
+  const T4=[
+   {k:'m',act:'morning',ic:'sun',c:'#FF9F0A',t:'Réveil',p:mp,full:morningFull(t),
+    v:m?`${6-morningMissing(t).length}/6`:'',sub:m&&m.weight!=null?[fmt(m.weight)+' kg',m.sleepH!=null?fmt(m.sleepH)+' h de sommeil':null].filter(Boolean).join(' · '):'Poids et sommeil',go:'Se peser'},
+   {k:'r',act:'newMeal',ic:'meal',c:'#30D158',t:'Repas',p:mealP,full:false,plus:true,
+    v:tt.kcal!=null?fmt(tt.kcal,0):tt.n?String(tt.n):'',vu:tt.kcal!=null?(s.kcalTarget?' / '+fmt(s.kcalTarget,0)+' kcal':' kcal'):tt.n?' repas':'',sub:tt.n?`${tt.n} repas${tt.prot!=null?' · '+fmt(tt.prot,0)+(s.protTarget?' / '+fmt(s.protTarget,0):'')+' g prot.':''}`:'20 s par repas',go:'Ajouter'},
+   ...(woOn?[{k:'s',act:'goWorkout',ic:'dumb',c:'#0A84FF',t:active?'Séance en cours':'Séance',p:woP,full:woP>=1,
+    v:wo.length&&woP>=1?wo.map(w=>w.duration?w.duration+' min':'').filter(Boolean)[0]||'':active?Math.round(woP*100)+' %':'',sub:active?esc(active.name):wo.length?wo.map(w=>esc(w.name)).join(' + '):tpl?esc(tpl.name):'Jour d’entraînement',go:active?'Reprendre':'C’est parti'}]:[]),
+   {k:'e',act:'evening',ic:'moon',c:'#7D7AFF',t:'Soir',p:ep,full:eveningFull(t),
+    v:e?`${6-eveningMissing(t).length}/6`:'',sub:e&&(e.water!=null||e.steps!=null)?[e.water!=null?fmt(e.water)+' L':null,e.steps!=null?fmt(e.steps,0)+' pas':null].filter(Boolean).join(' · '):'Eau, pas, ressentis',go:'Clôturer'}];
+  const done=T4.filter(x=>x.p>=1||x.full).length;
+  const R=[88,70,52,34];
+  const rings=T4.map((x,i)=>`<circle cx="100" cy="100" r="${R[i]}" stroke="${x.c}" opacity=".22"/><circle class="fg" cx="100" cy="100" r="${R[i]}" stroke="${x.c}" pathLength="100" style="--v:${(100-Math.max(x.p,.001)*100).toFixed(1)};animation-delay:${i*90}ms"/>`).join('');
+  const tile=x=>`<button class="dy-t ${x.p>=1||x.full?'ok':''} ${x.p>0?'on':''}" data-act="${x.act}" style="--c:${x.c};--p:${Math.round(x.p*100)}%">
+    <span class="dy-top"><span class="dy-i">${I[x.ic]}</span>${x.p>=1||x.full?`<span class="dy-ok">${I.check}</span>`:x.plus?`<span class="dy-plus">${I.plus}</span>`:''}</span>
+    <span class="dy-tt">${x.t}</span>
+    ${x.v?`<span class="dy-v">${x.v}<small>${x.vu||''}</small></span>`:`<span class="dy-go">${x.go} ›</span>`}
+    <span class="dy-sub">${x.sub}</span></button>`;
   const rows=[];
-  rows.push(`<button class="cell tap" data-act="morning">${ico('sun','var(--orange)')}<span class="body"><span>Réveil</span><span class="fn">${m&&morningDone(t)?[m.weight!=null?fmt(m.weight)+' kg':null,m.fat!=null?fmt(m.fat)+' % MG':null,m.sleepH!=null?fmt(m.sleepH)+' h':null,m.sleepQ?'qualité '+m.sleepQ+'/5':null].filter(Boolean).join(' · '):'Poids, composition, sommeil · 1 min'}</span></span>${stateP(morningFull(t),!!m)}</button>`);
-  rows.push(`<button class="cell tap" data-act="newMeal">${ico('meal','var(--green)')}<span class="body"><span>Repas</span><span class="fn">${tt.n?`${tt.n} repas · ${tt.kcal!=null?fmt(tt.kcal,0)+' kcal · ':''}${tt.prot!=null?fmt(tt.prot,0)+' g prot.':''}`:'20 s par repas'}</span></span><span class="plus">${I.plus}</span></button>`);
-  if(active)rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance en cours</span><span class="fn">${esc(active.name)} · reprendre</span></span>${I.chev}</button>`);
-  else if(wo.length)rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance</span><span class="fn">${wo.map(w=>esc(w.name)+(w.duration?' · '+w.duration+' min':'')).join(' + ')}</span></span>${state(true)}</button>`);
-  else if(isTrainingDay(t))rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance du jour</span><span class="fn">${tpl?'Prochaine : '+esc(tpl.name):'Jour d’entraînement'}</span></span>${state(false)}</button>`);
-  rows.push(`<button class="cell tap" data-act="evening">${ico('moon','#5856D6')}<span class="body"><span>Soir</span><span class="fn">${eveningDone(t)?[e.water!=null?fmt(e.water)+' L':null,e.steps!=null?fmt(e.steps,0)+' pas':null,e.energy?'énergie '+e.energy+'/5':null].filter(Boolean).join(' · '):'Ballonnements, eau, pas, ressentis · 1 min'}</span></span>${stateP(eveningFull(t),!!e)}</button>`);
-  {const c=catchUps(),dd=[...new Set(c.map(x=>x.d))];rows.push(dd.length?`<div class="cell block cu-cell"><span class="cu-h">${T('Rattraper · compte dans tes séries','Catch up · counts for your streaks')}</span>${cuGrid(dd)}</div>`
-    :'')}
+  {const c=catchUps(),dd=[...new Set(c.map(x=>x.d))];if(dd.length)rows.push(`<div class="cell block cu-cell"><span class="cu-h">${T('Rattraper · compte dans tes séries','Catch up · counts for your streaks')}</span>${cuGrid(dd)}</div>`)}
   const sun=dow(t)===6;const wk=db.weekly[t];
   if(sun)rows.push(`<button class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan du dimanche</span><span class="fn">${wk?.done?`Taille ${fmt(wk.waist)} cm${wk.belt!=null?' · cran '+fmt(wk.belt,0):''}`:'Mensurations et bilan de la semaine'}</span></span>${stateP(weeklyFull(t),!!wk)}</button>`);
-  const done=[morningDone(t),eveningDone(t)].filter(Boolean).length;
-  const ws=weightSeries(),a7=lastWeightAvg(),last=ws[ws.length-1];
+  const ws=weightSeries(),a7=lastWeightAvg(),sk=streak();
+  const msg=done===T4.length?'Journée complète. Bravo !':done?`Encore ${T4.length-done} pour boucler ta journée`:T4.some(x=>x.p>0)?'Bien lancé, continue':'Ta journée commence ici';
   return `${guideCard('forme')}
-  <div class="kpis tilesrow">${kp(tt.kcal,s.kcalTarget,'kcal','')}${kp(tt.prot,s.protTarget,'prot.',' g')}<div><span class="v">${e?.water!=null?fmt(e.water)+' L':'–'}</span><span class="k">eau</span></div><div><span class="v">${streak()} j</span><span class="k">série</span></div></div>
-  ${sec('Ma journée',rows.join(''),'','ic tiles rituals')}
+  <div class="dy-hero">
+   <div class="dy-rings"><svg viewBox="0 0 200 200" aria-hidden="true">${rings}</svg><div class="dy-c"><b>${done}<small>/${T4.length}</small></b><span>bouclés</span></div></div>
+   <div class="dy-side"><p class="dy-msg">${msg}</p>
+    <div class="dy-streak ${sk?'hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1 2.6 2 3 .1-3 .1-5.5.7-8.2Z"/></svg><b>${sk}</b><span>jour${sk>1?'s':''} de série</span></div>
+    <div class="dy-leg">${T4.map(x=>`<span style="--c:${x.c}"><i></i>${x.t.replace(' en cours','')}</span>`).join('')}</div></div>
+  </div>
+  <div class="dy-grid">${T4.map(tile).join('')}</div>
+  ${rows.length?sec('',rows.join(''),'','ic tiles rituals'):''}
   ${D.meals.length?sec('Repas',D.meals.map(mealCell).join('')+addCell('Ajouter un repas','newMeal'),'','ic tiles'):''}
   ${sec('Tendance',`<button class="cell tap" data-act="goStats"><span class="body"><span>Poids moyen sur 7 jours</span></span><span class="acc num">${a7!=null?fmt(a7)+' kg':'–'}</span>${I.chev}</button>`+
     (s.startWeight&&a7!=null?`<div class="cell"><span class="body"><span class="fn">Depuis le départ (${fmt(s.startWeight)} kg)${s.targetWeight?' · cible '+fmt(s.targetWeight)+' kg':''}</span></span><span class="acc num" style="color:${a7<=s.startWeight?'var(--green)':'var(--orange)'}">${a7-s.startWeight>0?'+':''}${fmt(a7-s.startWeight)} kg</span></div>`:''),
