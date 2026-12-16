@@ -1283,7 +1283,15 @@ function hud(msg){document.querySelectorAll('.hud').forEach(x=>x.remove());const
 function sheet(title,body,{save='Enregistrer',form='sf'}={}){
   $('#layer').innerHTML=`<div class="scrim" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grabber"></div>
   <div class="sheet-h"><button type="button" class="navbtn" data-act="closeSheet">Annuler</button><h2 id="sh-t">${title}</h2><div class="r">${save?`<button class="navbtn strong" form="${form}">${save}</button>`:''}</div></div>
-  <div class="sheet-b">${body}</div></div></div>`}
+  <div class="sheet-b">${body}</div></div></div>`;fillMark()}
+/* fiches : chaque champ rempli s'allume, une jauge sous le titre montre l'avancée ; complète = bouton Enregistrer qui pulse */
+function fillMark(){const sh=$('#layer .sheet');if(!sh)return;
+  const cs=[...sh.querySelectorAll('.cell.field,.cell.block')].filter(c=>c.querySelector('input:not([type=hidden]):not([type=file]),select,textarea'));let n=0;
+  cs.forEach(c=>{const f=[...c.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea')].some(i=>i.type==='radio'||i.type==='checkbox'?i.checked:String(i.value||'').trim()!=='');
+    if(f&&!c.classList.contains('filled')&&sh.dataset.ready)c.classList.add('just');c.classList.toggle('filled',f);if(f)n++});
+  sh.style.setProperty('--fpn',cs.length?(n/cs.length).toFixed(3):'0');sh.classList.toggle('has-fp',cs.length>=3);sh.classList.toggle('complete',cs.length>=3&&n===cs.length);sh.dataset.ready=1}
+['input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest?.('#layer .sheet'))fillMark()}));
+document.addEventListener('animationend',e=>{if(e.animationName==='fmJust')e.target.classList.remove('just')});
 function asheet(caption,items){
   $('#layer').innerHTML=`<div class="scrim" data-act="closeSheet"><div class="asheet" role="dialog" aria-modal="true">
    <div class="group">${caption?`<div class="cell cap">${esc(caption)}</div>`:''}${items.map(it=>`<button class="cell tap ${it.danger?'danger':''}" data-act="${it.act}" ${Object.entries(it.data||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(it.label)}</button>`).join('')}</div>
@@ -1461,7 +1469,7 @@ document.addEventListener('click',ev=>{
   const food=ev.target.closest('[data-food]');if(food){const ta=$('#foods');ta.value=(ta.value.trim()?ta.value.trim().replace(/,\s*$/,'')+', ':'')+food.dataset.food;return}
   const hs=ev.target.closest('[data-hstep]');if(hs){const k=hs.dataset.hstep,h=$('#hi-'+k);const v=clamp((num(h.value)||0)+ +hs.dataset.d,0,6);h.value=v;$('#h-'+k).textContent=fmt(v);return}
   const is=ev.target.closest('[data-istep]');if(is){const h=$('#'+is.dataset.istep);const v=clamp((+h.value||0)+ +is.dataset.d,0,30);h.value=v;$('#o-'+is.dataset.istep).textContent=v;return}
-  const sp=ev.target.closest('[data-step]');if(sp){const inp=$('#'+sp.dataset.step);const v=Math.max(0,(num(inp.value)||0)+ +sp.dataset.d);inp.value=String(Math.round(v*100)/100).replace('.',',');return}
+  const sp=ev.target.closest('[data-step]');if(sp){const inp=$('#'+sp.dataset.step);const v=Math.max(0,(num(inp.value)||0)+ +sp.dataset.d);inp.value=String(Math.round(v*100)/100).replace('.',',');fillMark();return}
   const el=ev.target.closest('[data-act]');if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   if(act==='closeSheet'){if(el.classList.contains('scrim')&&ev.target!==el)return;if(REC.mr&&REC.mr.state==='recording'){REC.cancel=true;REC.mr.stop()}if(S.brPend?.length&&$('#sf[data-form=brNote]')){const ps=S.brPend.map(m=>m.path);S.brPend=[];if(sb&&A.user)sb.storage.from(BRAIN_BUCKET).remove(ps).catch(()=>{})}closeSheet();return}
   if(el.closest('.asheet'))closeSheet(true);

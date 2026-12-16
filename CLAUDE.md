@@ -104,6 +104,7 @@ Aperçu local : `python3 -m http.server 8000` puis http://localhost:8000 (le ser
 ## Identité visuelle
 
 - Logo « Posture » : chaise bleue `#2B3FC4`, buste et tête encre `#14161C` qui passent d’avachi à penché en avant ; tête « avant » grise `#D3D6DD` (sombre : `#4A4F5C`, fond `#14161C`, flèche `#8E9BF0`). Mot « luck’in » en minuscules, apostrophe en flèche. Fichiers sources : `~/Documents/App/luckin-logo/`.
+- Refonte v2 « tuiles vivantes » (bloc final de `src/app.css`, voulu par Fabrice pour toute l’app : pas de simples rectangles avec du texte) : couleur de la section `--ac` (= `--area`) dans les cartes, compteurs ronds, segments, boutons ; titres de partie en gras 20 px (plus de majuscules) ; entrées en cascade ; fiches de saisie : chaque champ rempli s’allume (`fillMark` → classe `filled`, petite secousse `just`), jauge sous le titre (`--fpn`), bouton Enregistrer qui pulse quand tout est rempli (`.sheet.complete`). Tout nouvel écran suit ce style.
 - UI : style iOS, verre dépoli (`--glass`, `--glass-line`, `--glass-shadow`), barre d’onglets en pilule flottante, couleur de section via `--area`. Police Plus Jakarta Sans. Clair et sombre suivent le téléphone.
 - Couleurs des sections : Forme `#F2994A`, Carrière `#3E6FD8`, Finances `#2F9E6E`, Apprentissage `#8E5CC9`.
 

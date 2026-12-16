@@ -1112,6 +1112,83 @@ a.cell{text-decoration:none}
 .dy-go{font:700 15px var(--font);color:var(--c);filter:brightness(.85)}
 .dy-sub{font:500 13px/1.3 var(--font);color:var(--label2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion: reduce){.dy-t,.dy-t::before,.dy-rings .fg,.dy-ok,.dy-streak.hot svg{animation:none}}
+
+/* ======================================================================
+   Refonte v2 : direction « tuiles vivantes » pour toute l'app
+   couleur de la section (--area) dans les cartes, titres affirmés, entrées animées,
+   fiches de saisie qui s'allument au fur et à mesure.
+   ====================================================================== */
+:root{--ac:var(--area,var(--tint))}
+/* titres */
+html:root h1{font-weight:800;letter-spacing:-.025em}
+html:root .lt h1,html:root #area .a-head h1{font-size:36px;line-height:1.05}
+html:root .lt .eyebrow,html:root #area .a-head .l2{color:var(--ac);text-transform:none;letter-spacing:0;font-weight:700;font-size:14px}
+html:root .sec-h{font:800 20px/1.2 var(--display);letter-spacing:-.015em;text-transform:none;color:var(--label);padding:4px 6px 4px}
+html:root :root.tinted main .sec-h{color:#fff}
+html:root .sec-h .link{font:600 15px var(--font);letter-spacing:0}
+html:root .sec-f{padding:2px 8px}
+/* cartes de liste : teinte de la section, icône qui brille, entrée en cascade */
+html:root:root .group.tiles>.cell,html:root:root .group.tiles>form>.cell{border-radius:22px;padding:14px 16px;min-height:64px;
+  background:color-mix(in srgb,var(--ac) 7%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 16%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.06);
+  -webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .15s,background .2s}
+html:root:root .group.tiles>.cell.tap:active{transform:scale(.97);background:color-mix(in srgb,var(--ac) 16%,var(--card))}
+html:root .group.tiles>.cell .body>span:first-child{font-weight:650;font-size:17px}
+html:root .ico{width:40px;height:40px;border-radius:13px;box-shadow:0 6px 14px color-mix(in srgb,currentColor 0%,rgba(0,0,0,.18))}
+html:root .ico svg{width:22px;height:22px}
+html:root .group.ic{--inset:66px}
+@media (prefers-reduced-motion:no-preference){
+  .group.tiles>.cell,.group.tiles>form>.cell,.kpis.tilesrow>div{animation:v2In .45s cubic-bezier(.2,.9,.3,1) both}
+  .group.tiles>.cell:nth-child(2),.kpis.tilesrow>div:nth-child(2){animation-delay:40ms}.group.tiles>.cell:nth-child(3),.kpis.tilesrow>div:nth-child(3){animation-delay:80ms}
+  .group.tiles>.cell:nth-child(4),.kpis.tilesrow>div:nth-child(4){animation-delay:120ms}.group.tiles>.cell:nth-child(5){animation-delay:160ms}.group.tiles>.cell:nth-child(n+6){animation-delay:200ms}
+  @keyframes v2In{from{opacity:0;transform:translateY(12px) scale(.98)}}}
+html:root .plus{background:var(--ac);box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 45%,transparent)}
+html:root .group.tiles>.cell.link{color:var(--ac);font-weight:650}
+html:root .pill{padding:4px 10px;font-weight:700}
+/* compteurs ronds : anneau à la couleur de la section */
+html:root:root .kpis.tilesrow>div{background:color-mix(in srgb,var(--ac) 10%,var(--card));border:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 22%,transparent),0 6px 18px rgba(0,0,0,.07)}
+html:root .kpis.tilesrow .v{font:800 19px var(--display);letter-spacing:-.02em}
+html:root .kpis.tilesrow>div.ringed::after{background:conic-gradient(var(--ac) var(--p),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+/* segments et notes 1-5 : pastilles pleines à la couleur de la section */
+html:root .seg{border-radius:999px;padding:3px;background:color-mix(in srgb,var(--ac) 9%,var(--fill))}
+html:root .seg span{border-radius:999px;padding:9px 4px;font-size:15px;font-weight:600;transition:background .2s,color .2s}
+html:root .seg input:checked+span{background:var(--ac);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 40%,transparent)}
+@media (prefers-reduced-motion:no-preference){html:root .seg input:checked+span{animation:v2Pop .3s cubic-bezier(.3,1.6,.5,1)}@keyframes v2Pop{from{transform:scale(.8)}}}
+html:root .switch:checked{background:var(--ac)}
+html:root .btn-fill{border-radius:999px;background:var(--ac);min-height:54px;font-weight:700;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 35%,transparent)}
+html:root .stepper button{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--ac) 14%,var(--fill));color:var(--ac);font-weight:700}
+html:root .stepper output{font:800 20px var(--display)}
+html:root .numbox{border-radius:999px;background:color-mix(in srgb,var(--ac) 8%,var(--bg))}
+html:root .numbox button{color:var(--ac);font-weight:700}
+
+/* ===== fiches de saisie ===== */
+html:root .sheet{border-radius:26px 26px 0 0;background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),var(--bg)}
+html:root .sheet-h{position:relative;padding:4px 8px 10px}
+html:root .sheet-h h2{font:800 19px var(--display);letter-spacing:-.01em}
+html:root .sheet-h .navbtn{color:var(--ac)}
+html:root .sheet-h .navbtn.strong{background:var(--ac);color:#fff;border-radius:999px;min-height:34px;padding:5px 14px;margin:4px 0;font-size:16px;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 40%,transparent)}
+.sheet.has-fp .sheet-h::before,.sheet.has-fp .sheet-h::after{content:"";position:absolute;left:18px;bottom:0;height:5px;border-radius:3px}
+.sheet.has-fp .sheet-h::before{right:18px;background:color-mix(in srgb,var(--ac) 14%,var(--fill))}
+.sheet.has-fp .sheet-h::after{width:calc((100% - 36px) * var(--fpn,0));background:var(--ac);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.sheet.complete .sheet-h::after{background:linear-gradient(90deg,var(--ac),var(--green))}
+@media (prefers-reduced-motion:no-preference){.sheet.complete .sheet-h .navbtn.strong{animation:v2Pulse 1.6s ease-in-out infinite}@keyframes v2Pulse{50%{transform:scale(1.06);box-shadow:0 6px 22px color-mix(in srgb,var(--ac) 60%,transparent)}}}
+html:root .sheet-b .group{background:transparent;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:8px}
+html:root .sheet-b .group>.cell,html:root .sheet-b .group>*>.cell{background:var(--card);border-radius:18px;border:1.5px solid transparent;transition:background .25s,border-color .25s}
+html:root .sheet-b .group>.cell+.cell::before{display:none}
+html:root .sheet-b .cell.field{min-height:58px}
+html:root .sheet-b .cell.field>span:first-child{font-weight:600}
+html:root .sheet-b .cell.field input,html:root .sheet-b .cell.field select{font:600 17px var(--font);color:var(--label)}
+html:root .sheet-b .cell.field input[inputmode=decimal],html:root .sheet-b .cell.field input[inputmode=numeric]{font:800 23px var(--display);letter-spacing:-.01em;color:var(--ac)}
+html:root .sheet-b .cell.field input::placeholder{color:var(--label3);font-weight:600}
+html:root .sheet-b .cell:focus-within{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+html:root .sheet-b .cell.filled{background:color-mix(in srgb,var(--ac) 13%,var(--card));border-color:color-mix(in srgb,var(--ac) 30%,transparent)}
+html:root .sheet-b .cell.field.filled>span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px;vertical-align:2px}
+@media (prefers-reduced-motion:no-preference){.sheet-b .cell.just{animation:fmJust .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmJust{40%{transform:scale(1.025)}}}
+html:root .sheet-b .cell.block>span{font:700 15px var(--font);color:var(--label)}
+html:root .sheet-b .sec-h{font-size:17px;padding-left:6px}
+html:root .sheet-b textarea{font-size:17px}
+/* menus d'actions */
+html:root .asheet .group{border-radius:22px}
+html:root .asheet .cell{color:var(--ac);font-weight:600}
 </style>
 
 </head><body>
@@ -2400,7 +2477,15 @@ function hud(msg){document.querySelectorAll('.hud').forEach(x=>x.remove());const
 function sheet(title,body,{save='Enregistrer',form='sf'}={}){
   $('#layer').innerHTML=`<div class="scrim" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grabber"></div>
   <div class="sheet-h"><button type="button" class="navbtn" data-act="closeSheet">Annuler</button><h2 id="sh-t">${title}</h2><div class="r">${save?`<button class="navbtn strong" form="${form}">${save}</button>`:''}</div></div>
-  <div class="sheet-b">${body}</div></div></div>`}
+  <div class="sheet-b">${body}</div></div></div>`;fillMark()}
+/* fiches : chaque champ rempli s'allume, une jauge sous le titre montre l'avancée ; complète = bouton Enregistrer qui pulse */
+function fillMark(){const sh=$('#layer .sheet');if(!sh)return;
+  const cs=[...sh.querySelectorAll('.cell.field,.cell.block')].filter(c=>c.querySelector('input:not([type=hidden]):not([type=file]),select,textarea'));let n=0;
+  cs.forEach(c=>{const f=[...c.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea')].some(i=>i.type==='radio'||i.type==='checkbox'?i.checked:String(i.value||'').trim()!=='');
+    if(f&&!c.classList.contains('filled')&&sh.dataset.ready)c.classList.add('just');c.classList.toggle('filled',f);if(f)n++});
+  sh.style.setProperty('--fpn',cs.length?(n/cs.length).toFixed(3):'0');sh.classList.toggle('has-fp',cs.length>=3);sh.classList.toggle('complete',cs.length>=3&&n===cs.length);sh.dataset.ready=1}
+['input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest?.('#layer .sheet'))fillMark()}));
+document.addEventListener('animationend',e=>{if(e.animationName==='fmJust')e.target.classList.remove('just')});
 function asheet(caption,items){
   $('#layer').innerHTML=`<div class="scrim" data-act="closeSheet"><div class="asheet" role="dialog" aria-modal="true">
    <div class="group">${caption?`<div class="cell cap">${esc(caption)}</div>`:''}${items.map(it=>`<button class="cell tap ${it.danger?'danger':''}" data-act="${it.act}" ${Object.entries(it.data||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(it.label)}</button>`).join('')}</div>
@@ -2578,7 +2663,7 @@ document.addEventListener('click',ev=>{
   const food=ev.target.closest('[data-food]');if(food){const ta=$('#foods');ta.value=(ta.value.trim()?ta.value.trim().replace(/,\s*$/,'')+', ':'')+food.dataset.food;return}
   const hs=ev.target.closest('[data-hstep]');if(hs){const k=hs.dataset.hstep,h=$('#hi-'+k);const v=clamp((num(h.value)||0)+ +hs.dataset.d,0,6);h.value=v;$('#h-'+k).textContent=fmt(v);return}
   const is=ev.target.closest('[data-istep]');if(is){const h=$('#'+is.dataset.istep);const v=clamp((+h.value||0)+ +is.dataset.d,0,30);h.value=v;$('#o-'+is.dataset.istep).textContent=v;return}
-  const sp=ev.target.closest('[data-step]');if(sp){const inp=$('#'+sp.dataset.step);const v=Math.max(0,(num(inp.value)||0)+ +sp.dataset.d);inp.value=String(Math.round(v*100)/100).replace('.',',');return}
+  const sp=ev.target.closest('[data-step]');if(sp){const inp=$('#'+sp.dataset.step);const v=Math.max(0,(num(inp.value)||0)+ +sp.dataset.d);inp.value=String(Math.round(v*100)/100).replace('.',',');fillMark();return}
   const el=ev.target.closest('[data-act]');if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   if(act==='closeSheet'){if(el.classList.contains('scrim')&&ev.target!==el)return;if(REC.mr&&REC.mr.state==='recording'){REC.cancel=true;REC.mr.stop()}if(S.brPend?.length&&$('#sf[data-form=brNote]')){const ps=S.brPend.map(m=>m.path);S.brPend=[];if(sb&&A.user)sb.storage.from(BRAIN_BUCKET).remove(ps).catch(()=>{})}closeSheet();return}
   if(el.closest('.asheet'))closeSheet(true);
