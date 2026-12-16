@@ -1189,6 +1189,50 @@ html:root .sheet-b textarea{font-size:17px}
 /* menus d'actions */
 html:root .asheet .group{border-radius:22px}
 html:root .asheet .cell{color:var(--ac);font-weight:600}
+
+/* ===== Accueil v2 : anneaux par section, tuiles vivantes, agenda en cartes ===== */
+#home .h-date{color:#2B3FC4;font-weight:700;display:block}#home .h-date::first-letter{text-transform:uppercase}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #home .h-date{color:#8E9BF0}}
+:root[data-theme="dark"] #home .h-date{color:#8E9BF0}
+#home .h-name{font-size:38px;font-weight:800;letter-spacing:-.03em}
+#hPulse{margin-top:18px}
+.hz-hero{display:flex;align-items:center;gap:16px}
+.hz-rings{width:min(42vw,170px)}
+#home .dy-c b small{color:var(--h-2)}#home .dy-c span{color:var(--h-2)}
+.hz-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+#home .dy-streak{background:var(--h-card);color:var(--h-2)}
+#home .dy-streak b{color:inherit}
+.hz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.hz-grid>:last-child:nth-child(odd){grid-column:span 2}
+.hz-t{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 14px 16px;border:0;border-radius:22px;text-align:left;cursor:pointer;color:inherit;font:inherit;
+  background:color-mix(in srgb,var(--c) 12%,var(--h-card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent);transition:transform .15s;animation:dyIn .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i) * 60ms)}
+.hz-t:active{transform:scale(.96)}
+.hz-i{width:38px;height:38px;border-radius:12px;background:var(--c);display:grid;place-items:center;margin-bottom:8px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.hz-i svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hz-n{font:700 14px var(--font);color:var(--c);filter:saturate(1.1)}
+.hz-b{font:800 26px/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hz-l{font:500 13px/1.3 var(--font);color:var(--h-2)}
+.hz-bar{position:absolute;left:14px;right:14px;bottom:8px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden}
+.hz-bar i{display:block;height:100%;width:var(--p);background:var(--c);border-radius:2px;animation:hzBar 1.1s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hzBar{from{width:0}}
+/* Luck, le coach : carte à la couleur de la marque */
+#home .h-coach{background:linear-gradient(135deg,#2B3FC4,#5A6CF0);color:#fff;box-shadow:0 10px 26px rgba(43,63,196,.35);padding:16px}
+#home .h-coach .hc-ico{background:rgba(255,255,255,.2)!important}
+#home .h-coach .hc-txt span{color:rgba(255,255,255,.85)!important}
+#home .h-coach .hc-txt b{font-size:18px}
+/* agenda : une carte par élément, teintée de la couleur de sa section */
+#agenda .sec-h{font:800 20px var(--display);letter-spacing:-.015em;color:inherit;text-transform:none;padding:0 4px 4px}
+#agenda .group{background:transparent;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:8px}
+#agenda .cell.ag{background:color-mix(in srgb,var(--c) 9%,var(--h-card));border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent);animation:dyIn .45s cubic-bezier(.2,.9,.3,1) both}
+#agenda .cell.ag+.cell.ag::before{display:none}
+#agenda .cell:not(.ag){background:var(--h-card);border-radius:18px}
+#agenda .ag .ag-dot{width:10px;height:10px;margin:0 6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+#agenda .ag .ag-t{font-weight:650}
+#agenda .cal-sw{border-radius:999px}
+@media (prefers-reduced-motion: reduce){.hz-t,.hz-bar i,#agenda .cell.ag{animation:none}}
+
+.hz-pct{font:800 44px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.hz-pct small{font-size:22px;color:var(--h-2)}
+.hz-side .dy-msg{font-size:17px}
 </style>
 
 </head><body>
@@ -1208,7 +1252,7 @@ html:root .asheet .cell{color:var(--ac);font-weight:600}
   <button data-view="coach" aria-label="Coach" title="Coach"><svg class="o" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg><svg class="f" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z" class="fill"/></svg></button>
 </div></nav>
 <div id="layer"></div>
-<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
+<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><div id="hPulse"></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
 <section id="area" hidden></section>
 <div id="bloom" hidden></div>
 
@@ -1502,12 +1546,9 @@ function barChart({days,vals,target,color='var(--tint)',h=130,fmtV=v=>fmt(v,0)})
    <text x="${l+2}" y="${h-5}">${fdate(days[0])}</text><text x="${W-r}" y="${h-5}" text-anchor="end">${fdate(days[days.length-1])}</text></svg></div>`}
 
 /* ================= views: today ================= */
-function vToday(){
-  const t=TODAY(),D=peekDay(t),tt=totals(t),s=st();
-  const m=D.morning,e=D.evening;
-  const wo=workoutsOn(t),active=db.active&&db.workouts.find(w=>w.id===db.active.id);
-  const tpl=nextTemplate();
-  /* tuiles de la journée : chacune se remplit selon ce qui est saisi (anneau + fond qui monte) */
+/* tuiles de la journée Forme : chacune se remplit selon ce qui est saisi (sert à Forme › Aujourd’hui et à l’accueil) */
+function formeDay(t){const D=peekDay(t),tt=totals(t),s=st(),m=D.morning,e=D.evening;
+  const wo=workoutsOn(t),active=db.active&&db.workouts.find(w=>w.id===db.active.id),tpl=nextTemplate();
   const mp=m?1-morningMissing(t).length/6:0,ep=e?1-eveningMissing(t).length/6:0;
   const mealP=s.kcalTarget&&tt.kcal!=null?clamp(tt.kcal/s.kcalTarget):tt.n?Math.min(1,tt.n/3):0;
   const woOn=!!(active||wo.length||isTrainingDay(t));
@@ -1521,6 +1562,13 @@ function vToday(){
     v:wo.length&&woP>=1?wo.map(w=>w.duration?w.duration+' min':'').filter(Boolean)[0]||'':active?Math.round(woP*100)+' %':'',sub:active?esc(active.name):wo.length?wo.map(w=>esc(w.name)).join(' + '):tpl?esc(tpl.name):'Jour d’entraînement',go:active?'Reprendre':'C’est parti'}]:[]),
    {k:'e',act:'evening',ic:'moon',c:'#7D7AFF',t:'Soir',p:ep,full:eveningFull(t),
     v:e?`${6-eveningMissing(t).length}/6`:'',sub:e&&(e.water!=null||e.steps!=null)?[e.water!=null?fmt(e.water)+' L':null,e.steps!=null?fmt(e.steps,0)+' pas':null].filter(Boolean).join(' · '):'Eau, pas, ressentis',go:'Clôturer'}];
+  return T4}
+function vToday(){
+  const t=TODAY(),D=peekDay(t),tt=totals(t),s=st();
+  const m=D.morning,e=D.evening;
+  const wo=workoutsOn(t),active=db.active&&db.workouts.find(w=>w.id===db.active.id);
+  const tpl=nextTemplate();
+  const T4=formeDay(t);
   const done=T4.filter(x=>x.p>=1||x.full).length;
   const R=[88,70,52,34];
   const rings=T4.map((x,i)=>`<circle cx="100" cy="100" r="${R[i]}" stroke="${x.c}" opacity=".22"/><circle class="fg" cx="100" cy="100" r="${R[i]}" stroke="${x.c}" pathLength="100" style="--v:${(100-Math.max(x.p,.001)*100).toFixed(1)};animation-delay:${i*90}ms"/>`).join('');
@@ -3835,14 +3883,33 @@ function paintHome(){
   const O=$('#orbit');O.classList.remove('open');
   O.innerHTML=`<div class="hm-scrim" data-hm="0"></div><div class="hm-list">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.name}</span></button>`).join('')+`</div>
    <button type="button" class="hm-btn" id="hmBtn" data-hm="1" aria-expanded="false" aria-label="${T('Mes sections','My sections')}"><span class="hm-dots">${on.map(a=>`<i style="background:${a.color}"></i>`).join('')}</span><svg class="hm-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
-  paintAgenda();
+  paintPulse();paintAgenda();
   placePlanets();paintFriends();loadGroup();gcalRefresh(false);
 }
 function placePlanets(){}
+/* accueil : un anneau et une tuile par section suivie, avec le chiffre du jour */
+const hzDay=ms=>iso(new Date(ms));
+function pulseData(){const t=TODAY(),out=[],A0=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+  if(areaOn('forme')){const T4=formeDay(t),n=T4.filter(x=>x.p>=1||x.full).length;out.push({id:'forme',p:sum(T4.map(x=>x.full?1:x.p))/T4.length,big:n+'/'+T4.length,lab:n===T4.length?'journée bouclée':'rituels bouclés'})}
+  if(areaOn('taches')){const due=todos().filter(x=>!x.done&&x.due&&x.due<=t).length,dn=todos().filter(x=>x.done&&x.doneAt&&hzDay(x.doneAt)===t).length+todos().filter(x=>x.rep&&(x.hist||[]).some(h=>hzDay(h)===t)).length;
+    out.push({id:'taches',p:due+dn?dn/(due+dn):0,big:due?String(due):dn?'✓':'0',lab:due?'à faire aujourd’hui':dn?'tout est fait':'rien de prévu'})}
+  if(areaOn('carriere')){const n=weekApps(),g=car().goal||5,r=jobs().filter(relanceDue).length;out.push({id:'carriere',p:clamp(n/g),big:n+'/'+g,lab:r?`cette semaine · ${r} à relancer`:'candidatures cette semaine'})}
+  if(areaOn('finances')){const F=fin(),b=F.budget,mk=monthKey(t),sp=sum((F.tx||[]).filter(x=>monthKey(x.date)===mk&&spend(x)).map(x=>x.amount));
+    out.push(b?{id:'finances',p:clamp(1-sp/b),big:eurK(b-sp),lab:b-sp>=0?'reste ce mois':'au-delà du budget'}:{id:'finances',p:0,big:eurK(sp),lab:'dépensés ce mois'})}
+  if(areaOn('savoir')){const r=st().reading;if(r?.on){const d=readDone(t);out.push({id:'savoir',p:d?1:0,big:d?'✓':(r.min||10)+' min',lab:d?'lecture faite':esc(r.label||'Lecture')+' à faire'})}
+    else{const n=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length;out.push({id:'savoir',p:clamp(n/3),big:String(n),lab:'note'+(n>1?'s':'')+' cette semaine'})}}
+  out.forEach(x=>{const a=A0[x.id];x.c=a.color;x.name=a.short||a.name});return out}
+function paintPulse(){const el=$('#hPulse');if(!el)return;const P=pulseData();if(!P.length){el.innerHTML='';return}
+  const R0=[90,76,62,48,34].slice(0,P.length),avg=Math.round(sum(P.map(x=>x.p))/P.length*100),sw=12;
+  const rings=P.map((x,i)=>`<circle cx="100" cy="100" r="${R0[i]}" stroke="${x.c}" stroke-width="${sw}" opacity=".2"/><circle class="fg" cx="100" cy="100" r="${R0[i]}" stroke="${x.c}" stroke-width="${sw}" pathLength="100" style="--v:${(100-Math.max(x.p,.001)*100).toFixed(1)};animation-delay:${i*90}ms"/>`).join('');
+  const msg=avg>=100?'Tout est bouclé. Belle journée !':avg>=60?'Belle avancée, continue':avg>0?'C’est parti, un pas après l’autre':'Ta journée t’attend';
+  el.innerHTML=`<div class="hz-hero"><div class="dy-rings hz-rings"><svg viewBox="0 0 200 200" aria-hidden="true">${rings}</svg></div>
+    <div class="hz-side"><span class="hz-pct">${avg}<small> %</small></span><p class="dy-msg">${msg}</p>${areaOn('forme')?`<div class="dy-streak ${streak()?'hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1 2.6 2 3 .1-3 .1-5.5.7-8.2Z"/></svg><b>${streak()}</b><span>j de série</span></div>`:''}</div></div>
+   <div class="hz-grid">${P.map((x,i)=>`<button type="button" class="hz-t" data-area="${x.id}" style="--c:${x.c};--p:${Math.round(x.p*100)}%;--i:${i}"><span class="hz-i"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[x.id]}</svg></span><span class="hz-n">${x.name}</span><span class="hz-b">${x.big}</span><span class="hz-l">${x.lab}</span><span class="hz-bar"><i></i></span></button>`).join('')}</div>`}
 function spin(ts){H.raf=0;return;if(!H.open){H.raf=0;return}if(H.last&&!reduce()&&!H.hold)H.angle+=(ts-H.last)/1000*0.09;H.last=ts;placePlanets();H.raf=requestAnimationFrame(spin)}
 function showHome(animate){const from=H.cur;document.documentElement.classList.remove('tinted','in-area');H.open=true;const h=$('#home');h.hidden=false;$('#area').hidden=true;paintHome();
   H.last=0;if(!H.raf)H.raf=requestAnimationFrame(spin);
-  if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=$('#hmBtn')||document.querySelector(`.planet[data-area="${from}"] .p-ring`);
+  if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=document.querySelector(`.hz-t[data-area="${from}"] .hz-i`)||$('#hmBtn')||document.querySelector(`.planet[data-area="${from}"] .p-ring`);
     const b=$('#bloom');const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
     const far=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
     b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${a.color};opacity:1;transition:none;transform:scale(${(far/rad*1.05).toFixed(2)})`;
@@ -3856,8 +3923,8 @@ function bloomFrom(el,color,done){
   b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${color};transform:scale(1);opacity:1;transition:none`;
   void b.offsetWidth;b.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';b.style.transform=`scale(${(far/rad*1.05).toFixed(2)})`;
   setTimeout(()=>{done();b.style.transition='opacity .35s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true},360)},560)}
-function openArea(id){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
-  bloomFrom(el.querySelector('.p-ring'),a.color,()=>{document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;H.hold=false;setTimeout(paintReading,50);$('#home').hidden=true;
+function openArea(id,src){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src||document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
+  bloomFrom(el.querySelector('.p-ring,.hz-i')||el,a.color,()=>{document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;H.hold=false;setTimeout(paintReading,50);$('#home').hidden=true;
     if(a.ready){$('#area').hidden=true;render({top:true});if(id==='forme'&&!st().formeSetup&&(st().height==null||st().startWeight==null))setTimeout(()=>showFormeSetup(),350)}
     else{const v=$('#area');v.hidden=false;v.style.setProperty('--c',a.color);v.scrollTop=0;if(a.paint){a.paint();return}
       v.innerHTML=`<div class="a-in">${HOMEBTN}
@@ -3866,7 +3933,7 @@ function openArea(id){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=documen
       ${a.ideas.map(x=>`<div class="cell"><span class="a-bul"></span><span class="body">${x}</span></div>`).join('')}</div></div>`}})}
 const hmSet=on=>{const O=$('#orbit'),b=$('#hmBtn');if(!O||!b)return;O.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');haptic(6)};
 document.addEventListener('click',ev=>{const h=ev.target.closest('[data-hm]');if(h){ev.stopPropagation();hmSet(h.dataset.hm==='1'&&!$('#orbit').classList.contains('open'));return}
-  const p=ev.target.closest('.planet');if(p){unlockAudio();openArea(p.dataset.area);return}
+  const p=ev.target.closest('.planet,.hz-t');if(p){unlockAudio();openArea(p.dataset.area,p);return}
   const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();showHome(true)}},true);
 window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
