@@ -1394,7 +1394,7 @@ function vToday(){
   else if(isTrainingDay(t))rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance du jour</span><span class="fn">${tpl?'Prochaine : '+esc(tpl.name):'Jour d’entraînement'}</span></span>${state(false)}</button>`);
   rows.push(`<button class="cell tap" data-act="evening">${ico('moon','#5856D6')}<span class="body"><span>Soir</span><span class="fn">${eveningDone(t)?[e.water!=null?fmt(e.water)+' L':null,e.steps!=null?fmt(e.steps,0)+' pas':null,e.energy?'énergie '+e.energy+'/5':null].filter(Boolean).join(' · '):'Ballonnements, eau, pas, ressentis · 1 min'}</span></span>${stateP(eveningFull(t),!!e)}</button>`);
   {const c=catchUps(),dd=[...new Set(c.map(x=>x.d))];rows.push(dd.length?`<div class="cell block cu-cell"><span class="cu-h">${T('Rattraper · compte dans tes séries','Catch up · counts for your streaks')}</span>${cuGrid(dd)}</div>`
-    :`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Ajouter pour un jour passé</span><span class="fn">Un repas, une séance, un réveil ou un soir oublié</span></span>${I.chev}</button>`)}
+    :'')}
   const sun=dow(t)===6;const wk=db.weekly[t];
   if(sun)rows.push(`<button class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan du dimanche</span><span class="fn">${wk?.done?`Taille ${fmt(wk.waist)} cm${wk.belt!=null?' · cran '+fmt(wk.belt,0):''}`:'Mensurations et bilan de la semaine'}</span></span>${stateP(weeklyFull(t),!!wk)}</button>`);
   const done=[morningDone(t),eveningDone(t)].filter(Boolean).length;
