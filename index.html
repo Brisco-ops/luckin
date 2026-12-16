@@ -669,16 +669,33 @@ a.cell{text-decoration:none}
 .ag-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ag .fn{color:var(--h-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #friends{margin-top:18px}
-.hbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:calc(100% - 32px)!important;max-width:440px;z-index:2;
-  padding:8px 6px;border-radius:28px;background:var(--h-card);box-shadow:0 8px 28px rgba(0,0,0,.12)}
-.hbar .in{display:grid;grid-template-columns:repeat(5,1fr)}
+/* menu des sections : bouton rond en bas à gauche, se déplie vers le haut */
+.hmenu{position:fixed;left:calc(env(safe-area-inset-left,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:3}
+.hm-btn{position:relative;width:58px;height:58px;border-radius:50%;border:1px solid var(--h-line);background:var(--h-card);box-shadow:0 8px 28px rgba(0,0,0,.14);display:grid;place-items:center;cursor:pointer;color:inherit;transition:transform .15s}
+.hm-btn:active{transform:scale(.93)}
+.hm-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:30px;transition:opacity .2s,transform .25s}
+.hm-dots i{width:9px;height:9px;border-radius:50%}
+.hm-x{position:absolute;inset:0;margin:auto;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;opacity:0;transform:rotate(-90deg);transition:opacity .2s,transform .25s}
+.hmenu.open .hm-dots{opacity:0;transform:scale(.4) rotate(90deg)}
+.hmenu.open .hm-x{opacity:1;transform:none}
+.hm-list{position:absolute;left:4px;bottom:72px;display:flex;flex-direction:column-reverse;gap:12px;pointer-events:none}
+.hm-scrim{position:fixed;inset:0;background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+.hmenu.open .hm-scrim{opacity:1;pointer-events:auto}
+.hmenu.open .hm-list{pointer-events:auto}
+.hmenu .planet{flex-direction:row;gap:12px;padding:0;opacity:0;transform:translateY(14px) scale(.85);transform-origin:left center;transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1)}
+.hmenu.open .planet{opacity:1;transform:none;transition-delay:calc(var(--i) * 35ms)}
+.hmenu .p-ring{width:50px;height:50px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.hmenu .p-ring svg{width:23px;height:23px}
+.hmenu .p-name{font:600 16px/1 var(--font);color:inherit;background:var(--h-card);padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.1);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.hmenu .planet,.hm-dots,.hm-x,.hm-scrim{transition:none}}
+#home{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
 .planet{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:2px 0;color:inherit;font:inherit;cursor:pointer}
 .p-ring{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;transition:transform .15s}
 .p-ring svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .planet:active .p-ring{transform:scale(.9)}
 .planet.soon .p-ring{background:color-mix(in srgb,var(--c) 45%,var(--h-card))}
 .p-name{font:600 11px/1 var(--font);color:var(--h-2)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hbar{box-shadow:0 8px 28px rgba(0,0,0,.5)}}/* Apprentissage : deuxième cerveau */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hm-btn{box-shadow:0 8px 28px rgba(0,0,0,.5)}}/* Apprentissage : deuxième cerveau */
 .br-search input{width:100%;box-sizing:border-box;font:17px var(--font);color:var(--label);background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:11px 14px;outline:none;-webkit-appearance:none;appearance:none}
 .br-tags{padding:0 2px}
 .foods button.on{background:var(--area);color:#fff}
@@ -926,6 +943,29 @@ a.cell{text-decoration:none}
 .gc-row .gc-c{color:var(--gc,var(--tint))}.gc-row .gc-c.on{color:#fff}
 .gc-more{border:0;background:none;color:var(--gc,var(--tint));font:600 14px var(--font);padding:6px 0 0}
 .gd-tips{margin:6px 0 0;padding-left:18px}.gd-tips li{margin:3px 0}
+
+/* rattrapage : grille jours passés */
+.cu-cell{gap:10px}
+.cu-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.cu{display:flex;flex-direction:column;gap:14px;width:100%}
+.cu-day{display:block;font-size:13px;color:var(--label2);margin:0 0 6px 2px}
+.cu-day b{color:var(--label);font-weight:600;margin-right:4px}
+.cu-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cu-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border-radius:14px;border:1.5px solid var(--sep,rgba(128,128,128,.25));background:none;color:inherit;font:inherit;cursor:pointer;min-height:84px;transition:transform .12s}
+.cu-t:active{transform:scale(.95)}
+.cu-i{width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
+.cu-i svg{width:17px;height:17px}
+.cu-l{font-size:13px;font-weight:600;line-height:1.1}
+.cu-s{display:flex;align-items:center;gap:2px;font-size:12px;line-height:1.1;color:var(--label2);text-align:center}
+.cu-s svg{width:12px;height:12px}
+.cu-t.ok{border-color:transparent;background:color-mix(in srgb,var(--green) 14%,transparent)}
+.cu-t.ok .cu-s{color:var(--green)}
+.cu-t.part{border-color:var(--orange)}
+.cu-t.part .cu-s{color:var(--orange)}
+.cu-t.miss{border-style:dashed;border-color:var(--orange)}
+.cu-t.miss .cu-s{color:var(--orange);font-weight:600}
+.cu-i svg,.cu-s svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cu-s svg{stroke-width:2.6}
 </style>
 
 </head><body>
@@ -944,7 +984,7 @@ a.cell{text-decoration:none}
   <button data-view="coach" aria-label="Coach" title="Coach"><svg class="o" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg><svg class="f" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z" class="fill"/></svg></button>
 </div></nav>
 <div id="layer"></div>
-<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hbar" id="orbit" aria-label="Sections"></nav></section>
+<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
 <section id="area" hidden></section>
 <div id="bloom" hidden></div>
 
@@ -1252,7 +1292,8 @@ function vToday(){
   else if(wo.length)rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance</span><span class="fn">${wo.map(w=>esc(w.name)+(w.duration?' · '+w.duration+' min':'')).join(' + ')}</span></span>${state(true)}</button>`);
   else if(isTrainingDay(t))rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance du jour</span><span class="fn">${tpl?'Prochaine : '+esc(tpl.name):'Jour d’entraînement'}</span></span>${state(false)}</button>`);
   rows.push(`<button class="cell tap" data-act="evening">${ico('moon','#5856D6')}<span class="body"><span>Soir</span><span class="fn">${eveningDone(t)?[e.water!=null?fmt(e.water)+' L':null,e.steps!=null?fmt(e.steps,0)+' pas':null,e.energy?'énergie '+e.energy+'/5':null].filter(Boolean).join(' · '):'Ballonnements, eau, pas, ressentis · 1 min'}</span></span>${stateP(eveningFull(t),!!e)}</button>`);
-  {const c=catchUps();if(!c.length)rows.push(`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Ajouter pour un jour passé</span><span class="fn">Un repas, une séance, un réveil ou un soir oublié</span></span>${I.chev}</button>`);if(c.length)rows.push(`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Rattraper ${c.some(x=>x.d===addDays(t,-1))?'hier':'avant-hier'}</span><span class="fn">${c.map(x=>x.label.toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ')} à compléter</span></span>${I.chev}</button>`)}
+  {const c=catchUps(),dd=[...new Set(c.map(x=>x.d))];rows.push(dd.length?`<div class="cell block cu-cell"><span class="cu-h">${T('Rattraper · compte dans tes séries','Catch up · counts for your streaks')}</span>${cuGrid(dd)}</div>`
+    :`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Ajouter pour un jour passé</span><span class="fn">Un repas, une séance, un réveil ou un soir oublié</span></span>${I.chev}</button>`)}
   const sun=dow(t)===6;const wk=db.weekly[t];
   if(sun)rows.push(`<button class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan du dimanche</span><span class="fn">${wk?.done?`Taille ${fmt(wk.waist)} cm${wk.belt!=null?' · cran '+fmt(wk.belt,0):''}`:'Mensurations et bilan de la semaine'}</span></span>${stateP(weeklyFull(t),!!wk)}</button>`);
   const done=[morningDone(t),eveningDone(t)].filter(Boolean).length;
@@ -2129,9 +2170,17 @@ function asheet(caption,items){
 function closeSheet(now){setTimeout(()=>{const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y)},260);const s=$('#layer .scrim');if(!s)return;if(now||matchMedia('(prefers-reduced-motion: reduce)').matches){$('#layer').innerHTML='';return}s.classList.add('out');setTimeout(()=>{if($('#layer .scrim.out'))$('#layer').innerHTML=''},220)}
 
 function catchUps(){const out=[];for(const k of [1,2]){const d=addDays(TODAY(),-k);if(isVac(d))continue;if(!morningDone(d))out.push({d,what:'morning',label:'Réveil'});if(!eveningDone(d))out.push({d,what:'evening',label:'Soir'})}return out}
-function catchUpMenu(){const c=catchUps(),y=addDays(TODAY(),-1),y2=addDays(TODAY(),-2);
-  asheet('Compléter un jour passé : il comptera dans tes séries.',[...c.map(x=>({label:`${x.label} · ${x.d===y?'hier':fday(x.d)}`,act:x.what==='morning'?'pastMorning':'pastEvening',data:{d:x.d}})),
-    {label:'Repas · hier',act:'pastMeal',data:{d:y}},{label:'Repas · '+fday(y2),act:'pastMeal',data:{d:y2}},{label:'Séance faite un autre jour',act:'pastWorkout'}])}
+/* rattrapage : une ligne par jour passé, 4 cases (réveil, soir, repas, séance) qu'on touche pour ouvrir la fiche de ce jour */
+function cuGrid(days){const y=addDays(TODAY(),-1);
+  return `<div class="cu">${days.map(d=>{const D=peekDay(d),vac=isVac(d),nm=(D.meals||[]).length,wo=(db.workouts||[]).filter(w=>w.end&&w.date===d);
+    const rit=(full,started)=>full?['ok',T('Complet','Done')]:started?['part',T('À finir','To finish')]:vac?['',T('Vacances','Holiday')]:['miss',T('À faire','To do')];
+    const tile=(act,ic,col,lab,[cls,txt])=>`<button type="button" class="cu-t ${cls}" data-act="${act}" data-d="${d}"><span class="cu-i" style="--c:${col}">${I[ic]}</span><span class="cu-l">${lab}</span><span class="cu-s">${cls==='ok'?I.check:''}${txt}</span></button>`;
+    return `<div class="cu-d"><span class="cu-day"><b>${d===y?T('Hier','Yesterday'):T('Avant-hier','Day before')}</b> ${fday(d)}</span><div class="cu-row">
+     ${tile('pastMorning','sun','var(--orange)',T('Réveil','Morning'),rit(morningFull(d),!!D.morning))}
+     ${tile('pastEvening','moon','#5856D6',T('Soir','Evening'),rit(eveningFull(d),!!D.evening))}
+     ${tile('pastMeal','meal','var(--green)',T('Repas','Meals'),nm?['ok',T(nm+' repas',nm+' meal'+(nm>1?'s':''))]:['',T('Ajouter','Add')])}
+     ${tile('pastWorkout','dumb','#0A84FF',T('Séance','Workout'),wo.length?['ok',T('Faite','Done')]:['',T('Ajouter','Add')])}</div></div>`}).join('')}</div>`}
+function catchUpMenu(){sheet(T('Jours passés','Past days'),`${sec('',`<div class="cell block cu-cell">${cuGrid([1,2].map(k=>addDays(TODAY(),-k)))}</div>`,T('Un réveil ou un soir complété ici compte dans tes séries. Touche une case pour la remplir.','A morning or evening filled in here counts for your streaks. Tap a box to fill it in.'))}`,{save:''})}
 const dayTitle=(l,d)=>d===TODAY()?l:l+' · '+(d===addDays(TODAY(),-1)?'hier':fday(d));
 function morningSheet(d=TODAY()){const m=peekDay(d).morning||{};const s=st(),past=d!==TODAY();
   sheet(dayTitle('Réveil',d),`<form id="sf" data-form="morning" data-d="${d}">
@@ -3455,7 +3504,9 @@ function paintHome(){
   $('#hName').textContent='Bonjour '+st().name;$('#hMe').textContent=(st().name||'?').trim().charAt(0).toUpperCase();
   $('#hDate').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   const on=AREAS.filter(a=>areaOn(a.id));
-  $('#orbit').innerHTML=`<div class="in" style="grid-template-columns:repeat(${on.length},1fr)">`+on.map(a=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.short||a.name}</span></button>`).join('')+`</div>`;
+  const O=$('#orbit');O.classList.remove('open');
+  O.innerHTML=`<div class="hm-scrim" data-hm="0"></div><div class="hm-list">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.name}</span></button>`).join('')+`</div>
+   <button type="button" class="hm-btn" id="hmBtn" data-hm="1" aria-expanded="false" aria-label="${T('Mes sections','My sections')}"><span class="hm-dots">${on.map(a=>`<i style="background:${a.color}"></i>`).join('')}</span><svg class="hm-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   paintAgenda();
   placePlanets();paintFriends();loadGroup();gcalRefresh(false);
 }
@@ -3463,7 +3514,7 @@ function placePlanets(){}
 function spin(ts){H.raf=0;return;if(!H.open){H.raf=0;return}if(H.last&&!reduce()&&!H.hold)H.angle+=(ts-H.last)/1000*0.09;H.last=ts;placePlanets();H.raf=requestAnimationFrame(spin)}
 function showHome(animate){const from=H.cur;document.documentElement.classList.remove('tinted','in-area');H.open=true;const h=$('#home');h.hidden=false;$('#area').hidden=true;paintHome();
   H.last=0;if(!H.raf)H.raf=requestAnimationFrame(spin);
-  if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=document.querySelector(`.planet[data-area="${from}"] .p-ring`);
+  if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=$('#hmBtn')||document.querySelector(`.planet[data-area="${from}"] .p-ring`);
     const b=$('#bloom');const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
     const far=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
     b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${a.color};opacity:1;transition:none;transform:scale(${(far/rad*1.05).toFixed(2)})`;
@@ -3485,7 +3536,9 @@ function openArea(id){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=documen
       <div class="a-head"><h1>${a.name}</h1><p class="l2">${a.sub}</p></div>
       <div class="group"><div class="cell"><div class="body"><span style="font-weight:600">Section à construire</span><span class="fn">Voici des pistes. Dis-moi ce que tu veux suivre ici et on la construit ensemble.</span></div></div>
       ${a.ideas.map(x=>`<div class="cell"><span class="a-bul"></span><span class="body">${x}</span></div>`).join('')}</div></div>`}})}
-document.addEventListener('click',ev=>{const p=ev.target.closest('.planet');if(p){unlockAudio();openArea(p.dataset.area);return}
+const hmSet=on=>{const O=$('#orbit'),b=$('#hmBtn');if(!O||!b)return;O.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');haptic(6)};
+document.addEventListener('click',ev=>{const h=ev.target.closest('[data-hm]');if(h){ev.stopPropagation();hmSet(h.dataset.hm==='1'&&!$('#orbit').classList.contains('open'));return}
+  const p=ev.target.closest('.planet');if(p){unlockAudio();openArea(p.dataset.area);return}
   const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();showHome(true)}},true);
 window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */

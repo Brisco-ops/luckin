@@ -13,7 +13,7 @@
   <button data-view="coach" aria-label="Coach" title="Coach"><svg class="o" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg><svg class="f" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z" class="fill"/></svg></button>
 </div></nav>
 <div id="layer"></div>
-<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hbar" id="orbit" aria-label="Sections"></nav></section>
+<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
 <section id="area" hidden></section>
 <div id="bloom" hidden></div>
 
@@ -321,7 +321,8 @@ function vToday(){
   else if(wo.length)rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance</span><span class="fn">${wo.map(w=>esc(w.name)+(w.duration?' · '+w.duration+' min':'')).join(' + ')}</span></span>${state(true)}</button>`);
   else if(isTrainingDay(t))rows.push(`<button class="cell tap" data-act="goWorkout">${ico('dumb','#0A84FF')}<span class="body"><span>Séance du jour</span><span class="fn">${tpl?'Prochaine : '+esc(tpl.name):'Jour d’entraînement'}</span></span>${state(false)}</button>`);
   rows.push(`<button class="cell tap" data-act="evening">${ico('moon','#5856D6')}<span class="body"><span>Soir</span><span class="fn">${eveningDone(t)?[e.water!=null?fmt(e.water)+' L':null,e.steps!=null?fmt(e.steps,0)+' pas':null,e.energy?'énergie '+e.energy+'/5':null].filter(Boolean).join(' · '):'Ballonnements, eau, pas, ressentis · 1 min'}</span></span>${stateP(eveningFull(t),!!e)}</button>`);
-  {const c=catchUps();if(!c.length)rows.push(`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Ajouter pour un jour passé</span><span class="fn">Un repas, une séance, un réveil ou un soir oublié</span></span>${I.chev}</button>`);if(c.length)rows.push(`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Rattraper ${c.some(x=>x.d===addDays(t,-1))?'hier':'avant-hier'}</span><span class="fn">${c.map(x=>x.label.toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ')} à compléter</span></span>${I.chev}</button>`)}
+  {const c=catchUps(),dd=[...new Set(c.map(x=>x.d))];rows.push(dd.length?`<div class="cell block cu-cell"><span class="cu-h">${T('Rattraper · compte dans tes séries','Catch up · counts for your streaks')}</span>${cuGrid(dd)}</div>`
+    :`<button class="cell tap" data-act="catchUp">${ico('spark','#8E8E93')}<span class="body"><span>Ajouter pour un jour passé</span><span class="fn">Un repas, une séance, un réveil ou un soir oublié</span></span>${I.chev}</button>`)}
   const sun=dow(t)===6;const wk=db.weekly[t];
   if(sun)rows.push(`<button class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan du dimanche</span><span class="fn">${wk?.done?`Taille ${fmt(wk.waist)} cm${wk.belt!=null?' · cran '+fmt(wk.belt,0):''}`:'Mensurations et bilan de la semaine'}</span></span>${stateP(weeklyFull(t),!!wk)}</button>`);
   const done=[morningDone(t),eveningDone(t)].filter(Boolean).length;
@@ -1198,9 +1199,17 @@ function asheet(caption,items){
 function closeSheet(now){setTimeout(()=>{const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y)},260);const s=$('#layer .scrim');if(!s)return;if(now||matchMedia('(prefers-reduced-motion: reduce)').matches){$('#layer').innerHTML='';return}s.classList.add('out');setTimeout(()=>{if($('#layer .scrim.out'))$('#layer').innerHTML=''},220)}
 
 function catchUps(){const out=[];for(const k of [1,2]){const d=addDays(TODAY(),-k);if(isVac(d))continue;if(!morningDone(d))out.push({d,what:'morning',label:'Réveil'});if(!eveningDone(d))out.push({d,what:'evening',label:'Soir'})}return out}
-function catchUpMenu(){const c=catchUps(),y=addDays(TODAY(),-1),y2=addDays(TODAY(),-2);
-  asheet('Compléter un jour passé : il comptera dans tes séries.',[...c.map(x=>({label:`${x.label} · ${x.d===y?'hier':fday(x.d)}`,act:x.what==='morning'?'pastMorning':'pastEvening',data:{d:x.d}})),
-    {label:'Repas · hier',act:'pastMeal',data:{d:y}},{label:'Repas · '+fday(y2),act:'pastMeal',data:{d:y2}},{label:'Séance faite un autre jour',act:'pastWorkout'}])}
+/* rattrapage : une ligne par jour passé, 4 cases (réveil, soir, repas, séance) qu'on touche pour ouvrir la fiche de ce jour */
+function cuGrid(days){const y=addDays(TODAY(),-1);
+  return `<div class="cu">${days.map(d=>{const D=peekDay(d),vac=isVac(d),nm=(D.meals||[]).length,wo=(db.workouts||[]).filter(w=>w.end&&w.date===d);
+    const rit=(full,started)=>full?['ok',T('Complet','Done')]:started?['part',T('À finir','To finish')]:vac?['',T('Vacances','Holiday')]:['miss',T('À faire','To do')];
+    const tile=(act,ic,col,lab,[cls,txt])=>`<button type="button" class="cu-t ${cls}" data-act="${act}" data-d="${d}"><span class="cu-i" style="--c:${col}">${I[ic]}</span><span class="cu-l">${lab}</span><span class="cu-s">${cls==='ok'?I.check:''}${txt}</span></button>`;
+    return `<div class="cu-d"><span class="cu-day"><b>${d===y?T('Hier','Yesterday'):T('Avant-hier','Day before')}</b> ${fday(d)}</span><div class="cu-row">
+     ${tile('pastMorning','sun','var(--orange)',T('Réveil','Morning'),rit(morningFull(d),!!D.morning))}
+     ${tile('pastEvening','moon','#5856D6',T('Soir','Evening'),rit(eveningFull(d),!!D.evening))}
+     ${tile('pastMeal','meal','var(--green)',T('Repas','Meals'),nm?['ok',T(nm+' repas',nm+' meal'+(nm>1?'s':''))]:['',T('Ajouter','Add')])}
+     ${tile('pastWorkout','dumb','#0A84FF',T('Séance','Workout'),wo.length?['ok',T('Faite','Done')]:['',T('Ajouter','Add')])}</div></div>`}).join('')}</div>`}
+function catchUpMenu(){sheet(T('Jours passés','Past days'),`${sec('',`<div class="cell block cu-cell">${cuGrid([1,2].map(k=>addDays(TODAY(),-k)))}</div>`,T('Un réveil ou un soir complété ici compte dans tes séries. Touche une case pour la remplir.','A morning or evening filled in here counts for your streaks. Tap a box to fill it in.'))}`,{save:''})}
 const dayTitle=(l,d)=>d===TODAY()?l:l+' · '+(d===addDays(TODAY(),-1)?'hier':fday(d));
 function morningSheet(d=TODAY()){const m=peekDay(d).morning||{};const s=st(),past=d!==TODAY();
   sheet(dayTitle('Réveil',d),`<form id="sf" data-form="morning" data-d="${d}">
@@ -2524,7 +2533,9 @@ function paintHome(){
   $('#hName').textContent='Bonjour '+st().name;$('#hMe').textContent=(st().name||'?').trim().charAt(0).toUpperCase();
   $('#hDate').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   const on=AREAS.filter(a=>areaOn(a.id));
-  $('#orbit').innerHTML=`<div class="in" style="grid-template-columns:repeat(${on.length},1fr)">`+on.map(a=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.short||a.name}</span></button>`).join('')+`</div>`;
+  const O=$('#orbit');O.classList.remove('open');
+  O.innerHTML=`<div class="hm-scrim" data-hm="0"></div><div class="hm-list">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.name}</span></button>`).join('')+`</div>
+   <button type="button" class="hm-btn" id="hmBtn" data-hm="1" aria-expanded="false" aria-label="${T('Mes sections','My sections')}"><span class="hm-dots">${on.map(a=>`<i style="background:${a.color}"></i>`).join('')}</span><svg class="hm-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   paintAgenda();
   placePlanets();paintFriends();loadGroup();gcalRefresh(false);
 }
@@ -2532,7 +2543,7 @@ function placePlanets(){}
 function spin(ts){H.raf=0;return;if(!H.open){H.raf=0;return}if(H.last&&!reduce()&&!H.hold)H.angle+=(ts-H.last)/1000*0.09;H.last=ts;placePlanets();H.raf=requestAnimationFrame(spin)}
 function showHome(animate){const from=H.cur;document.documentElement.classList.remove('tinted','in-area');H.open=true;const h=$('#home');h.hidden=false;$('#area').hidden=true;paintHome();
   H.last=0;if(!H.raf)H.raf=requestAnimationFrame(spin);
-  if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=document.querySelector(`.planet[data-area="${from}"] .p-ring`);
+  if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=$('#hmBtn')||document.querySelector(`.planet[data-area="${from}"] .p-ring`);
     const b=$('#bloom');const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
     const far=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
     b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${a.color};opacity:1;transition:none;transform:scale(${(far/rad*1.05).toFixed(2)})`;
@@ -2554,7 +2565,9 @@ function openArea(id){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=documen
       <div class="a-head"><h1>${a.name}</h1><p class="l2">${a.sub}</p></div>
       <div class="group"><div class="cell"><div class="body"><span style="font-weight:600">Section à construire</span><span class="fn">Voici des pistes. Dis-moi ce que tu veux suivre ici et on la construit ensemble.</span></div></div>
       ${a.ideas.map(x=>`<div class="cell"><span class="a-bul"></span><span class="body">${x}</span></div>`).join('')}</div></div>`}})}
-document.addEventListener('click',ev=>{const p=ev.target.closest('.planet');if(p){unlockAudio();openArea(p.dataset.area);return}
+const hmSet=on=>{const O=$('#orbit'),b=$('#hmBtn');if(!O||!b)return;O.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');haptic(6)};
+document.addEventListener('click',ev=>{const h=ev.target.closest('[data-hm]');if(h){ev.stopPropagation();hmSet(h.dataset.hm==='1'&&!$('#orbit').classList.contains('open'));return}
+  const p=ev.target.closest('.planet');if(p){unlockAudio();openArea(p.dataset.area);return}
   const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();showHome(true)}},true);
 window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
