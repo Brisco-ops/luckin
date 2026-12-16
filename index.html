@@ -1233,6 +1233,37 @@ html:root .asheet .cell{color:var(--ac);font-weight:600}
 
 .hz-pct{font:800 44px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.hz-pct small{font-size:22px;color:var(--h-2)}
 .hz-side .dy-msg{font-size:17px}
+
+/* ===== En-tête vivant des sections ===== */
+.ah{display:flex;align-items:center;gap:16px;margin:2px 0 18px}
+.ah-ring{position:relative;width:118px;height:118px;flex:none;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:default}
+button.ah-ring{cursor:pointer}button.ah-ring:active{transform:scale(.95)}
+.ah-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ah-ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ah-ring .bg{stroke:color-mix(in srgb,var(--ac) 20%,transparent)}
+.ah-ring .fg{stroke:var(--ac);stroke-dasharray:100;stroke-dashoffset:var(--v);animation:dyRing 1.1s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 50%,transparent))}
+.ah-ring.warn .fg{stroke:var(--orange)}
+.ah-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center}
+.ah-c b{font:800 26px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah-c span{font:600 12px var(--font);color:var(--label2);margin-top:4px}
+.ah-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ah-msg{margin:0;font:800 19px/1.2 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.ah-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ah-chip{display:inline-flex;align-items:baseline;gap:5px;padding:6px 11px;border-radius:999px;font:600 13px var(--font);color:var(--label2);background:color-mix(in srgb,var(--ac) 12%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 20%,transparent);animation:dyIn .45s cubic-bezier(.2,.9,.3,1) both}
+.ah-chip:nth-child(2){animation-delay:60ms}.ah-chip:nth-child(3){animation-delay:120ms}
+.ah-chip b{font:800 16px var(--display);color:var(--label)}
+.ah-chip.warn{background:color-mix(in srgb,var(--orange) 16%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--orange) 35%,transparent)}
+.ah-chip.warn b{color:var(--orange)}
+@media (prefers-reduced-motion: reduce){.ah-ring .fg,.ah-chip{animation:none}}
+
+/* ===== Luck : bouton seul en bas à droite de l'accueil ===== */
+#home .h-coach{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:3;width:auto;margin:0;padding:0 18px 0 8px;height:58px;border-radius:999px;gap:8px;
+  background:linear-gradient(135deg,#2B3FC4,#5A6CF0);box-shadow:0 10px 26px rgba(43,63,196,.45)}
+#home .h-coach .hc-txt span{display:none}
+#home .h-coach .hc-txt b{font:800 18px var(--display);color:#fff}
+#home .h-coach .hc-ico{width:42px;height:42px}
+@media (prefers-reduced-motion:no-preference){#home .h-coach{animation:dyIn .5s .3s cubic-bezier(.2,.9,.3,1) both}}
+html:root #area .link,html:root main .link{color:var(--ac)}
 </style>
 
 </head><body>
@@ -2152,6 +2183,10 @@ function cleanPlan(p){if(!p||p==='bad')return null;const T=todos(),byId=new Map(
   const add=(p.new||[]).filter(n=>n&&String(n.title||'').trim()).map(n=>({title:String(n.title).trim().slice(0,140),due:PDATE.test(n.due||'')?n.due:'',time:PTIME.test(n.time||'')?n.time:'',prio:pr(n.prio)||'moyenne',dur:du(n.dur),cat:String(n.cat||'').trim().slice(0,30)}));
   const remove=(p.remove||[]).filter(id=>byId.has(id)&&!byId.get(id).done);
   return changes.length||add.length||remove.length?{changes,add,remove}:null}
+/* en-tête vivant des sections : anneau à la couleur de la section, message, compteurs en pastilles */
+function areaHero({p,center,cu,msg,chips,act,warn}){const v=(100-Math.max(clamp(p||0),.001)*100).toFixed(1);
+  return `<div class="ah"><${act?`button type="button" data-act="${act}"`:'div'} class="ah-ring ${warn?'warn':''}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" pathLength="100" style="--v:${v}"/></svg><span class="ah-c"><b>${center}</b><span>${cu}</span></span></${act?'button':'div'}>
+   <div class="ah-side"><p class="ah-msg">${msg}</p><div class="ah-chips">${chips.map(c=>`<span class="ah-chip ${c.warn?'warn':''}"><b>${c.v}</b>${c.k}</span>`).join('')}</div></div></div>`}
 const pwhen=(d,t)=>d?(whenDay(d)+(t?' '+t:'')):(t||'sans échéance');
 /* ---------- retour de vacances : tout ce qui est en retard est remis à jour d'un coup ---------- */
 function backlog(){const t=TODAY(),y=addDays(t,-1),F=fin();
@@ -3018,7 +3053,8 @@ function carJobs(){const c=car(),t=TODAY();
   const todo=[...ivs.map(({j,i})=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>Entretien · ${esc(j.company)}</span><span class="fn">${[whenDay(i.date)+(i.time?' à '+esc(i.time):''),(IVKIND.find(k=>k[0]===i.kind)||[])[1],j.role&&esc(j.role)].filter(Boolean).join(' · ')}</span></span>${i.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`),
     ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours${(j.relances||[]).length?' · déjà relancée '+j.relances.length+' fois':''}</span></span><span class="pill late">À relancer</span></button>`)];
   const cell=j=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>${esc(j.company)}</span><span class="fn">${[j.role&&esc(j.role),j.contract&&esc(j.contract),j.location&&esc(j.location),'envoyée le '+fdate(j.date),(j.relances||[]).length?'relancée '+j.relances.length+' fois':null].filter(Boolean).join(' · ')}</span></span>${jobPill(j.status)}${I.chev}</button>`;
-  return `<div class="kpis tilesrow"><div class="ringed" data-act="jobGoal" style="--p:${clamp(n/c.goal)*100}%"><span class="v">${n}/${c.goal}</span><span class="k">semaine</span></div><div><span class="v">${open.length}</span><span class="k">en cours</span></div><div><span class="v">${ivs.length}</span><span class="k">entretiens</span></div><div><span class="v">${due.length}</span><span class="k">à relancer</span></div></div>
+  return `${areaHero({p:n/c.goal,center:n+'/'+c.goal,cu:'semaine',act:'jobGoal',msg:n>=c.goal?'Objectif de la semaine atteint !':`Encore ${c.goal-n} candidature${c.goal-n>1?'s':''} cette semaine`,
+     chips:[{v:open.length,k:'en cours'},{v:ivs.length,k:'entretien'+(ivs.length>1?'s':'')},{v:due.length,k:'à relancer',warn:due.length>0}]})}
    ${todo.length?sec('À faire',todo.join('')):''}
    ${sec('En cours',open.sort(recent).map(cell).join('')+addCell('Nouvelle candidature','jobNew'))}
    ${done.length?sec('Terminées',S.carOld?done.sort(recent).map(cell).join(''):`<button class="cell tap link" data-act="jobOld"><span>Voir les ${done.length} candidature${done.length>1?'s':''} terminée${done.length>1?'s':''}</span></button>`):''}
@@ -3233,7 +3269,9 @@ function paintTodos(){const v=$('#area'),t=TODAY();
      ${(()=>{const ds=calDays();return calView(calItems(ds[0],ds[ds.length-1],'taches'),{where:'td',focus:1})})()}
      <p class="sec-f">${T('Donne une heure et une durée à tes tâches pour les voir en créneaux. Demande au coach (ou à Luck) « organise ma semaine » pour les placer.','Give tasks a time and duration to see them as slots. Ask the coach (or Luck) “organise my week” to place them.')}</p></div>${bar}`;return}
   v.innerHTML=`<div class="a-in">${HOMEBTN}<div class="a-head"><h1>Tâches</h1></div>${guideCard('taches')}
-   <div class="kpis tilesrow"><div><span class="v">${cnt('late')}</span><span class="k">en retard</span></div><div><span class="v">${cnt('today')}</span><span class="k">aujourd’hui</span></div><div><span class="v">${cnt('tomorrow')+cnt('week')}</span><span class="k">7 jours</span></div><div><span class="v">${done.filter(x=>(x.doneAt||0)>=week).length+sum(todos().map(x=>(x.hist||[]).filter(h=>h>=week).length))}</span><span class="k">faites 7 j</span></div></div>
+   ${(()=>{const due=cnt('late')+cnt('today'),dn=todos().filter(x=>x.done&&x.doneAt&&hzDay(x.doneAt)===t).length+todos().filter(x=>x.rep&&(x.hist||[]).some(h=>hzDay(h)===t)).length,w7=done.filter(x=>(x.doneAt||0)>=week).length+sum(todos().map(x=>(x.hist||[]).filter(h=>h>=week).length));
+     return areaHero({p:due+dn?dn/(due+dn):0,center:due||(dn?'✓':'0'),cu:due?'à faire':'aujourd’hui',msg:due?(cnt('late')?`${cnt('late')} en retard : on s’y met`:dn?`${dn} faite${dn>1?'s':''}, plus que ${due}`:'Ta liste du jour'):dn?'Tout est fait pour aujourd’hui !':'Rien de prévu aujourd’hui',
+       chips:[{v:cnt('late'),k:'en retard',warn:cnt('late')>0},{v:cnt('tomorrow')+cnt('week'),k:'7 jours'},{v:w7,k:'faites 7 j'}]})})()}
    ${sec('',addCell('Nouvelle tâche','tdNew'))}
    ${TBUCKETS.map(([k,l])=>{const xs=open.filter(x=>todoBucket(x,t)===k);return xs.length?sec(l,xs.map(cell).join('')):''}).join('')}
    ${!open.length?sec('',`<div class="cell"><span class="body fn">Rien à faire. Ajoute une tâche avec une échéance et une priorité : la liste se range toute seule.</span></div>`):''}
@@ -3327,8 +3365,9 @@ function readSheet(){const r=st().reading||{on:false,label:'Lecture',min:10};
    <label class="cell field" for="rd-m"><span>Durée</span><input id="rd-m" data-rd="min" inputmode="numeric" value="${r.min||10}"><span class="l2">min</span></label>`,'Lance le chrono depuis Savoir ou depuis l’accueil. Une sonnerie marque la fin.'),{save:''})}
 function brList(){const tag=S.brTag||'';
   const tags=[...new Set(notes().flatMap(n=>n.tags||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const wk=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length,nm=sum(notes().map(x=>(x.media||[]).length));
   return `<div class="a-head"><p class="l2">Deuxième cerveau</p><h1>Apprentissage</h1></div>
-   ${S.brView!=='map'?guideCard('savoir')+readCard():''}
+   ${S.brView!=='map'?areaHero({p:wk/3,center:wk,cu:'cette semaine',msg:wk>=3?'Ton deuxième cerveau grandit bien':wk?'Continue, une idée à la fois':'Note une idée aujourd’hui',chips:[{v:notes().length,k:'note'+(notes().length>1?'s':'')},{v:tags.length,k:'étiquette'+(tags.length>1?'s':'')},{v:nm,k:'média'+(nm>1?'s':'')}]})+guideCard('savoir')+readCard():''}
    ${S.brView==='map'?brGraph():`<div class="br-search"><input type="search" id="brq" placeholder="Rechercher dans tes notes" value="${esc(S.brQ||'')}" autocomplete="off" enterkeyhint="search"></div>
    ${tags.length?`<div class="foods br-tags"><button type="button" data-act="brTag" data-t="" class="${tag?'':'on'}">Toutes</button>${tags.map(t=>`<button type="button" data-act="brTag" data-t="${esc(t)}" class="${t===tag?'on':''}">#${esc(t)}</button>`).join('')}</div>`:''}
    ${sec('',addCell('Nouvelle note','brNew')+`<button class="cell tap link" data-act="brExport"><span class="plus">${I.up}</span><span>Exporter mes notes</span></button>`,'','notile')}
@@ -3632,7 +3671,9 @@ function finBudget(){const m=S.finM||monthKey(TODAY()),F=fin(),A2=accounts(),fa=
   const byDay=[...new Set(tx.map(x=>x.date))].sort().reverse();
   const cur=m===monthKey(TODAY());
   return `<div class="fin-month"><button type="button" data-act="finMonth" data-d="-1" aria-label="Mois précédent">‹</button><span>${monthName(m)}</span><button type="button" data-act="finMonth" data-d="1" aria-label="Mois suivant" ${cur?'disabled':''}>›</button></div>
-   <div class="kpis tilesrow"><div class="${b?'ringed':''}" ${b?`style="--p:${clamp(out/b)*100}%"`:''} data-act="finBudgetSet"><span class="v">${eurK(out)}</span><span class="k">dépensé</span></div><div><span class="v">${eurK(inn)}</span><span class="k">revenus</span></div><div><span class="v">${eurK(sv,true)}</span><span class="k">épargné</span></div><div><span class="v">${b?eurK(b-out):'–'}</span><span class="k">reste budget</span></div></div>
+   ${areaHero({p:b?out/b:0,center:b?eurK(b-out):eurK(out),cu:b?(b-out>=0?'reste':'dépassé'):'dépensé',act:'finBudgetSet',warn:b&&out>b*.9,
+     msg:b?(out>b?'Budget dépassé ce mois':`${Math.round(out/b*100)} % du budget utilisé`):'Fixe un budget pour suivre ton mois',
+     chips:[{v:eurK(out),k:'dépensé'},{v:eurK(inn),k:'revenus'},{v:eurK(sv,true),k:'épargné'}]})}
    <p class="sec-f">Solde du mois${fa?' sur ce compte':''} : ${eur(inn-out-sv,true)} = revenus − dépenses − épargne nette. L’épargne (tontine, livret, placements) n’est pas une dépense, un retrait d’épargne n’est pas un revenu, et un virement entre tes comptes ne compte ni dans l’un ni dans l’autre.</p>
    ${sec('',`<details class="fin-more"${S.finMore?' open':''}><summary class="cell tap"><span class="body"><span>Ajouter et importer</span><span class="fn">Dépense, revenu, relevé de banque${st().payOn?' · Apple Pay activé':', Apple Pay'}</span></span><span class="chev">${I.chev}</span></summary>`+addCell('Ajouter une dépense','fiNewOut')+addCell('Ajouter un revenu','fiNewIn')+`<label class="cell tap link"><span class="plus">${I.plus}</span><input type="file" accept=".csv,.txt,.xlsx,.xls,.ofx,.qfx" data-change="bankImport" hidden><span>Importer un relevé de banque</span></label><button type="button" class="cell tap link" data-act="fiPaySetup"><span class="plus">${I.plus}</span><span>Apple Pay automatique${st().payOn?' · activé':''}</span></button></details>`,'','notile')}
    ${A2.length?`<div class="fin-accs">${[['','Tous'],...A2.map(a=>[a.id,a.name]),...(all.some(x=>!x.acc)?[['none','Sans compte']]:[])].map(([k,l])=>`<button type="button" data-act="finAcc" data-v="${k}" aria-pressed="${fa===k}">${esc(l)}</button>`).join('')}</div>`:''}
