@@ -2,6 +2,7 @@
 <header class="navbar" id="bar"><div class="in"><div class="l" id="navL"></div><div class="ttl" id="navT"></div><div class="r" id="navR"></div></div></header>
 <main id="app"></main>
 <div class="timer" id="timer" hidden></div>
+<section id="gym" hidden aria-label="Séance"></section>
 <div class="timer rtimer" id="rtimer" hidden></div>
 <section id="reader" hidden aria-label="Lecture"></section>
 <section id="gate" hidden aria-label="Compte"></section>
@@ -355,7 +356,7 @@ function nextTemplate(){if(!db.templates.length)return null;const done=db.workou
 /* ================= views: workout ================= */
 function vWorkout(){
   const a=db.active&&db.workouts.find(w=>w.id===db.active.id);
-  if(a)return vActive(a);
+  if(a)return S.gym?'<div style="height:60vh"></div>':vActive(a);/* en plein écran, la liste n'est pas rendue (mêmes identifiants de champs) */
   const nt=nextTemplate();const hist=db.workouts.filter(w=>w.end).slice(-12).reverse();
   return `<div class="lt"><span class="eyebrow">${isTrainingDay(TODAY())?'Jour d’entraînement':'Jour de repos prévu'}</span><h1>Séance</h1></div>
   ${sec('Musculation',db.templates.map(t=>`<button class="cell tap" data-act="startWorkout" data-id="${t.id}">${ico('dumb',t.id===nt?.id?'#0A84FF':'#8E8E93')}<span class="body"><span>${esc(t.name)}${t.example?' <span class="pill" style="font-size:11px">exemple</span>':''}</span><span class="fn clamp1">${t.exercises.length} exercices · ${esc(t.exercises.map(e=>e.name).join(', '))}</span></span><span class="link" style="font-size:15px;font-weight:600">${t.id===nt?.id?'Démarrer':'Lancer'}</span></button>`).join('')+addCell('Séance libre','startWorkout','data-id=""'),
@@ -388,11 +389,80 @@ ${ts!=null?`      <div class="inrow"><div><div class="lbl">Durée (s)</div><div 
 `}      <div style="display:flex;justify-content:space-between;align-items:center">${db.settings.autoTimer?'<span></span>':`<button type="button" class="rest-btn" data-act="restNow" data-i="${i}">Lancer le repos (${mmss(e.rest)})</button>`}<button type="button" class="rest-btn" data-act="techNote" data-i="${i}">${e.tech?'Note : '+esc(e.tech.slice(0,18))+(e.tech.length>18?'…':''):'Note technique'}</button></div>
      </form></div>`});
   return `<div class="lt wk-head"><div><span class="eyebrow">Séance en cours</span><h1 class="sm">${esc(w.name)}</h1></div><span class="elapsed" id="elapsed">${mmss((Date.now()-w.start)/1000)}</span></div>
+   <button class="gy-enter" data-act="gymOn">${I.dumb}<span>Mode séance plein écran</span></button>
    ${blocks.join('')}
    ${sec('',addCell('Ajouter un exercice','addEx'),'','ic')}
    ${sec('',`<button class="cell tap link center" data-act="finishWorkout" style="font-weight:600">Terminer la séance</button><button class="cell tap danger center" data-act="askCancelWorkout">Abandonner</button>`)}
    <div style="height:${db.active?.timer?90:0}px"></div>`;
 }
+
+/* ================= séance immersive : plein écran, un exercice à la fois, repos en anneau, records ================= */
+const GYM={mode:null,flash:null,ft:0};
+S.gym=(()=>{try{return localStorage.getItem(K+':gym')!=='0'}catch(e){return true}})();
+const setE1=x=>x&&x.load>0&&x.reps>0?x.load*(1+x.reps/30):0;
+function bestE1(name,excl){let b=null;db.workouts.forEach(w=>{if(w.id===excl||!w.end||w.kind!=='muscu')return;(w.exercises||[]).forEach(e=>{if(e.name.toLowerCase()!==name.toLowerCase())return;(e.logged||[]).forEach(x=>{const v=setE1(x);if(v&&(!b||v>b.e1))b={e1:v,s:x}})})});return b}
+function gymIdx(w){const o=S.openEx;if(o!=null&&o>=0&&o<w.exercises.length)return o;return w.exercises.findIndex(e=>e.logged.length<e.sets)}
+const gymW=()=>db.active&&db.workouts.find(x=>x.id===db.active.id);
+const gymShown=()=>!!(gymW()&&S.gym&&S.tab==='workout'&&$('#area').hidden&&$('#home').hidden);
+function gymMode(T){if(!T)return '';const now=Date.now(),work=T.kind==='work',prep=work&&now<T.go,over=!prep&&now>=T.end;return (work?'w':'r')+(prep?'p':over?'o':'')}
+function gymFlash(title,sub,cls){GYM.flash=`<div class="gy-flash ${cls||''}"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div>`;clearTimeout(GYM.ft);GYM.ft=setTimeout(()=>{GYM.flash=null;$('#gym .gy-flash')?.remove()},2200)}
+function gymSet(w,i){const e=w.exercises[i],k=e.logged.length,ts=timedSecs(e),lp=lastPerf(e.name,w.id),prev=e.logged[k-1]||lp?.sets[Math.min(k,(lp?.sets.length||1)-1)];
+  const best=ts==null?bestE1(e.name,w.id):null,extra=k>=e.sets;
+  const ld=prev?.load!=null?String(prev.load).replace('.',','):'';
+  const dots=Array.from({length:Math.max(e.sets,k+1)},(_,j)=>`<i class="${j<k?'on':j===k?'cur':''}${j>=e.sets?' plus':''}"></i>`).join('');
+  const pick=(id,name,lab,val,d,unit,mode)=>`<div class="gy-pick"><span class="gy-pl">${lab}</span><div class="gy-pr"><button type="button" data-step="${id}" data-d="-${d}" aria-label="Moins">−</button><input id="${id}" name="${name}" inputmode="${mode}" value="${val}" placeholder="0" autocomplete="off"><button type="button" data-step="${id}" data-d="${d}" aria-label="Plus">+</button></div><span class="gy-pu">${unit}</span></div>`;
+  return `<form class="gy-set" data-form="set" data-i="${i}">
+   <span class="gy-ex">Exercice ${i+1} sur ${w.exercises.length}</span>
+   <h2 class="gy-name">${esc(e.name)}</h2>
+   <div class="gy-dots" aria-hidden="true">${dots}</div>
+   <p class="gy-goal">Série <b>${k+1}</b>${extra?' · en plus':' sur '+e.sets} · objectif ${esc(e.reps||'–')}</p>
+   ${lp?`<p class="gy-last">Dernière fois : ${lp.sets.map(setTxt).join(' · ')}</p>`:''}
+   ${best?`<p class="gy-best">${I.spark}<span>Record à battre : ${setTxt(best.s)}</span></p>`:''}
+   <div class="gy-picks">${ts!=null?pick('du-'+i,'secs','Durée',prev?.secs??ts,5,'s','numeric')+pick('ld-'+i,'load','Charge',ld,2.5,'kg','decimal')
+     :pick('ld-'+i,'load','Charge',ld,2.5,'kg','decimal')+pick('rp-'+i,'reps','Répétitions',prev?.reps??'',1,'reps','numeric')}</div>
+   ${ts==null?`<div class="gy-rir"><span>Répétitions en réserve</span>${seg('rir-'+i,[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4+']],prev?.rir??2)}</div>`:''}
+   <div class="gy-act">${ts!=null?`<button type="button" class="gy-go" data-act="workStart" data-i="${i}"><span>Go</span></button><button class="gy-link">Valider sans chrono</button>`
+     :`<button class="gy-go" aria-label="Série faite">${I.check}</button><span class="gy-gol">Série faite</span>`}</div>
+   <button type="button" class="gy-link" data-act="techNote" data-i="${i}">${e.tech?'Note : '+esc(e.tech.slice(0,24))+(e.tech.length>24?'…':''):'Note technique'}</button>
+  </form>`}
+function gymTimer(w,T){const work=T.kind==='work',m=gymMode(T),prep=m==='wp',over=m.endsWith('o');
+  const nx=gymIdx(w),ne=nx>=0?w.exercises[nx]:null,np=ne&&(ne.logged[ne.logged.length-1]||lastPerf(ne.name,w.id)?.sets[Math.min(ne.logged.length,9)]||null);
+  const title=work?(prep?'Prépare-toi':'Tiens bon'):(over?'C’est reparti':'Repos');
+  const next=!work&&ne?`<div class="gy-next"><span>Ensuite</span><b>${esc(ne.name)}</b><span>Série ${ne.logged.length+1} sur ${ne.sets} · ${esc(ne.reps||'')}${np?' · '+setTxt(np):''}</span></div>`:'';
+  const btns=work?`<button data-act="workDone" class="gy-pill">Terminer</button><button data-act="workCancel" class="gy-pill ghost" aria-label="Annuler la série">Annuler</button>`
+    :over?`<button data-act="timerClose" class="gy-pill big">Série suivante</button>`
+    :`<button data-act="timerAdd" data-d="-15" class="gy-pill ghost">−15 s</button><button data-act="timerClose" class="gy-pill">Passer</button><button data-act="timerAdd" data-d="15" class="gy-pill ghost">+15 s</button>`;
+  return `<div class="gy-tm ${work?'work':'rest'} ${over?'over':''} ${prep?'prep':''}">
+   <span class="gy-tl">${title}</span>
+   <div class="gy-ring"><svg viewBox="0 0 260 260" aria-hidden="true"><circle class="bg" cx="130" cy="130" r="118"/><circle class="fg" id="gyArc" cx="130" cy="130" r="118" pathLength="1000"/></svg><span class="gy-big" id="gyT"></span></div>
+   ${work?`<p class="gy-goal">${esc(T.label||'')}</p>`:''}
+   <div class="gy-btns">${btns}</div>${next}</div>`}
+function gymDone(w){const sets=sum(w.exercises.map(e=>e.logged.length)),vol=sum(w.exercises.flatMap(e=>e.logged.map(x=>x.load>0&&x.reps>0?x.load*x.reps:0)));
+  const prs=w.exercises.filter(e=>{const b=bestE1(e.name,w.id),m=Math.max(0,...e.logged.map(setE1));return b&&m>b.e1+.01}).map(e=>e.name);
+  const tile=(v,k)=>`<div><b>${v}</b><span>${k}</span></div>`;
+  return `<div class="gy-end"><span class="gy-medal">${I.check}</span><h2 class="gy-name">Séance bouclée</h2><p class="gy-goal">Tous les exercices sont faits. Bravo.</p>
+   <div class="gy-sum">${tile(sets,'séries')}${tile(vol?fmt(Math.round(vol),0)+' kg':'–','soulevés')}${tile(mmss((Date.now()-w.start)/1000),'durée')}${tile(prs.length,'record'+(prs.length>1?'s':''))}</div>
+   ${prs.length?`<p class="gy-best">${I.spark}<span>Nouveau record : ${prs.map(esc).join(', ')}</span></p>`:''}
+   <div class="gy-btns"><button data-act="finishWorkout" class="gy-pill big">Terminer la séance</button></div>
+   <button type="button" class="gy-link" data-act="addEx">Ajouter un exercice</button></div>`}
+function paintGym(){const g=$('#gym');const on=gymShown();document.documentElement.classList.toggle('gym-on',on);
+  if(!on){if(!g.hidden){g.hidden=true;g.innerHTML=''}GYM.mode=null;return}
+  const w=gymW(),T=db.active.timer,ci=gymIdx(w);GYM.mode=gymMode(T);
+  const stage=T?gymTimer(w,T):ci<0?gymDone(w):gymSet(w,ci);
+  g.hidden=false;
+  g.innerHTML=`<div class="gy-in"><div class="gy-top"><button class="gy-x" data-act="gymOff" aria-label="Vue liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <div class="gy-tt"><b>${esc(w.name)}</b><span id="gyEl">${mmss((Date.now()-w.start)/1000)}</span></div><button class="gy-x" data-act="finishWorkout" aria-label="Terminer la séance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></button></div>
+   <div class="gy-prog" aria-hidden="true">${w.exercises.map((e,i)=>`<i class="${i===ci&&!T?'cur':''}"><b style="width:${clamp(e.logged.length/Math.max(1,e.sets))*100}%"></b></i>`).join('')}</div>
+   <div class="gy-stage" data-k="${T?GYM.mode:'s'+ci}">${stage}</div>
+   <div class="gy-nav">${w.exercises.map((e,i)=>`<button data-act="gymGo" data-i="${i}" class="${i===ci?'cur':''} ${exState(e)?'done':''}">${exState(e)?I.check:`<em>${i+1}</em>`}<span>${esc(e.name)}</span></button>`).join('')}<button data-act="addEx" class="add" aria-label="Ajouter un exercice">${I.plus}</button></div></div>${GYM.flash||''}`;
+  {const c=g.querySelector('.gy-nav .cur'),n=c?.parentElement;if(c&&n)n.scrollLeft=c.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+  gymTick()}
+function gymTick(){if($('#gym').hidden)return;const w=gymW();if(!w){paintGym();return}const T=db.active.timer;
+  if(gymMode(T)!==GYM.mode){paintGym();return}
+  const el=$('#gyEl');if(el)el.textContent=mmss((Date.now()-w.start)/1000);
+  if(!T)return;const now=Date.now(),prep=T.kind==='work'&&now<T.go,rem=prep?(T.go-now)/1000:(T.end-now)/1000;
+  const t=$('#gyT');if(t)t.textContent=prep?String(Math.ceil(rem)):rem<=0?(T.kind==='work'?'0:00':'Go'):mmss(Math.ceil(rem));
+  const a=$('#gyArc');if(a)a.style.strokeDashoffset=String(Math.round((prep?1:clamp(rem/Math.max(1,T.total)))*1000))}
 
 /* ================= views: stats ================= */
 function vStats(){
@@ -1137,7 +1207,7 @@ function shortBeep(f=660){if(!st().sound||!actx)return;try{const os=actx.createO
 function paintTimer(){
   const el=$('#timer');const T=db.active?.timer;
   if(!T){el.hidden=true;el.dataset.mode='';return}
-  const shown=(S.tab==='workout'||S.tab==='today')&&$('#area').hidden&&$('#home').hidden;
+  const shown=(S.tab==='workout'||S.tab==='today')&&$('#area').hidden&&$('#home').hidden&&!gymShown();
   const now=Date.now();const work=T.kind==='work';const prep=work&&now<T.go;
   const rem=prep?(T.go-now)/1000:(T.end-now)/1000;const over=!prep&&rem<=0;
   if(work){const sec=Math.ceil(rem);if(prep&&T.lastTick!==sec){T.lastTick=sec;shortBeep(520)}if(!prep&&!T.started){T.started=true;shortBeep(990);haptic(30)}}
@@ -1166,7 +1236,7 @@ function paintReading(){const el=$('#reader');const R=db.reading;if(!el)return;
       <div class="rd-l">${esc(st().reading?.label||'Lecture')}</div><div class="rd-btns"><button data-act="bibleAdd">+1 min</button><button data-act="bibleStop">Arrêter</button></div></div>`}
   if(!over){el.querySelector('.rd-t').textContent=mmss(Math.ceil(rem));el.querySelector('.fg').setAttribute('stroke-dashoffset',(C*clamp(1-rem/R.total)).toFixed(1))}
 }
-setInterval(()=>{paintReading();if(db.active){paintTimer();const el=$('#elapsed');const w=db.workouts.find(x=>x.id===db.active.id);if(el&&w)el.textContent=mmss((Date.now()-w.start)/1000)}},500);
+setInterval(()=>{paintReading();if(db.active){paintTimer();gymTick();const el=$('#elapsed');const w=db.workouts.find(x=>x.id===db.active.id);if(el&&w)el.textContent=mmss((Date.now()-w.start)/1000)}},500);
 let wakeLock=null;
 async function keepAwake(){try{if(db.active&&document.visibilityState==='visible'&&'wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}catch(e){wakeLock=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();unlockAudio();paintTimer();const T=db.active?.timer;if(T&&!T.fired)schedBeep(T)}});
@@ -1184,7 +1254,7 @@ function render(o={}){
   $('#navL').innerHTML=`<button class="homecirc" data-act="goHome" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.6 12 4.5l7.5 6.1V19a1.5 1.5 0 0 1-1.5 1.5h-3.6v-5.2a.9.9 0 0 0-.9-.9h-3a.9.9 0 0 0-.9.9v5.2H6A1.5 1.5 0 0 1 4.5 19Z"/></svg></button>`;$('#navR').innerHTML=S.tab==='today'&&st().sugarTrack?(()=>{const n=sugarStreak();return `<button class="sflame ${n?'on':''}" data-act="sugarInfo" aria-label="Série sans sucre ajouté : ${n} jours">${FLAME}<span class="num">${n}</span></button>`})():'';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===S.tab?'page':'false'));const ini=$('#tabs .ini');if(ini)ini.textContent=(st().name||'?').trim().charAt(0).toUpperCase();
   const showW=workoutVisible();const wb=$('#tabs [data-view=workout]');wb.hidden=!showW;$('#tabs').style.gridTemplateColumns=`repeat(${showW?5:4},1fr)`;
-  paintTimer();paintReading();if(o.top)window.scrollTo(0,S.tab==='coach'?document.body.scrollHeight:0);onScroll();
+  paintTimer();paintReading();paintGym();if(o.top)window.scrollTo(0,S.tab==='coach'?document.body.scrollHeight:0);onScroll();
 }
 function onScroll(){$('#bar').classList.toggle('scrolled',window.scrollY>36)}
 window.addEventListener('scroll',onScroll,{passive:true});
@@ -1327,12 +1397,15 @@ function startWorkout(tid){const t=db.templates.find(x=>x.id===tid);
   const w={id:uid(),date:TODAY(),kind:'muscu',templateId:t?.id||null,name:t?.name||'Séance libre',start:Date.now(),end:null,exercises:(t?.exercises||[]).map(e=>({name:e.name,sets:+e.sets||3,reps:e.reps||'',rest:+e.rest||40,logged:[],tech:''})),feel:null,note:''};
   db.workouts.push(w);db.active={id:w.id,timer:null};S.openEx=null;save();unlockAudio();keepAwake();S.tab='workout';render({top:true});if(!t)addExSheet()}
 function logSet(i,s){const w=db.workouts.find(x=>x.id===db.active.id);const e=w.exercises[i];
+  if(S.gym){const b=bestE1(e.name,w.id),m=Math.max(b?b.e1:0,...e.logged.map(setE1));
+    if(b&&setE1(s)>m+.01){gymFlash('Nouveau record',esc(e.name)+' · '+setTxt(s),'pr');setTimeout(()=>haptic([30,60,30,60,80]),50)}
+    else if(e.logged.length+1===e.sets&&w.exercises.some((x,j)=>j!==i&&x.logged.length<x.sets))gymFlash(I.check+' '+esc(e.name),'Exercice terminé')}
   e.logged.push(s);haptic();
   if(e.logged.length>=e.sets&&S.openEx===i)S.openEx=null;
   const last=w.exercises.every(x=>x.logged.length>=x.sets);
   if(db.active.timer?.kind==='work')db.active.timer=null;
   if(st().autoTimer&&!last){const bonus=s.rir===0&&st().failureBonus?30:0;const done=e.logged.length>=e.sets,nextEx=done?w.exercises.find(x=>x.logged.length<x.sets):e;const rest=done&&+st().restBetween?+st().restBetween:e.rest;startTimer(rest+bonus,(nextEx?nextEx.name:e.name)+(bonus?' · +30 s (échec)':''))}
-  save();render();if(last)hud('Tous les exercices sont faits. Termine la séance.')}
+  save();render();if(last&&!S.gym)hud('Tous les exercices sont faits. Termine la séance.')}
 function addExSheet(){sheet('Ajouter un exercice',`<form id="sf" data-form="addEx">${sec('',exRow())}</form>`,{save:'Ajouter'})}
 function parseHealth(txt){const map={poids:'weight',weight:'weight',mg:'fat',fat:'fat',muscle:'muscle',visceral:'visceral',visc:'visceral',sommeil:'sleepH',sleep:'sleepH',pas:'steps',steps:'steps',eau:'water'};const out={};
   String(txt||'').split(/[;\n,&](?=\s*[a-zA-Zéè]+\s*[=:])/).forEach(p=>{const m=p.match(/([a-zA-Zéè]+)\s*[=:]\s*([\d.,]+)/);if(m&&map[m[1].toLowerCase()])out[map[m[1].toLowerCase()]]=num(m[2])});return out}
@@ -1437,6 +1510,8 @@ document.addEventListener('click',ev=>{
    case 'setMenu':asheet('Série '+(+el.dataset.k+1),[{label:'Supprimer cette série',act:'delSet',data:{i:el.dataset.i,k:el.dataset.k},danger:true}]);break;
    case 'delSet':{const w=db.workouts.find(x=>x.id===db.active.id);w.exercises[+el.dataset.i].logged.splice(+el.dataset.k,1);save();render();break}
    case 'addEx':addExSheet();break;
+   case 'gymOn':case 'gymOff':S.gym=act==='gymOn';try{localStorage.setItem(K+':gym',S.gym?'1':'0')}catch(e){}haptic(6);render({top:true});break;
+   case 'gymGo':S.openEx=+el.dataset.i;haptic(6);render();break;
    case 'finishWorkout':{const w=db.workouts.find(x=>x.id===db.active.id);const n=sum(w.exercises.map(e=>e.logged.length));
      sheet('Terminer la séance',`<form id="sf" data-form="finish">${sec('',`<label class="cell field" for="wday"><span>Jour de la séance</span><input id="wday" name="wday" type="date" value="${w.date}" max="${TODAY()}"></label>${fieldNum('wdur','Durée',Math.max(1,Math.round((Date.now()-w.start)/60000)),'min')}`,'Séance oubliée ? Choisis le jour où tu l’as faite et sa vraie durée.')}${sec('',`<div class="cell"><span class="body">Séries validées</span><span class="acc num">${n}</span></div>`)}
        ${sec('',`<div class="cell block"><span>Ressenti global</span>${scale('feel',1,5,3)}</div><div class="cell"><textarea name="note" rows="2" placeholder="Note (facultatif)"></textarea></div>`)}</form>`,{save:'Terminer'});break}
@@ -2576,7 +2651,7 @@ window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
 (function(){let x0=0,y0=0,t0=0,on=false,lock=null,where='';
   const order=()=>['today','workout','stats','settings','coach'].filter(v=>v!=='workout'||workoutVisible());
-  const blocked=el=>el.closest('input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
+  const blocked=el=>el.closest('input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,#gym,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
   const areaBtns=()=>[...$('#area').querySelectorAll('.ctabs button')];
   const areaIdx=b=>b.findIndex(x=>x.getAttribute('aria-current')==='page');
   const target=()=>where==='forme'?$('#app'):$('#area .a-in');
