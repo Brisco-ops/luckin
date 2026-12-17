@@ -1051,3 +1051,6 @@ button.ah-ring{cursor:pointer}button.ah-ring:active{transform:scale(.95)}
 #home .h-coach .hc-ico{width:42px;height:42px}
 @media (prefers-reduced-motion:no-preference){#home .h-coach{animation:dyIn .5s .3s cubic-bezier(.2,.9,.3,1) both}}
 html:root #area .link,html:root main .link{color:var(--ac)}
+.group:has(> .ah){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.group>.ah{margin:0}
+.ah-c b.l{font-size:21px}.ah-c b.xl{font-size:17px}

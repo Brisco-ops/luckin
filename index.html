@@ -1264,6 +1264,9 @@ button.ah-ring{cursor:pointer}button.ah-ring:active{transform:scale(.95)}
 #home .h-coach .hc-ico{width:42px;height:42px}
 @media (prefers-reduced-motion:no-preference){#home .h-coach{animation:dyIn .5s .3s cubic-bezier(.2,.9,.3,1) both}}
 html:root #area .link,html:root main .link{color:var(--ac)}
+.group:has(> .ah){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.group>.ah{margin:0}
+.ah-c b.l{font-size:21px}.ah-c b.xl{font-size:17px}
 </style>
 
 </head><body>
@@ -1650,7 +1653,10 @@ function vWorkout(){
   const a=db.active&&db.workouts.find(w=>w.id===db.active.id);
   if(a)return S.gym?'<div style="height:60vh"></div>':vActive(a);/* en plein écran, la liste n'est pas rendue (mêmes identifiants de champs) */
   const nt=nextTemplate();const hist=db.workouts.filter(w=>w.end).slice(-12).reverse();
+  const W=weekStats(TODAY()),last=db.workouts.filter(w=>w.end).slice(-1)[0];
   return `<div class="lt"><span class="eyebrow">${isTrainingDay(TODAY())?'Jour d’entraînement':'Jour de repos prévu'}</span><h1>Séance</h1></div>
+  ${areaHero({p:W.planned?W.sessions/W.planned:0,center:W.sessions+'/'+(W.planned||0),cu:'cette semaine',msg:W.planned&&W.sessions>=W.planned?'Toutes tes séances sont faites !':isTrainingDay(TODAY())&&!workoutsOn(TODAY()).length?(nt?`Aujourd’hui : ${esc(nt.name)}`:'C’est jour d’entraînement'):'Récupère bien, la prochaine arrive',
+    chips:[{v:db.workouts.filter(w=>w.end).length,k:'séances au total'},...(last?[{v:fday(last.date),k:'dernière'}]:[])]})}
   ${sec('Musculation',db.templates.map(t=>`<button class="cell tap" data-act="startWorkout" data-id="${t.id}">${ico('dumb',t.id===nt?.id?'#0A84FF':'#8E8E93')}<span class="body"><span>${esc(t.name)}${t.example?' <span class="pill" style="font-size:11px">exemple</span>':''}</span><span class="fn clamp1">${t.exercises.length} exercices · ${esc(t.exercises.map(e=>e.name).join(', '))}</span></span><span class="link" style="font-size:15px;font-weight:600">${t.id===nt?.id?'Démarrer':'Lancer'}</span></button>`).join('')+addCell('Séance libre','startWorkout','data-id=""'),
     nt?`Prochaine séance suggérée : ${esc(nt.name)} (rotation de tes programmes).`:'','ic')}
   ${sec('Cardio et piscine',`<button class="cell tap" data-act="cardio">${ico('wave','#30B0C7')}<span class="body"><span>Enregistrer une séance cardio</span><span class="fn">Type, durée, distance, allure, ressenti</span></span>${I.chev}</button>`,'','ic')}
@@ -1775,7 +1781,9 @@ function vStats(){
   const bySpeed=[['rapide','Repas rapide'],['pose','Repas posé']].map(([k,l])=>{const a=withB.filter(m=>m.speed===k);return [l,a.length,avg(a.map(m=>m.bloat.score)),avg(a.map(m=>m.bloat.dist||0))]}).filter(x=>x[1]);
   const wk8=Array.from({length:8},(_,k)=>addDays(weekStart(t),(k-7)*7));
   return `<div class="lt"><span class="eyebrow">14 derniers jours et plus</span><h1>Suivi</h1></div>
-  ${sec('Cette semaine',`<div class="kpis tilesrow"><div><span class="v">${W.morning}/${W.days}</span><span class="k">réveils</span></div><div><span class="v">${W.evening}/${W.days}</span><span class="k">soirs</span></div><div><span class="v">${W.sessions}/${W.planned}</span><span class="k">séances</span></div><div><span class="v">${W.meals?Math.round(W.home/W.meals*100)+' %':'–'}</span><span class="k">repas maison</span></div></div>`,
+  ${sec('Cette semaine',(()=>{const tot=2*W.days+W.planned,pr=tot?(W.morning+W.evening+Math.min(W.sessions,W.planned))/tot:0;
+    return areaHero({p:pr,center:Math.round(pr*100)+'%',cu:'régularité',msg:pr>=.9?'Semaine exemplaire !':pr>=.6?'Belle régularité, tiens bon':pr>0?'Chaque rituel compte, continue':'Ta semaine commence',
+      chips:[{v:W.morning+'/'+W.days,k:'réveils'},{v:W.evening+'/'+W.days,k:'soirs'},{v:W.sessions+'/'+W.planned,k:'séances'},{v:W.meals?Math.round(W.home/W.meals*100)+' %':'–',k:'repas maison'}]})})(),
     `${W.protHit!=null?`Objectif protéines atteint ${W.protHit} jour${W.protHit>1?'s':''} sur ${W.days}. `:''}${W.wAvg!=null&&W.wPrev!=null?`Poids moyen ${fmt(W.wAvg)} kg (${W.wAvg-W.wPrev>0?'+':''}${fmt(W.wAvg-W.wPrev)} kg vs semaine précédente).`:''}`)}
   ${sec('Poids',lineChart({series:[{pts:ws,color:'var(--label3)',dots:true,line:false},{pts:ma,color:'var(--tint)',end:true}],target:s.targetWeight})+`<div class="legend"><span><i style="background:var(--label3)"></i>pesées</span><span><i style="background:var(--tint)"></i>moyenne 7 jours</span></div>`,
     s.startWeight?`Départ ${fmt(s.startWeight)} kg${s.targetWeight?` · cible ${fmt(s.targetWeight)} kg${s.targetDate?' le '+fdate(s.targetDate):''}`:''}. Rythme sain : 0,5 à 1 % du poids par semaine.`:'')}
@@ -2185,7 +2193,7 @@ function cleanPlan(p){if(!p||p==='bad')return null;const T=todos(),byId=new Map(
   return changes.length||add.length||remove.length?{changes,add,remove}:null}
 /* en-tête vivant des sections : anneau à la couleur de la section, message, compteurs en pastilles */
 function areaHero({p,center,cu,msg,chips,act,warn}){const v=(100-Math.max(clamp(p||0),.001)*100).toFixed(1);
-  return `<div class="ah"><${act?`button type="button" data-act="${act}"`:'div'} class="ah-ring ${warn?'warn':''}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" pathLength="100" style="--v:${v}"/></svg><span class="ah-c"><b>${center}</b><span>${cu}</span></span></${act?'button':'div'}>
+  return `<div class="ah"><${act?`button type="button" data-act="${act}"`:'div'} class="ah-ring ${warn?'warn':''}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" pathLength="100" style="--v:${v}"/></svg><span class="ah-c"><b class="${String(center).length>7?'xl':String(center).length>5?'l':''}">${center}</b><span>${cu}</span></span></${act?'button':'div'}>
    <div class="ah-side"><p class="ah-msg">${msg}</p><div class="ah-chips">${chips.map(c=>`<span class="ah-chip ${c.warn?'warn':''}"><b>${c.v}</b>${c.k}</span>`).join('')}</div></div></div>`}
 const pwhen=(d,t)=>d?(whenDay(d)+(t?' '+t:'')):(t||'sans échéance');
 /* ---------- retour de vacances : tout ce qui est en retard est remis à jour d'un coup ---------- */
@@ -3071,7 +3079,8 @@ function carStats(){const all=jobs();
   const pct=(a,b)=>b?Math.round(a/b*100)+' %':'–';
   const months=by(j=>j.date&&j.date.slice(0,7)).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8).map(([m,v])=>[new Date(m+'-15T12:00:00').toLocaleDateString(LOC,{month:'short',year:'2-digit'}),v]);
   const top=by(j=>j.company.trim());
-  return `<div class="kpis tilesrow"><div><span class="v">${n}</span><span class="k">envoyées</span></div><div><span class="v">${pct(answered,closed)}</span><span class="k">réponses</span></div><div><span class="v">${reachedIv}</span><span class="k">entretiens</span></div><div><span class="v">${cnt('offre')}</span><span class="k">offres</span></div></div>
+  return `${areaHero({p:closed?answered/closed:0,center:pct(answered,closed),cu:'réponses',msg:cnt('offre')?`${cnt('offre')} offre${cnt('offre')>1?'s':''} obtenue${cnt('offre')>1?'s':''}, bravo !`:reachedIv?`${reachedIv} entretien${reachedIv>1?'s':''} décroché${reachedIv>1?'s':''}`:'Chaque candidature te rapproche',
+     chips:[{v:n,k:'envoyée'+(n>1?'s':'')},{v:reachedIv,k:'entretien'+(reachedIv>1?'s':'')},{v:cnt('offre'),k:'offre'+(cnt('offre')>1?'s':'')}]})}
    ${sec('Par statut',bars(JOBST.map(([k,l])=>[l,cnt(k)]).filter(r=>r[1]),n),`Taux de réponse : refus, entretiens et offres sur les candidatures closes ou avancées (${closed}). ${pending} en attente.`,'notile')}
    ${by(j=>j.stage).length?sec('Étape atteinte',bars(by(j=>j.stage)),'','notile'):''}
    ${by(j=>j.reason).length?sec('Raison',bars(by(j=>j.reason)),'','notile'):''}
@@ -3082,15 +3091,20 @@ function carStats(){const all=jobs();
 function carEvents(){const t=TODAY();
   const up=events().filter(e=>(e.dateEnd||e.date)>=t).sort((x,y)=>evWhen(x).localeCompare(evWhen(y))),past=events().filter(e=>(e.dateEnd||e.date)<t).sort((x,y)=>evWhen(y).localeCompare(evWhen(x)));
   const cell=e=>`<button class="cell tap" data-act="evEdit" data-id="${e.id}"><span class="body"><span>${esc(e.title)}</span><span class="fn">${[(spanTxt(e.date,e.dateEnd)||whenDay(e.date))+(e.allDay?' · toute la journée':e.time?' à '+esc(e.time):''),(EVKIND.find(k=>k[0]===e.kind)||[])[1],e.place&&esc(e.place),...withTxt(e),nQ(e)?nQ(e)+' question'+(nQ(e)>1?'s':''):null].filter(Boolean).join(' · ')}</span></span>${e.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`;
-  const v=S.evView==='past'?'past':'up';
-  return `<div class="ev-seg">${seg('evView',[['up',`À venir${up.length?' · '+up.length:''}`],['past',`Passés${past.length?' · '+past.length:''}`]],v)}</div>
+  const v=S.evView==='past'?'past':'up',nx=up[0],nq=sum(up.map(e=>nQ(e)));
+  return `${areaHero({p:nx?clamp(1-diff(t,nx.date)/14):0,center:nx?(nx.date===t?'Auj.':'J-'+diff(t,nx.date)):'–',cu:nx?'prochain':'à venir',msg:nx?esc(nx.title):'Aucun événement prévu',
+     chips:[{v:up.length,k:'à venir'},{v:past.length,k:'passé'+(past.length>1?'s':'')},{v:nq,k:'question'+(nq>1?'s':'')+' prêtes'}]})}
+   <div class="ev-seg">${seg('evView',[['up',`À venir${up.length?' · '+up.length:''}`],['past',`Passés${past.length?' · '+past.length:''}`]],v)}</div>
    ${v==='up'?sec('',up.map(cell).join('')+addCell('Nouvel événement','evNew'),'Salons, masterclass, conférences… Rappels 2 jours avant et la veille à 19:00, le matin même à 08:00.')
      :sec('',past.length?past.map(cell).join(''):`<div class="cell"><span class="body fn">Aucun événement passé pour l’instant.</span></div>`,'Retrouve ici tes notes et les questions posées.')}`}
 function carContacts(){const t=TODAY();
   const due=contacts().filter(x=>x.next).sort((a,b)=>a.next.localeCompare(b.next));
   const rest=contacts().filter(x=>!x.next).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   const cell=x=>`<button class="cell tap" data-act="ctEdit" data-id="${x.id}"><span class="ct-av" style="--h:${hueOf(x.id)}">${esc(x.name.trim().charAt(0).toUpperCase()||'?')}</span><span class="body"><span>${esc(x.name)}</span><span class="fn">${[x.role&&esc(x.role),x.company&&esc(x.company)].filter(Boolean).join(' · ')||esc(x.met||'')}</span></span>${x.next?`<span class="pill ${x.next<=t?'late':''}">${x.next<t?'En retard':x.next===t?'Aujourd’hui':fdate(x.next)}</span>`:''}${I.chev}</button>`;
-  return `${due.length?sec('À contacter',due.map(cell).join('')):''}
+  const all=contacts(),mk=monthKey(t),warm=all.filter(x=>x.last&&diff(x.last,t)<=30).length,late=due.filter(x=>x.next<=t).length,sent=sum(all.map(x=>(x.msgs||[]).filter(m=>monthKey(m.d||'')===mk).length));
+  return `${areaHero({p:all.length?warm/all.length:0,center:all.length?Math.round(warm/all.length*100)+'%':'0',cu:'réseau actif',warn:late>0,msg:late?`${late} contact${late>1?'s':''} à relancer aujourd’hui`:all.length?(warm?'Ton réseau est entretenu':'Reprends contact avec quelqu’un'):'Ajoute ton premier contact',
+     chips:[{v:all.length,k:'contact'+(all.length>1?'s':'')},{v:due.length,k:'à recontacter',warn:late>0},{v:sent,k:'message'+(sent>1?'s':'')+' ce mois'}]})}
+   ${due.length?sec('À contacter',due.map(cell).join('')):''}
    ${sec(due.length?'Autres contacts':'',rest.map(cell).join('')+addCell('Nouveau contact','ctNew'),'Recruteurs, personnes rencontrées, anciens collègues… Donne une date « À recontacter » pour qu’ils apparaissent en haut.')}`}
 /* ---------- écrire à un contact : message préparé dans l'app, envoyé par Mail ou Messages ---------- */
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
@@ -3695,7 +3709,9 @@ function finPlans(){const t=TODAY(),eom=addMonths(monthKey(t)+'-01',1).slice(0,8
      ${a.g?`<span class="fin-prog"><i style="width:${a.have/a.p.amount*100}%"></i></span><span class="fn">${eur(a.have)} déjà de côté</span>`:''}</button>
      <span class="fin-per"><b>${a.per?eur(Math.ceil(a.per)):'prêt'}</b>${a.per?'<small>/ mois</small>':''}${a.g?`<button type="button" class="link" data-act="fiEditGoal" data-id="${a.g.id}">Verser</button>`:`<button type="button" class="link" data-act="fiPlanGoal" data-id="${a.p.id}">Suivre</button>`}</span></div>`;
   const groups=[...new Set(next.map(x=>monthKey(x.d)))];
-  return `<div class="kpis tilesrow"><div><span class="v">${eurK(inn+restIn-out-restOut,true)}</span><span class="k">fin de mois</span></div><div><span class="v">${eurK(recIn)}</span><span class="k">revenus</span></div><div><span class="v">${eurK(recOut)}</span><span class="k">charges</span></div><div><span class="v">${eurK(perTot)}</span><span class="k">à épargner</span></div></div>
+  const eoM=inn+restIn-out-restOut;
+  return `${areaHero({p:recIn?clamp(1-recOut/recIn):0,center:eurK(eoM,true),cu:'fin de mois',warn:eoM<0,msg:eoM<0?'Attention, fin de mois dans le rouge':recIn?`${Math.round(clamp(1-recOut/recIn)*100)} % de tes revenus restent libres`:'Ajoute tes revenus et tes charges',
+     chips:[{v:eurK(recIn),k:'revenus'},{v:eurK(recOut),k:'charges'},{v:eurK(perTot),k:'à épargner / mois'}]})}
    <p class="sec-f">Fin de mois : ce qui est entré et sorti ce mois, plus ce qui est encore attendu d’ici la fin du mois. Revenus et charges : récurrents, par mois. À épargner : par mois, pour tes dépenses à anticiper.</p>
    ${sec('',addCell('Dépense récurrente ou à prévoir','fiNewPlan')+addCell('Revenu récurrent','fiNewPlanIn'),'','notile')}
    ${late.length?sec('En retard',late.map(cell).join(''),'Touche une échéance pour la marquer payée ou reçue : elle s’ajoute à ton budget.','notile'):''}
@@ -3706,7 +3722,9 @@ function finPlans(){const t=TODAY(),eom=addMonths(monthKey(t)+'-01',1).slice(0,8
 function finSave(){const G=fin().goals,tot=sum(G.map(g=>g.saved||0));
   const cell=g=>{const p=g.target?clamp((g.saved||0)/g.target):0,months=g.due?Math.max(1,Math.round(diff(TODAY(),g.due)/30.4)):null,per=g.due&&g.target>(g.saved||0)?(g.target-(g.saved||0))/months:null;
     return `<button class="cell tap fin-goal" data-act="fiEditGoal" data-id="${g.id}"><span class="body"><span>${esc(g.name)}</span><span class="fin-prog"><i style="width:${p*100}%"></i></span><span class="fn">${eur(g.saved||0)} sur ${eur(g.target)} · ${Math.round(p*100)} %${g.due?' · '+(per?eur(per)+' / mois jusqu’au '+fdate(g.due):'objectif atteint'):''}</span></span>${I.chev}</button>`};
-  return `<div class="kpis tilesrow"><div><span class="v">${eurK(tot)}</span><span class="k">épargné</span></div><div><span class="v">${eurK(sum(G.map(g=>g.target||0)))}</span><span class="k">objectifs</span></div><div><span class="v">${G.filter(g=>g.target&&(g.saved||0)>=g.target).length}/${G.length}</span><span class="k">atteints</span></div><div><span class="v">${eurK(sum(G.map(g=>(g.hist||[]).filter(h=>!h.init&&monthKey(h.d)===monthKey(TODAY())).reduce((a,h)=>a+h.amt,0))))}</span><span class="k">ce mois</span></div></div>
+  const tg=sum(G.map(g=>g.target||0)),mo=sum(G.map(g=>(g.hist||[]).filter(h=>!h.init&&monthKey(h.d)===monthKey(TODAY())).reduce((a,h)=>a+h.amt,0))),ok=G.filter(g=>g.target&&(g.saved||0)>=g.target).length;
+  return `${areaHero({p:tg?tot/tg:0,center:eurK(tot),cu:'épargné',msg:mo>0?`+${eurK(mo)} mis de côté ce mois`:G.length?'Un petit versement ce mois ?':'Crée ton premier objectif',
+     chips:[{v:eurK(tg),k:'objectifs'},{v:ok+'/'+G.length,k:'atteints'},{v:eurK(mo),k:'ce mois'}]})}
    ${sec('',addCell('Nouvel objectif d’épargne','fiNewGoal'),'','notile')}
    ${G.length?sec('Mes objectifs',G.map(cell).join(''),'Touche un objectif pour ajouter un versement ou un retrait.','notile'):sec('',`<div class="cell"><span class="body fn">Crée un objectif (épargne de précaution, voyage, apport immobilier…) avec un montant et une date : l’app calcule combien mettre de côté chaque mois.</span></div>`,'','notile')}`}
 const invVal=a=>(a.vals||[]).length?a.vals[a.vals.length-1].v:sum((a.flows||[]).map(f=>f.amt));
@@ -3714,7 +3732,9 @@ const invIn=a=>sum((a.flows||[]).map(f=>f.amt));
 function finInv(){const A=fin().inv,val=sum(A.map(invVal)),inn=sum(A.map(invIn)),pv=val-inn;
   const dates=[...new Set(A.flatMap(a=>(a.vals||[]).map(x=>x.d)))].sort(),pts=dates.map(d=>({d,v:sum(A.map(a=>{const vs=(a.vals||[]).filter(x=>x.d<=d);return vs.length?vs[vs.length-1].v:0}))}));
   const cell=a=>{const v=invVal(a),i=invIn(a),g=v-i;return `<button class="cell tap" data-act="fiEditInv" data-id="${a.id}"><span class="body"><span>${esc(a.name)}</span><span class="fn">${esc(a.type)} · investi ${eur(i)}${(a.vals||[]).length?' · valeur au '+fdate(a.vals[a.vals.length-1].d):''}</span></span><span class="fin-inv"><b>${eur(v)}</b><span class="fin-amt ${g>=0?'in':'out'}">${eur(g,true)}${i?` (${(g/i*100).toLocaleString(LOC,{maximumFractionDigits:1})} %)`:''}</span></span></button>`};
-  return `<div class="kpis tilesrow"><div><span class="v">${eurK(val)}</span><span class="k">valeur</span></div><div><span class="v">${eurK(inn)}</span><span class="k">investi</span></div><div><span class="v">${eurK(pv,true)}</span><span class="k">plus-value</span></div><div><span class="v">${inn?(pv/inn*100).toLocaleString(LOC,{maximumFractionDigits:1})+' %':'–'}</span><span class="k">perf.</span></div></div>
+  const pf=inn?pv/inn*100:0;
+  return `${areaHero({p:inn?clamp(Math.abs(pf)/20):0,center:inn?(pf>0?'+':'')+pf.toLocaleString(LOC,{maximumFractionDigits:1})+'%':'–',cu:'performance',warn:pv<0,msg:!A.length?'Ajoute ton premier placement':pv>=0?`${eurK(pv,true)} de plus-value`:`${eurK(pv,true)} de moins-value, garde le cap`,
+     chips:[{v:eurK(val),k:'valeur'},{v:eurK(inn),k:'investi'}]})}
    ${sec('',addCell('Ajouter un compte ou un placement','fiNewInv'),'','notile')}
    ${A.length?sec('Mes placements',A.map(cell).join(''),'Mets à jour la valeur de temps en temps (une fois par mois suffit) : l’évolution se trace toute seule.','notile'):sec('',`<div class="cell"><span class="body fn">Ajoute ton PEA, ton assurance-vie, tes cryptos… avec ce que tu as versé et leur valeur actuelle : l’app suit la plus-value et l’évolution.</span></div>`,'','notile')}
    ${pts.length>1?sec('Évolution de la valeur totale',lineChart({series:[{pts,color:'var(--area)',end:true}],fmtY:v=>eurK(v)}),'','notile'):''}`}
