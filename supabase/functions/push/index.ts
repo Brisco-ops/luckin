@@ -32,6 +32,7 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 
 type Sub = { endpoint: string; user_id: string; p256dh: string; auth: string; tz: string; prefs: Record<string, unknown>; last_sent: Record<string, string> };
 
+const CODES: number[] = []; // réponses du service d'Apple/Google (test)
 async function sendTo(sub: Sub, msg: { title: string; body: string; tag?: string; url?: string }) {
   const d = webpush.generateRequestDetails(
     { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -39,6 +40,8 @@ async function sendTo(sub: Sub, msg: { title: string; body: string; tag?: string
     { vapidDetails: VAPID, TTL: 4 * 3600, urgency: "normal" },
   );
   const r = await fetch(d.endpoint, { method: "POST", headers: d.headers as Record<string, string>, body: d.body });
+  CODES.push(r.status);
+  if (!r.ok) console.error("push refusé", r.status, (await r.text().catch(() => "")).slice(0, 200), sub.endpoint.slice(0, 40));
   if (r.status === 404 || r.status === 410) await sb.from("push_subs").delete().eq("endpoint", sub.endpoint); // abonnement expiré
   return r.ok;
 }
@@ -265,8 +268,9 @@ Deno.serve(async (req) => {
   }
 
   if (body.kind === "test") {
+    CODES.length = 0;
     const n = await sendToUser(me.id, { title: "Luck’In", body: "Les notifications fonctionnent.", tag: "test" });
-    return json({ ok: true, sent: n });
+    return json({ ok: true, sent: n, codes: [...CODES] });
   }
 
   // Invitation sur une tâche : notification à l'ami (même groupe uniquement)
