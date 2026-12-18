@@ -1500,7 +1500,7 @@ html:root .sheet-b .cell.field input{text-overflow:ellipsis}
 .group.tiles>details>summary.cell{background:var(--card);border-radius:18px;padding-block:14px}
 :root.in-area .group.tiles>details>summary.cell{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow)}
 .dy-meals[open]>summary{margin-bottom:10px!important}.dy-meals .sec{margin:0}
-.g-sub{padding:12px 16px 2px;font:500 14px/1.4 var(--font);color:var(--label2)}
+.gr-sub{padding:12px 16px 2px;font:500 14px/1.4 var(--font);color:var(--label2)}
 /* En-tête des onglets compact (retour de Fabrice : « prend trop de place ») : une carte, petit anneau, message, chiffres en petites pastilles */
 .ah{gap:14px;margin:4px 0 16px;padding:14px 16px;border-radius:24px;background:color-mix(in srgb,var(--ac) 11%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 20%,transparent)}
 .ah-ring{width:76px;height:76px}
@@ -1557,6 +1557,16 @@ html:root .sheet-b .cell.field>input[inputmode=decimal],html:root .sheet-b .cell
 :root.hnav-on #home .h-coach{display:none}
 :root.hnav-on #home{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important}
 #home .hz-pct .fin-info{width:26px;height:26px;border-radius:50%;background:var(--h-card);color:#2B3FC4;box-shadow:0 0 0 1px var(--h-line);display:inline-grid;place-items:center;font:italic 700 15px Georgia,serif;letter-spacing:0}
+
+/* écran de connexion : ce qu'est l'app, confidentialité, afficher le mot de passe, bouton principal bien visible */
+#gate .g-what{font-weight:700;color:var(--label);font-size:17px}
+#gate .g-priv{margin:14px 12px 0;text-align:center;font-size:13px;line-height:1.4;color:var(--label2)}
+#gate .g-eye{flex:none;border:0;background:none;color:var(--tint);font:600 15px var(--font);padding:4px 0 4px 10px;cursor:pointer}
+#gate .btn-fill{background:#2B3FC4!important;color:#fff!important;opacity:1}
+.key-help{margin:8px 0 10px;font:500 14px/1.45 var(--font);color:var(--label2);text-align:left}
+.key-help ol{margin:6px 0;padding-left:20px}.key-help a{color:var(--tint)}.key-help b{color:var(--label)}
+.cell.need{box-shadow:inset 0 0 0 2px #FF453A!important}
+#gate .g-msg:not(:empty){color:#FF453A;font-weight:600}
 </style>
 
 </head><body>
@@ -1605,9 +1615,9 @@ const EN=new Map(Object.entries({
  'À payer':'To pay','chaque jour':'every day','en semaine':'on weekdays','chaque semaine':'every week','chaque mois':'every month','chaque année':'every year',
  // bienvenue
  'Bienvenue':'Welcome','Commencer':'Get started','Suivant':'Next','Retour':'Back','Passer':'Skip','C’est parti':'Let’s go','Annuler':'Cancel','Enregistrer':'Save',
- 'Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach t’accompagne sur tout.':'Luck’In helps you run your life, area by area: your fitness, your career, your tasks, your money and what you learn. A coach supports you on everything.',
+ 'Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option.':'Luck’In helps you run your life, area by area: your fitness, your career, your tasks, your money and what you learn. A coach supports you on everything.',
  'Qui es-tu ?':'Who are you?','Pour personnaliser l’app et les conseils de ton coach.':'To personalise the app and your coach’s advice.','Prénom':'First name','Nom':'Last name','Sexe':'Gender','Date de naissance':'Date of birth','Ne pas préciser':'Prefer not to say','Femme':'Woman','Homme':'Man','Autre':'Other','Ton prénom':'Your first name','Ton nom':'Your last name',
- 'Ton nom et ta date de naissance ne sont jamais montrés à tes amis.':'Your last name and date of birth are never shown to your friends.','Indique ton prénom.':'Enter your first name.','Indique ton nom.':'Enter your last name.','Choisis au moins un domaine.':'Choose at least one area.',
+ 'Seul ton prénom est obligatoire. Ton nom et ta date de naissance ne sont jamais montrés à tes amis ; l’âge et le sexe aident les conseils de Forme.':'Your last name and date of birth are never shown to your friends.','Indique ton prénom.':'Enter your first name.','Indique ton nom.':'Enter your last name.','Choisis au moins un domaine.':'Choose at least one area.',
  'Ce qui t’intéresse':'What interests you','Choisis les domaines à suivre. Tu pourras en ajouter ou en retirer à tout moment dans Réglages.':'Choose the areas to track. You can add or remove some at any time in Settings.','Ce que tu veux suivre':'What you want to track',
  'Ta phrase fétiche':'Your motto','Une phrase qui te motive : elle s’affichera chaque jour sur ton accueil. Facultatif.':'A sentence that motivates you: it will show every day on your home screen. Optional.','Auteur':'Author','Facultatif':'Optional','Facultatif : elle s’affichera sur ton accueil':'Optional: it will show on your home screen',
  '« Le succès, c’est d’aller d’échec en échec sans perdre son enthousiasme. »':'“Success is going from failure to failure without losing enthusiasm.”',
@@ -1623,7 +1633,7 @@ const EN=new Map(Object.entries({
  'Adresse e-mail invalide.':'Invalid email address.','Mot de passe : 6 caractères minimum.':'Password: at least 6 characters.','E-mail ou mot de passe incorrect.':'Wrong email or password.','Ce compte existe déjà : touche « J’ai déjà un compte ».':'This account already exists: tap “I already have an account”.','Trop de tentatives. Réessaie dans quelques minutes.':'Too many attempts. Try again in a few minutes.','Pas de connexion. Vérifie ton réseau.':'No connection. Check your network.','Connexion impossible : vérifie ton réseau puis relance l’app.':'Can’t connect: check your network, then restart the app.',
  // réglages
  'Réglages':'Settings','Profil':'Profile','Mon identité et ma phrase':'My identity and motto','Nom, sexe, naissance, phrase fétiche, sections, objectif':'Name, gender, birth date, motto, areas, goal','Prénom enregistré':'First name saved',
- 'Mes sections':'My areas','Accès aux sections':'Access to areas','Barre en bas':'Bottom bar','Menu rond':'Round menu','Barre en bas : tes sections toujours visibles sur l’accueil, avec Luck. Menu rond : un bouton qui se déplie, Luck à part.':'Bottom bar: your areas always visible on the home screen, with Luck. Round menu: a button that unfolds, Luck on its own.','Accueil modifié':'Home updated','Ton % du jour':'Your % today','Les sections désactivées disparaissent de l’accueil, de la barre et du coach. Tes données sont conservées. Les réglages propres à une section (profil Forme, objectif de candidatures…) se trouvent dans la section.':'Disabled areas disappear from home, the bar and the coach. Your data is kept. Settings specific to an area (fitness profile, application goal…) are inside that area.','Section activée':'Area enabled','Section masquée':'Area hidden','Garde au moins une section':'Keep at least one area',
+ 'Mes sections':'My areas','Pilote ta vie, domaine par domaine : forme, carrière, tâches, finances et apprentissage.':'Run your life, area by area: fitness, career, tasks, money and learning.','Crée ton compte : tes données sont sauvegardées et tu les retrouves sur tous tes appareils.':'Create your account: your data is backed up and available on all your devices.','Connecte-toi pour retrouver tes données.':'Sign in to get your data back.','Tes données restent privées : personne d’autre ne les voit. Avec des amis, ils voient seulement ta régularité, jamais ton poids, tes repas ni tes finances.':'Your data stays private: nobody else sees it. Friends only see your consistency, never your weight, meals or finances.','Afficher':'Show','Masquer':'Hide','facultatif':'optional','Indique ton prénom.':'Enter your first name.','Choisir quelle version garder':'Choose which version to keep','Me déconnecter quand même':'Sign out anyway','Accès aux sections':'Access to areas','Barre en bas':'Bottom bar','Menu rond':'Round menu','Barre en bas : tes sections toujours visibles sur l’accueil, avec Luck. Menu rond : un bouton qui se déplie, Luck à part.':'Bottom bar: your areas always visible on the home screen, with Luck. Round menu: a button that unfolds, Luck on its own.','Accueil modifié':'Home updated','Ton % du jour':'Your % today','Les sections désactivées disparaissent de l’accueil, de la barre et du coach. Tes données sont conservées. Les réglages propres à une section (profil Forme, objectif de candidatures…) se trouvent dans la section.':'Disabled areas disappear from home, the bar and the coach. Your data is kept. Settings specific to an area (fitness profile, application goal…) are inside that area.','Section activée':'Area enabled','Section masquée':'Area hidden','Garde au moins une section':'Keep at least one area',
  'Les réglages propres à une section (objectif de poids, programmes, objectif de candidatures…) restent dans la section.':'Settings specific to an area (weight goal, programmes, application goal…) stay inside that area.',
  'Langue':'Language','Automatique (langue du téléphone)':'Automatic (phone language)','Français':'Français','English':'English',
  'Compte et amis':'Account and friends','Compte':'Account','Se connecter ou créer un compte':'Sign in or create an account','Un compte sauvegarde tes données en ligne et te permet de rejoindre tes amis.':'An account backs up your data online and lets you join your friends.','Données sauvegardées en ligne':'Data backed up online',
@@ -2335,7 +2345,7 @@ function fCardioStats(t){if(!fOn('cardio'))return '';const wk8=Array.from({lengt
   return sec('Course : km par semaine',gsub('Kilomètres courus chaque semaine (8 dernières semaines).'+(st().weekKm?' Pointillé vert : ton volume visé.':'')+' En dessous, tes dernières activités.')+barChart({days:wk8,vals:wk8.map(w=>cardioWeek(w).km||null),target:st().weekKm,color:'#FF375F',fmtV:v=>fmt(v,0)})+
     runs.map(w=>`<div class="cell"><span class="body"><span>${esc(w.name)} · ${fday(w.date)}</span><span class="fn">${[w.cardio?.distance?fmt(w.cardio.distance,1)+' km':'',w.duration?w.duration+' min':'',w.cardio?.pace||'',w.feel?'ressenti '+w.feel+'/5':''].filter(Boolean).join(' · ')}</span></span></div>`).join(''),
     'Repère : +10 % de volume par semaine au plus, une semaine plus légère toutes les 3 ou 4.'+(st().weekKm?' Trait vert : ton volume visé.':''))}
-const gsub=t=>`<div class="g-sub">${t}</div>`;
+const gsub=t=>`<div class="gr-sub">${t}</div>`;
 function fExtraStats(d14){const L=FIND.filter(i=>fOn(i.id)&&['rhr','hrv','fatigue','soreness','steps','activeMin','water','veg','energy','mood','stress','medit','caffeine'].includes(i.id));
   const col={recup:'#FF375F',activite:'var(--tint)',nutri:'#30B0C7',bienetre:'#AF52DE'};
   return L.map(i=>{const vals=d14.map(d=>{const D=peekDay(d),o=i.w==='m'?D.morning:D.evening;return o?.[i.id]??null});if(!vals.some(v=>v!=null))return '';
@@ -2478,7 +2488,7 @@ function vCoach(){
   if(!b)return `<div class="lt"><span class="eyebrow">Assistant</span><h1>Coach</h1></div>
    <div class="group setup">${ico('spark','#0A84FF')}<div style="font:600 20px var(--display)">Active ton coach</div>
    <div class="l2" style="font-size:15px">Le coach lit ton journal (pesées, repas, séances, soirées) et te répond avec tes chiffres. Il utilise Claude via ta clé API Anthropic, stockée uniquement sur ce téléphone.</div>
-   <button class="btn-fill" data-act="goKey">Saisir ma clé API</button></div>`;
+   ${KEYHELP()}<button class="btn-fill" data-act="goKey">Saisir ma clé API</button></div>`;
   const items=chat.map((m,k)=>{if(m.role==='user')return `<div class="msg u">${esc(m.content)}</div>`;if(m.err)return `<div class="msg a err">${esc(m.content)}</div>`;
     const p0=splitProg(m.content),sa=splitActs(p0.text),p={...p0,text:sa.text};return (p.text?`<div class="msg a">${md(p.text)}</div>`:'')+(m.done?doneCard(m,'forme',k):(p.prog?progCard(p.prog,k,m.applied):'')+(sa.acts?actsCard(sa.acts,'forme',k,m.appliedActs,'applyActsForme'):''))}).join('');
   const starters=['Analyse ma semaine et donne-moi 3 priorités.','Aide-moi à fixer un objectif réaliste et mes cibles.','Propose-moi un programme adapté à mes jours.',...(st().bloatTrack?['Pourquoi je suis ballonné ? Regarde mes repas.']:[]),'Idées de repas qui respectent mes contraintes.'];
@@ -2694,6 +2704,8 @@ async function claudeCall({system,messages,tools,stream,onText,signal,effort,mod
 const textOf=j=>(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
 /* historique par coach (le coach Forme garde l'historique d'origine) */
 const chats={};
+/* coach : facultatif, explication de la clé (où la créer, combien ça coûte) */
+const KEYHELP=()=>`<div class="key-help"><b>Facultatif</b> : tout le reste de l’app marche sans coach.<ol><li>Crée un compte sur <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</li><li>Ajoute un peu de crédit (5 € suffisent pour des semaines).</li><li>Dans « API Keys », crée une clé et colle-la ici.</li></ol>Compte environ 1 centime par question. Tu peux fixer une limite de dépense sur le site.</div>`;
 function chatOf(d){if(d==='forme')return chat;if(!chats[d]){try{chats[d]=JSON.parse(localStorage.getItem(CK+':'+d)||'[]')}catch(e){chats[d]=[]}}return chats[d]}
 function saveChatOf(d){if(d==='forme')return saveChat();try{localStorage.setItem(CK+':'+d,JSON.stringify(chats[d].slice(-40)))}catch(e){}}
 const CC={busy:false,dom:null,live:'',status:'',ctl:null};
@@ -2724,7 +2736,7 @@ async function coachSend(d,text){text=String(text||'').trim();if(!text||CC.busy|
   Object.assign(CC,{busy:false,live:'',status:''});saveChatOf(d);coachRepaint()}
 function coachPage(d,o={}){const k=COACH[d],c=chatOf(d),b=backend();
   const head=`<div class="a-head">${o.back?`<button type="button" class="link br-back" data-act="${o.back}">‹ ${o.backLabel}</button>`:`<p class="l2">${d==='central'?'Vue d’ensemble · '+AREA_PICK.filter(a=>areaOn(a[0])).length+' coach'+(AREA_PICK.filter(a=>areaOn(a[0])).length>1?'s spécialisés':' spécialisé'):'Spécialiste '+COACH_DOMS[d]}</p>`}<h1>${k.name}</h1></div>`;
-  if(!b)return head+sec('',`<div class="cell"><span class="body"><span>Active ton coach</span><span class="fn">Le coach utilise Claude avec ta clé API Anthropic (Réglages › Coach IA), stockée uniquement sur ce téléphone.</span></span></div><button class="cell tap link" data-act="goKey">Saisir ma clé API</button>`,'','notile');
+  if(!b)return head+sec('',`<div class="cell"><span class="body"><span>Active ton coach</span><span class="fn">Le coach utilise Claude avec ta clé API Anthropic (Réglages › Coach IA), stockée uniquement sur ce téléphone.</span>${KEYHELP()}</span></div><button class="cell tap link" data-act="goKey">Saisir ma clé API</button>`,'','notile');
   const items=c.map((m,k)=>{if(m.role==='user')return `<div class="msg u">${esc(m.content)}</div>`;if(m.err)return `<div class="msg a err">${esc(m.content)}</div>`;const sp0=splitPlan(m.content),sn0=splitNotes(sp0.text),sa=splitActs(sn0.text),sn={...sn0,text:sa.text},sp={...sp0,text:sa.text};
     return `${sp.text||m.via?`<div class="msg a">${md(sp.text)}${m.via?`<p class="cc-via">A consulté : ${m.via.map(esc).join(', ')}</p>`:''}</div>`:''}${m.done?doneCard(m,d,k):`${sp.plan?planCard(sp.plan,d,k,m.applied):''}${sn.notes?notesCard(sn.notes,d,k,m.applied):''}${sa.acts?actsCard(sa.acts,d,k,m.applied):''}`}`}).join('');
   const nf=profFilled(d),nt=PROF[d].f.length;
@@ -2843,9 +2855,8 @@ const GUIDE={
  home:{name:'Luck’In',color:'#2B3FC4',intro:'Ton tableau de bord : tout ce que tu as à faire, toutes sections confondues, et Luck, ton coach qui voit l’ensemble.',
   steps:[['Compléter ton profil (prénom, sections suivies)',()=>!!st().name&&st().onboarded,'reWelcome'],
    ['Activer les notifications (rappels, « Tu dors ? », invitations)',()=>notif().on,'openPrefs'],
-   ['Ajouter ta clé du coach pour parler à Luck',()=>!!st().apiKey,'openPrefs'],
    ['Rejoindre ou créer un groupe d’amis',()=>!!A.group,'groupMenu'],
-   ['Faire ta première sauvegarde complète',()=>!!st().lastBackup,'backupFull']],
+   ],
   tips:['L’accueil se lit en liste ou en calendrier (bouton Liste | Calendrier) ; touche un créneau vide du calendrier pour y créer une tâche.','Luck (carte bleue) voit tout et demande l’avis des coachs spécialisés ; dis-lui « organise ma semaine ».','La barre du bas ouvre chaque section ; dans une section, glisse à gauche ou à droite pour changer d’onglet.','Réglages : le rond à ton initiale, en haut à droite.']},
  forme:{name:'Forme',color:'#F2994A',intro:'Ton objectif (course, poids, muscle, sommeil, stress…) et les indicateurs que tu choisis : tes fiches du réveil et du soir ne montrent que ce que tu suis.',
   steps:[['Choisir ton objectif et ce que tu veux suivre',()=>fgList().length>0||!!st().formeGoal,'fgNew'],
@@ -4892,6 +4903,8 @@ function bloomFrom(el,color,done){
   b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${color};transform:scale(1);opacity:1;transition:none`;
   void b.offsetWidth;b.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';b.style.transform=`scale(${(far/rad*1.05).toFixed(2)})`;
   setTimeout(()=>{done();b.style.transition='opacity .35s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true},360)},560)}
+/* depuis l'accueil, une section s'ouvre toujours sur son premier onglet (sauf séance en cours) */
+function areaHomeTab(id){if(id==='forme'){S.goal=null;if(!db.active)S.tab='today'}else if(id==='carriere')S.car='jobs';else if(id==='finances')S.fin='budget';else if(id==='taches'){S.tdView='list';S.tdCoach=false}else if(id==='savoir'){S.brView='list';S.brCoach=false;S.note=null}}
 function openArea(id,src){luckOff();const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src||document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
   bloomFrom(el.querySelector('.p-ring,.hz-i')||el,a.color,()=>{document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;H.hold=false;setTimeout(paintReading,50);$('#home').hidden=true;
     if(a.ready){$('#area').hidden=true;render({top:true});if(id==='forme'&&!st().formeSetup&&!st().fgoal&&(st().height==null||st().startWeight==null))setTimeout(()=>showFormeSetup(),350)}
@@ -4902,7 +4915,7 @@ function openArea(id,src){luckOff();const a=AREAS.find(x=>x.id===id);H.cur=id;co
       ${a.ideas.map(x=>`<div class="cell"><span class="a-bul"></span><span class="body">${x}</span></div>`).join('')}</div></div>`}})}
 const hmSet=on=>{const O=$('#orbit'),b=$('#hmBtn');if(!O||!b)return;O.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');haptic(6)};
 document.addEventListener('click',ev=>{const h=ev.target.closest('[data-hm]');if(h){ev.stopPropagation();hmSet(h.dataset.hm==='1'&&!$('#orbit').classList.contains('open'));return}
-  const p=ev.target.closest('.planet,.hz-t');if(p){unlockAudio();openArea(p.dataset.area,p);return}
+  const p=ev.target.closest('.planet,.hz-t');if(p){unlockAudio();areaHomeTab(p.dataset.area);openArea(p.dataset.area,p);return}
   const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();S.goal=null;showHome(true)}},true);
 window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
@@ -5082,7 +5095,7 @@ function shareRow(d){const f=areaOn('forme'),a=f?null:activeOn(d);return {user_i
 async function cloudFlush(){
   if(!sb||!A.user||A.flushing)return false;if(!navigator.onLine){A.dirty=true;return false}
   /* garde-fou : un appareil avec bien moins de données que le compte (vieux téléphone, bug) ne doit pas l'écraser */
-  {const nl=dataCount(db),nr=A.remoteN||0;if(!A.force&&nr>30&&nl<nr*0.6){A.dirty=true;if(!A.guarded||!$('#layer').innerHTML){A.guarded=true;guardSheet(nl,nr)}return false}}
+  {const nl=dataCount(db),nr=A.remoteN||0;if(!A.force&&nr>30&&nl<nr*0.6){A.dirty=true;if(!A.guarded){A.guarded=true;guardSheet(nl,nr)}return false}}
   A.flushing=true;A.dirty=false;const me=A.user.id;let ok=true;
   try{
     /* quelqu'un (un autre appareil) a-t-il écrit depuis notre dernier état commun ? alors on fusionne avant d'envoyer */
@@ -5107,6 +5120,11 @@ document.addEventListener('visibilitychange',()=>{if(!A.user)return;
 /* plusieurs appareils (téléphone + ordinateur) : une page restée ouverte récupère les changements faits ailleurs */
 setInterval(()=>{if(A.user&&document.visibilityState==='visible')cloudPull(true).then(ch=>{if(ch)refreshAll();payPull();crTick()})},60e3);
 
+/* déconnexion ou autre compte sur cet appareil : rien du compte précédent ne doit rester (journal, chats, état commun, agenda Google, carrière, invitations, onglets) */
+function wipeLocal(){db=seed();chat=[];for(const k of Object.keys(chats))delete chats[k];
+  try{[CK,BASEK,BIDK,GK,K+':paytok',K+':car',K+':fin',K+':tab'].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith(CK+':')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  A.base=0;BASEIDS=new Set();A.remoteN=0;A.remoteBlob=null;A.force=false;A.guarded=false;A.dirty=false;A.invIn=[];A.invOut=[];A.agFriends=[];A.group=null;A.members=[];A.shares=[];GCAL=null;try{crReset()}catch(e){}
+  Object.assign(S,{tab:'today',goal:null,car:'jobs',fin:'budget',tdView:'list',tdCoach:false,brView:'list',brCoach:false,note:null,jobQ:'',jobSt:'',finAcc:'',finM:''});writeLocal()}
 const blankLocal=()=>dataCount(db)===0; /* vraiment vide (aucun jour, séance, tâche, note, opération…) */
 /* Récupère les données du compte. Renvoie true si les données locales ont été remplacées. */
 /* ---------- synchro sans perte : fusion quand les deux côtés ont changé ----------
@@ -5154,8 +5172,9 @@ async function cloudStart(user){
   A.user=user;A.sentName=null;try{localStorage.removeItem(AK)}catch(e){}
   if(CR.owner&&CR.owner!==user.id)crReset();
   const mine=!db.owner||db.owner===user.id;
+  if(!mine){const ow=db.owner;wipeLocal();db.owner=ow} /* autre compte sur cet appareil : on part de zéro, puis le compte en ligne est lu */
   const changed=await cloudPull(false);
-  if(!mine&&!changed){db=seed();db.owner=user.id;writeLocal()}
+  if(!mine&&!changed){wipeLocal();db.owner=user.id;writeLocal()}
   try{if(vacAuto())hud('Bon retour ! Ton retard des vacances est remis à jour')}catch(e){}
   try{if(lateReset1())hud('C’est reparti : séries gardées, retards supprimés')}catch(e){}
   try{if(cuSkip1())hud('Rattrapages d’hier et d’avant-hier retirés')}catch(e){}
@@ -5174,15 +5193,17 @@ async function cloudBoot(){
 /* ---------- écran de connexion ---------- */
 function showGate(mode='signup',msg=''){const g=$('#gate');g.hidden=false;g.dataset.mode=mode;const up=mode==='signup';
   g.innerHTML=`<div class="g-in"><div class="g-logo" aria-label="Luck’In">${LOGO}</div>
-   <p class="g-sub">${up?'Crée ton compte : tes données sont sauvegardées et tu avances avec tes amis.':'Content de te revoir.'}</p>
+   <p class="g-sub g-what">Pilote ta vie, domaine par domaine : forme, carrière, tâches, finances et apprentissage.</p>
+   <p class="g-sub">${up?'Crée ton compte : tes données sont sauvegardées et tu les retrouves sur tous tes appareils.':'Connecte-toi pour retrouver tes données.'}</p>
    <form data-form="auth" novalidate>
     <div class="group"><label class="cell field" for="ae"><span>E-mail</span><input id="ae" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.com"></label>
-    <label class="cell field" for="ap"><span>Mot de passe</span><input id="ap" name="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="6 caractères minimum"></label></div>
+    <label class="cell field" for="ap"><span>Mot de passe</span><input id="ap" name="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="6 caractères min."><button type="button" class="g-eye" data-act="gateEye" aria-label="Afficher le mot de passe">Afficher</button></label></div>
     <p class="g-msg" role="alert">${esc(msg)}</p>
     <button class="btn-fill g-go">${up?'Créer mon compte':'Se connecter'}</button>
    </form>
    <button type="button" class="g-link" data-act="gateMode" data-m="${up?'login':'signup'}">${up?'J’ai déjà un compte':'Nouveau ? Créer un compte'}</button>
-   <button type="button" class="g-link g-skip" data-act="gateSkip">Continuer sans compte</button></div>`}
+   <button type="button" class="g-link g-skip" data-act="gateSkip">Continuer sans compte</button>
+   <p class="g-priv">Tes données restent privées : personne d’autre ne les voit. Avec des amis, ils voient seulement ta régularité, jamais ton poids, tes repas ni tes finances.</p></div>`}
 function hideGate(){const g=$('#gate');g.hidden=true;g.innerHTML='';g.dataset.mode=''}
 const authErr=e=>{const m=String(e?.message||e||'');
   if(/invalid login/i.test(m))return 'E-mail ou mot de passe incorrect.';
@@ -5212,12 +5233,12 @@ function paintWelcome(dir){const g=$('#gate'),{step,d}=S.ob;g.hidden=false;g.dat
   const dots=`<div class="ob-dots" aria-label="Étape ${step+1} sur ${OB_STEPS}">${Array.from({length:OB_STEPS},(_,k)=>`<i class="${k===step?'on':k<step?'done':''}"></i>`).join('')}</div>`;
   const nav=(next,opt)=>`<p class="g-msg" role="alert"></p><button type="button" class="btn-fill g-go" data-act="obNext">${next}</button>${opt?'<button type="button" class="g-link g-skip" data-act="obSkip">Passer</button>':''}${step?'<button type="button" class="g-link" data-act="obBack">Retour</button>':''}`;
   const body=[
-   ()=>`<div class="ob-hero"><div class="g-logo" aria-label="Luck’In">${LOGO}</div><h1 class="g-h ob-c">Bienvenue</h1><p class="g-sub">Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach t’accompagne sur tout.</p></div>${nav('Commencer')}${sb&&!A.user?'<button type="button" class="g-link" data-act="gateOpen">J’ai déjà un compte · Me connecter</button>':''}`,
+   ()=>`<div class="ob-hero"><div class="g-logo" aria-label="Luck’In">${LOGO}</div><h1 class="g-h ob-c">Bienvenue</h1><p class="g-sub">Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option.</p></div>${nav('Commencer')}${sb&&!A.user?'<button type="button" class="g-link" data-act="gateOpen">J’ai déjà un compte · Me connecter</button>':''}`,
    ()=>`<h1 class="g-h">Qui es-tu ?</h1><p class="g-sub left">Pour personnaliser l’app et les conseils de ton coach.</p>
      ${sec('',`<label class="cell field" for="ob_name"><span>Prénom</span><input id="ob_name" value="${esc(d.name)}" autocomplete="given-name" placeholder="Ton prénom"></label>
-       <label class="cell field" for="ob_last"><span>Nom</span><input id="ob_last" value="${esc(d.last)}" autocomplete="family-name" placeholder="Ton nom"></label>
+       <label class="cell field" for="ob_last"><span>Nom</span><input id="ob_last" value="${esc(d.last)}" autocomplete="family-name" placeholder="Facultatif"></label>
        <label class="cell field" for="ob_sex"><span>Sexe</span><select id="ob_sex">${[['','Ne pas préciser'],['f','Femme'],['h','Homme'],['x','Autre']].map(([k,l])=>`<option value="${k}" ${k===d.sex?'selected':''}>${l}</option>`).join('')}</select></label>
-       <label class="cell field" for="ob_birth"><span>Date de naissance</span><input id="ob_birth" type="date" value="${d.birth}"></label>`,'Ton nom et ta date de naissance ne sont jamais montrés à tes amis.')}${nav('Suivant')}`,
+       <label class="cell field" for="ob_birth"><span>Date de naissance <small class="l2">facultatif</small></span><input id="ob_birth" type="date" value="${d.birth}"></label>`,'Seul ton prénom est obligatoire. Ton nom et ta date de naissance ne sont jamais montrés à tes amis ; l’âge et le sexe aident les conseils de Forme.')}${nav('Suivant')}`,
    ()=>`<h1 class="g-h">Ce qui t’intéresse</h1><p class="g-sub left">Choisis les domaines à suivre. Tu pourras en ajouter ou en retirer à tout moment dans Réglages.</p>
      <div class="ob-areas">${AREA_PICK.map(([k,l,t])=>{const a=AREAS.find(x=>x.id===k);return `<button type="button" class="ob-area${d.areas.includes(k)?' on':''}" data-act="obArea" data-k="${k}" style="--c:${a.color}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[k]}</svg></span><span class="ob-at"><b>${l}</b><span>${t}</span></span><span class="ob-ck">${I.check}</span></button>`}).join('')}</div>${nav('Suivant')}`,
    ()=>`<h1 class="g-h">Ta phrase fétiche</h1><p class="g-sub left">Une phrase qui te motive : elle s’affichera chaque jour sur ton accueil. Facultatif.</p>
@@ -5237,7 +5258,7 @@ function obCollect(){const d=S.ob.d,v=id=>$('#'+id)?.value;
   if(S.ob.step===4)d.goal=(v('ob_goal')||'').trim()}
 function obNext(skip){const d=S.ob.d,msg=t=>{const m=$('#gate .g-msg');if(m)m.textContent=t};
   if(!skip)obCollect();else{if(S.ob.step===3){d.motto='';d.mauth=''}if(S.ob.step===4)d.goal=''}
-  if(S.ob.step===1&&(!d.name||!d.last))return msg(!d.name?'Indique ton prénom.':'Indique ton nom.');
+  if(S.ob.step===1&&!d.name){msg('Indique ton prénom.');const f=$('#ob_name');if(f){f.focus();f.closest('.cell')?.classList.add('need')}return}
   if(S.ob.step===2&&!d.areas.length)return msg('Choisis au moins un domaine.');
   if(S.ob.step<OB_STEPS-1){S.ob.step++;haptic(6);return paintWelcome('next')}
   const s=st();s.name=d.name;s.lastName=d.last;s.sex=d.sex;s.birth=d.birth;s.areas=AREA_PICK.map(a=>a[0]).filter(k=>d.areas.includes(k));
@@ -5252,7 +5273,7 @@ function showOnboard(){const s=st(),g=$('#gate');g.hidden=false;g.dataset.mode='
    ${sec('Toi',`<label class="cell field" for="ob_name"><span>Prénom</span><input id="ob_name" name="ob_name" value="${esc(s.name)}" autocomplete="given-name" placeholder="Ton prénom"></label>
      <label class="cell field" for="ob_last"><span>Nom</span><input id="ob_last" name="ob_last" value="${esc(s.lastName||'')}" autocomplete="family-name" placeholder="Ton nom"></label>
      <label class="cell field" for="ob_sex"><span>Sexe</span><select id="ob_sex" name="ob_sex">${[['','Ne pas préciser'],['f','Femme'],['h','Homme'],['x','Autre']].map(([k,l])=>`<option value="${k}" ${k===(s.sex||'')?'selected':''}>${l}</option>`).join('')}</select></label>
-     <label class="cell field" for="ob_birth"><span>Date de naissance</span><input id="ob_birth" name="ob_birth" type="date" value="${s.birth||''}"></label>`)}
+     <label class="cell field" for="ob_birth"><span>Date de naissance <small class="l2">facultatif</small></span><input id="ob_birth" name="ob_birth" type="date" value="${s.birth||''}"></label>`)}
    ${sec('Ta phrase fétiche',`<div class="cell"><textarea name="ob_motto" rows="2" placeholder="Facultatif : elle s’affichera sur ton accueil">${esc(s.motto?.text||'')}</textarea></div><label class="cell field" for="ob_mauth"><span>Auteur</span><input id="ob_mauth" name="ob_mauth" value="${esc(s.motto?.author||'')}" placeholder="Facultatif" autocomplete="off"></label>`)}
    ${sec('Ce que tu veux suivre',AREA_PICK.map(([k,l,d])=>`<label class="cell" for="oa-${k}"><span class="body"><span>${l}</span><span class="fn">${d}</span></span><input id="oa-${k}" name="ob_areas" value="${k}" type="checkbox" class="switch" ${areaOn(k)?'checked':''}></label>`).join(''))}
    ${sec('Ton objectif du moment',`<div class="cell"><textarea name="ob_goal" rows="3" placeholder="Trouver un nouveau poste d’ici 3 mois, perdre 5 kg, épargner pour un voyage… (facultatif)">${esc(prof('central').goals||'')}</textarea></div>`,'Ton coach s’en sert pour t’aider à prioriser.')}
@@ -5407,7 +5428,7 @@ async function invAnswer(id,yes){const r=(A.invIn||[]).find(x=>x.id===id);if(!r)
 function accountSec0(){
   if(!A.user)return sec('Compte et amis',`<button type="button" class="cell tap link" data-act="gateOpen">Se connecter ou créer un compte</button>`,'Un compte sauvegarde tes données en ligne et te permet de rejoindre tes amis.');
   const g=A.group;
-  return sec('Compte',`<div class="cell"><span class="body"><span>${esc(A.user.email||'')}</span><span class="fn">Données sauvegardées en ligne</span></span>${state(true)}</div>
+  return sec('Compte',`<div class="cell"><span class="body"><span>${esc(A.user.email||'')}</span><span class="fn">${A.guarded?'Envoi en pause : cet appareil a beaucoup moins de données que ton compte':A.dirty?'Envoi en cours…':'Données sauvegardées en ligne'}</span></span>${state(!A.guarded)}</div>${A.guarded?`<button type="button" class="cell tap link" data-act="guardOpen">Choisir quelle version garder</button>`:''}
     <button type="button" class="cell tap link" data-act="logout">Se déconnecter</button>`)+
    sec('Groupe d’amis',g?`<div class="cell"><span class="body"><span>${esc(g.name)}</span><span class="fn">${A.members.length} membre${A.members.length>1?'s':''}</span></span><span class="acc num" style="letter-spacing:.1em;font-weight:700">${esc(g.code)}</span></div>
      <button type="button" class="cell tap link" data-act="groupShare">Inviter un ami</button><button type="button" class="cell tap danger" data-act="groupLeave">Quitter le groupe</button>`
@@ -5670,7 +5691,8 @@ async function histAct(act,el){switch(act){
     const d=data.data,f=d.fin||{},when=new Date(data.saved_at).toLocaleString(LOC,{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});S.restore=d;
     asheet(`Version du ${when} : ${Object.keys(d.days||{}).length} jours, ${(d.jobs||[]).length} candidatures, ${(d.todos||[]).length} tâches, ${(d.notes||[]).length} notes, ${(f.tx||[]).length} opérations (${dataCount(d)} éléments ; aujourd’hui ${dataCount(db)}).`,[{label:'Restaurer cette version',act:'restoreGo',danger:true}]);return true}
   case 'restoreGo':{const d=S.restore;S.restore=null;await restoreData(d,'Version restaurée');return true}
-  case 'guardKeep':await cloudAdopt();A.guarded=false;return true;
+  case 'guardOpen':guardSheet(dataCount(db),A.remoteN||0);return true;
+   case 'guardKeep':await cloudAdopt();A.guarded=false;return true;
   case 'guardPush':A.force=true;A.guarded=false;closeSheet(true);cloudFlush().then(ok=>hud(ok?'Version envoyée':'Envoi impossible pour le moment'));return true;
   default:return false}}
 async function payAct(act,el){switch(act){
@@ -5712,6 +5734,7 @@ document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-a
    case 'obBack':obCollect();S.ob.step=Math.max(0,S.ob.step-1);paintWelcome('back');break;
    case 'obArea':{const k=el.dataset.k,a=S.ob.d.areas,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);el.classList.toggle('on',i<0);haptic(6);break}
    case 'onboardLater':if($('#gate').dataset.mode==='formeSetup'){st().formeSetup=1;save()}hideGate();break;
+   case 'gateEye':{const i=$('#ap');if(i){const sh=i.type==='password';i.type=sh?'text':'password';el.textContent=sh?'Masquer':'Afficher'}break}
    case 'gateSkip':try{localStorage.setItem(AK,'local')}catch(e){}hideGate();if(!st().onboarded)showWelcome();break;
    case 'gateOpen':showGate('login');break;
    case 'groupMenu':if(!A.group)asheet('Groupe d’amis',[{label:'Créer un groupe',act:'groupCreate'},{label:'Rejoindre avec un code',act:'groupJoin'}]);
@@ -5728,10 +5751,12 @@ document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-a
    case 'finDone':S.finDone=!S.finDone;repaintArea();break;
    case 'notifTest':notifTest();break;
    case 'logout':asheet('Se déconnecter de cet appareil ? Les données le quittent mais restent dans ton compte. Tes autres appareils restent connectés.',[{label:'Se déconnecter',act:'logoutGo',danger:true}]);break;
-   case 'logoutGo':{if(A.dirty||A.flushing){const ok=await cloudFlush();if(!ok){hud('Hors ligne : connecte-toi au réseau d’abord');break}}
+   case 'logoutGo':case 'logoutForce':{if(act==='logoutGo'&&(A.dirty||A.flushing)){const ok=!A.guarded&&await cloudFlush();if(!ok){
+       if(!navigator.onLine){hud('Hors ligne : connecte-toi au réseau d’abord');break}
+       asheet('Tes dernières modifications n’ont pas pu être envoyées. Si tu te déconnectes, elles seront perdues sur cet appareil.',[{label:'Me déconnecter quand même',act:'logoutForce',danger:true}]);break}}
      try{await sb.auth.signOut({scope:'local'})}catch(e){} /* seulement cet appareil : les autres restent connectés */
-     A.user=null;A.group=null;A.members=[];A.shares=[];A.dirty=false;clearTimeout(A.t);
-     db=seed();writeLocal();try{localStorage.removeItem(CK)}catch(e){}chat=[];S.tab='today';
+     A.user=null;clearTimeout(A.t);
+     wipeLocal();
      showHome(false);render();showGate('login','Déconnecté.');break}
    case 'askDeleteMe':asheet('Supprimer ton compte ? Tes données en ligne et ta place dans le groupe sont effacées. Action définitive.',[{label:'Supprimer mon compte',act:'deleteMeGo',danger:true}]);break;
    case 'deleteMeGo':{if(needNet())break;{const paths=notes().flatMap(n=>(n.media||[]).map(m=>m.path)).filter(Boolean);if(paths.length)try{await sb.storage.from(BRAIN_BUCKET).remove(paths)}catch(e){}}const r=await sb.rpc('delete_me');if(r.error){hud('Erreur : '+r.error.message);break}
