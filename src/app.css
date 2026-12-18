@@ -1123,3 +1123,7 @@ html:root #area .link,html:root main .link{color:var(--ac)}
 .gp-save{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:4px 16px 18px}
 .gp-save .btn-fill{width:100%;padding:14px;font-size:17px}
 .gp-save .fn{font-size:13px;color:var(--label2,#888);text-align:center}
+
+/* Pas de barre de défilement visible (demande de Fabrice) */
+html,body,*{scrollbar-width:none}
+::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
