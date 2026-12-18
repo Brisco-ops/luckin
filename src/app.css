@@ -1162,3 +1162,7 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 .gy-hint{margin:6px auto 0;max-width:330px;font-size:14px;line-height:1.35;color:var(--label2);text-align:center}
 .gy-demo{text-decoration:none;display:inline-block}
 .gy-pick{padding-inline:6px}.gy-pr{gap:2px}.gy-pr button{width:36px;height:36px}
+/* Finances : solde réel et fin de mois par compte */
+.fin-bal{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;text-align:right}
+.fin-bal small{font-size:11px;color:var(--label2);font-weight:500}
+.fin-bal b{font-weight:700}
