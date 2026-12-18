@@ -941,6 +941,22 @@ function lateReset1(){const s0=st(),f=LATE_FIX.find(k=>!s0[k]);if(!f||s0.name!==
   const t=TODAY(),done=d=>morningDone(d)||eveningDone(d)||isVac(d);let from=t,k=0;while(k<90&&!done(addDays(from,-1))){from=addDays(from,-1);k++}
   vacApply({from:from<t?from:'',to:addDays(t,-1),vtd:'del'},true);return true}
 /* demandé par Fabrice le 16 déc. 2026 : pas de rattrapage pour le 14 et le 15 déc. Les jours non remplis passent en vacances (série gardée, plus proposés au rattrapage). Une fois, son compte seulement. */
+/* réparation unique (déc. 2026) : virements Caisse d'Épargne → Hello Bank comptés comme loyer, loyer d'octobre en double.
+   Ne touche que des opérations précises, reconnues par leur identifiant et leur contenu. */
+function finFix1(){const s0=st();if(s0.finFix1||!db.fin)return false;s0.finFix1=1;const F=fin(),T=id=>F.tx.find(x=>x.id===id);let ch=0;
+  const pair=(a,b)=>{const x=T(a),y=T(b);if(!x||!y||x.pair||x.kind===y.kind||Math.abs(x.amount-y.amount)>0.01)return;x.cat=y.cat=MV;x.sub=y.sub='';x.to=y.to='';x.pair=b;y.pair=a;ch++};
+  pair('bkaqufbe','bkjgqdgk');
+  const lo=F.plans.find(p=>p.title==='Loyer'&&p.acc),pk=F.plans.find(p=>p.title==='Parking'&&p.acc);
+  /* décembre : le virement avait été pris pour le loyer + le parking */
+  const dec=['v3bxemt','hplmmvi'].map(T).filter(x=>x&&x.bank==='bk168cn4n');
+  if(dec.length===2&&T('bk6820cg')&&!T('bk168cn4n')){const ce=dec[0].acc;dec.forEach(x=>{delete x.bank;x.acc=planAcc0(x)||x.acc;x.occ=x.occ||x.date});
+    F.tx.push({id:'bk168cn4n',kind:'out',amount:810,cat:MV,sub:'',note:'Loyer',raw:'LOYER',date:T('bk6820cg').date,src:'bank',to:'',acc:ce});pair('bk168cn4n','bk6820cg');ch++}
+  /* novembre : le loyer et le parking payés sur Hello Bank (en attente du relevé) */
+  if(lo&&pk)[[lo,'2026-11-05'],[pk,'2026-11-05']].forEach(([p,d])=>{if((p.paid||[]).includes(d)&&!F.tx.some(x=>x.plan===p.id&&monthKey(x.date)==='2026-11')){F.tx.push({id:uid(),kind:'out',amount:p.amount,cat:p.cat||'Autre',sub:p.sub||'',note:p.title,date:d,plan:p.id,occ:d,to:'',acc:p.acc});ch++}});
+  /* octobre : loyer et parking saisis à la main ET importés du relevé */
+  [['p6rfsx9','bk13dhscr-s1',lo],['huiqrw6','bk13dhscr',pk]].forEach(([m,b,p])=>{const x=T(m),y=T(b);if(x&&y&&p&&x.plan===p.id&&!x.bank&&!y.plan){F.tx.splice(F.tx.indexOf(x),1);y.plan=p.id;y.occ='2026-10-05';y.note=p.title;ch++}});
+  function planAcc0(x){return (F.plans.find(p=>p.id===x.plan)||{}).acc||''}
+  F.tx.sort((a,b)=>a.date.localeCompare(b.date));save();return ch>0}
 function cuSkip1(){const s0=st();if(s0.cuFix1||s0.name!=='Fabrice'||!(s0.vac||[]).length)return false;s0.cuFix1=1;
   const V=s0.vac;['2026-12-14','2026-12-15'].forEach(d=>{if(!isVac(d)&&(!morningDone(d)||!eveningDone(d)))V.push({from:d,to:d})});save();return true}
 function vacApply(v,quiet){const t=TODAY(),from=v.from&&v.from<=t?v.from:'',to=v.to&&v.to<t?v.to:addDays(t,-1);let n=0;
@@ -2979,6 +2995,7 @@ async function cloudStart(user){
   try{if(vacAuto())hud('Bon retour ! Ton retard des vacances est remis à jour')}catch(e){}
   try{if(lateReset1())hud('C’est reparti : séries gardées, retards supprimés')}catch(e){}
   try{if(cuSkip1())hud('Rattrapages d’hier et d’avant-hier retirés')}catch(e){}
+  try{if(finFix1())hud(T('Finances : virements et loyer remis en ordre','Finances: transfers and rent sorted out'))}catch(e){}
   hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();crTick();
   if(!st().onboarded)showWelcome()}
 async function cloudBoot(){
@@ -3384,15 +3401,20 @@ function bankAnalyze(){const I2=S.imp,acc=I2.acc==='__new'?'__new':I2.acc||'',F=
   const cardAcc=c=>c&&accounts().find(a=>(a.cards||[]).includes(c))?.id;
   const vir=v=>/\bvir|virement|transfert|interne/.test(normH(v.raw||v.note||''))||['Autre','Autre revenu',MV].includes(v.cat)||!!v.plan;
   const pairOf=new Map(),freed=new Set();
+  /* échéance réservée à un compte : seul ce compte peut la payer (un virement « LOYER » depuis un autre compte n'est pas le loyer) */
+  const planAcc=x=>(x.plan&&F.plans.find(p=>p.id===x.plan)?.acc)||'',realAcc=acc&&acc!=='__new',okAcc=x=>!realAcc||!planAcc(x)||planAcc(x)===acc;
+  const ownPlan=(kind,amount,d)=>{if(!realAcc)return false;const ps=F.plans.filter(p=>p.acc===acc&&(pIn(p)?'in':'out')===kind&&planOcc(p,addDays(d,-5),addDays(d,3)).length);
+    return ps.some(p=>Math.abs(p.amount+(p.other||0)-amount)<0.01)||!!findCombo(ps.filter(p=>p.amount+(p.other||0)<amount),amount,p=>p.amount+(p.other||0))};
   if(acc)I2.src.forEach((r,i)=>{const kind=r.amount<0?'out':'in',amount=Math.round(Math.abs(r.amount)*100)/100;
-    const x=F.tx.find(x=>x.src==='bank'&&x.acc&&x.acc!==acc&&!pairUsed.has(x.id)&&x.kind!==kind&&Math.abs(x.amount-amount)<0.01&&Math.abs(diff(x.date,r.date))<=3&&vir(x)&&(vir({raw:r.label})||/^Autre/.test(catGuess(r.label,kind).cat)));
+    /* virement entre mes comptes : un des deux côtés ressemble à un virement, et la ligne ne correspond pas à une échéance de son propre compte */
+    const x=F.tx.find(x=>x.src==='bank'&&x.acc&&x.acc!==acc&&!pairUsed.has(x.id)&&!x.pair&&x.kind!==kind&&Math.abs(x.amount-amount)<0.01&&Math.abs(diff(x.date,r.date))<=3&&(vir(x)||vir({raw:r.label})||/^Autre/.test(catGuess(r.label,kind).cat))&&!ownPlan(kind,amount,r.date)&&!(x.plan&&planAcc(x)===x.acc));
     if(x){pairUsed.add(x.id);pairOf.set(i,x);if(x.plan&&x.occ)freed.add(x.plan+'|'+x.occ)}});
   /* échéances disponibles : non payées, ou libérées par un virement entre comptes reconnu */
   const occs=(p,from,to)=>[...planOcc(p,from,to),...[...freed].filter(k=>k.startsWith(p.id+'|')).map(k=>k.slice(p.id.length+1)).filter(d=>d>=from&&d<=to)];
   I2.src.forEach((r,i)=>{const kind=r.amount<0?'out':'in',amount=Math.round(Math.abs(r.amount)*100)/100,base=`${r.date}|${amount}|${kind}|${normH(r.label)}`,k=seen[base]=(seen[base]||0)+1,fp=fpHash(base+'|'+k);
     if(F.tx.some(x=>x.id===fp||x.bank===fp)){already++;return}
     /* déjà saisie : à la main, Apple Pay (si la carte n'est pas connue d'un autre compte), échéance payée */
-    const twin=F.tx.find(x=>!used.has(x.id)&&!x.bank&&!x.split&&x.src!=='bank'&&x.kind===kind&&Math.abs(x.amount-amount)<0.01&&diff(x.date,r.date)>=-1&&diff(x.date,r.date)<=5&&(!acc||acc==='__new'||!x.acc||x.acc===acc)&&(!acc||acc==='__new'||!cardAcc(x.card)||cardAcc(x.card)===acc));
+    const twin=F.tx.find(x=>!used.has(x.id)&&!x.bank&&!x.split&&x.src!=='bank'&&x.kind===kind&&okAcc(x)&&Math.abs(x.amount-amount)<0.01&&diff(x.date,r.date)>=-1&&diff(x.date,r.date)<=5&&(!acc||acc==='__new'||!x.acc||x.acc===acc)&&(!acc||acc==='__new'||!cardAcc(x.card)||cardAcc(x.card)===acc));
     if(twin){used.add(twin.id);matched++;out.push({fp,twin:twin.id,card:twin.card});return}
     /* virement entre mes comptes : la ligne inverse (même montant, ±3 jours) est déjà importée depuis un autre compte */
     const pair=pairOf.get(i);
@@ -3402,7 +3424,7 @@ function bankAnalyze(){const I2=S.imp,acc=I2.acc==='__new'?'__new':I2.acc||'',F=
       out.push({fp,kind,amount,date:r.date,raw:r.label,note:pl.title,cat:pl.cat||(kind==='in'?'Autre revenu':'Autre'),sub:pl.sub||'',to:pl.to||'',plan:pl.id,occ:d,on:true});return}
     /* un prélèvement qui en regroupe plusieurs (loyer 770 + parking 40 = 810) : plusieurs dépenses déjà saisies, ou plusieurs échéances */
     if(!moveLabel(r.label)){
-      const tw=F.tx.filter(x=>!used.has(x.id)&&!x.bank&&!x.split&&x.src!=='bank'&&x.kind===kind&&x.amount<amount&&diff(x.date,r.date)>=-1&&diff(x.date,r.date)<=5&&(!acc||acc==='__new'||!x.acc||x.acc===acc)).slice(0,15),c1=findCombo(tw,amount,x=>x.amount);
+      const tw=F.tx.filter(x=>!used.has(x.id)&&!x.bank&&!x.split&&x.src!=='bank'&&x.kind===kind&&okAcc(x)&&x.amount<amount&&diff(x.date,r.date)>=-1&&diff(x.date,r.date)<=5&&(!acc||acc==='__new'||!x.acc||x.acc===acc)).slice(0,15),c1=findCombo(tw,amount,x=>x.amount);
       if(c1){c1.forEach(x=>used.add(x.id));matched++;out.push({fp,twins:c1.map(x=>x.id)});return}
       const po=F.plans.filter(p=>(pIn(p)?'in':'out')===kind&&(!p.acc||!acc||acc==='__new'||p.acc===acc)&&p.amount+(p.other||0)<amount).map(p=>({p,d:occs(p,addDays(r.date,-5),addDays(r.date,3)).find(d=>!usedOcc.has(p.id+'|'+d))})).filter(x=>x.d).slice(0,15),c2=findCombo(po,amount,x=>x.p.amount+(x.p.other||0));
       if(c2){c2.forEach(({p,d},j)=>{usedOcc.add(p.id+'|'+d);out.push({fp:j?fp+'-'+j:fp,kind,amount:p.amount+(p.other||0),date:r.date,raw:r.label,note:p.title,cat:p.cat||(kind==='in'?'Autre revenu':'Autre'),sub:p.sub||'',to:p.to||'',plan:p.id,occ:d,group:fp,grpN:c2.length,grpT:amount,on:true,...(j?{split:fp}:{})})});return}}
