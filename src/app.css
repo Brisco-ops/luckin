@@ -1075,3 +1075,8 @@ html:root #area .link,html:root main .link{color:var(--ac)}
 .fg-opt input:checked+span{background:color-mix(in srgb,var(--ac,#F2994A) 18%,transparent);box-shadow:0 0 0 2px var(--ac,#F2994A) inset;transform:scale(1.02)}
 .fg-rec{margin-left:8px;padding:2px 7px;border-radius:999px;font-size:11px;font-style:normal;font-weight:700;color:var(--ac,#F2994A);background:color-mix(in srgb,var(--ac,#F2994A) 16%,transparent);vertical-align:2px}
 .fi-why{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--label2,#888)}
+/* compléments : ligne modifiable + corbeille */
+.sp-row{gap:6px}
+.sp-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.sp-del{flex:none;width:36px;height:36px;border:0;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--red,#FF3B30) 12%,transparent);color:var(--red,#FF3B30);cursor:pointer}
+.sp-del svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
