@@ -387,7 +387,7 @@ function defaultMealType(){const h=new Date().getHours()+new Date().getMinutes()
 const S={tab:'today',openEx:null,more:false};
 try{S.tab=localStorage.getItem(K+':tab')||'today'}catch(e){}
 const reduceM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function setTab(t){if(t===S.tab){if(window.scrollY>8){window.scrollTo({top:0,behavior:reduceM()?'auto':'smooth'});return}if(t==='today'){showHome(true);return}return}S.tab=t;try{localStorage.setItem(K+':tab',t)}catch(e){}render({top:true})}
+function setTab(t){if(S.goal){S.goal=null;if(t===S.tab){render({top:true});return}}if(t===S.tab){if(window.scrollY>8){window.scrollTo({top:0,behavior:reduceM()?'auto':'smooth'});return}if(t==='today'){showHome(true);return}return}S.tab=t;try{localStorage.setItem(K+':tab',t)}catch(e){}render({top:true})}
 
 /* ================= components ================= */
 const isList=b=>/^\s*<(button|div|label|form)[^>]*class="cell|^\s*<form/.test(b);
@@ -499,14 +499,26 @@ function fIndVal(i){const t=TODAY(),d7=Array.from({length:7},(_,k)=>addDays(t,-k
   if(i.id==='strength'){const W=weekStats(t);return `${W.sessions}/${W.planned} séances cette semaine`}return ''}
 const FW={m:'Au réveil',s:'Le soir',h:'Le dimanche',r:'À chaque repas',x:'À chaque séance'};
 /* section d'un objectif : détails, ses indicateurs et leurs valeurs, actions */
-function fGoalView(id){const G=fgList().find(x=>x.id===id);if(!G)return;const g=FGOALS.find(x=>x.id===G.type),left=G.date?diff(TODAY(),G.date):null,L=FIND.filter(i=>fgInds(G).includes(i.id)),on=G.status==='on';
-  const D=peekDay(TODAY()),fill=on?L.filter(i=>(i.w==='m'||i.w==='s')&&['num','scale','time','step'].includes(i.t)):[],shared=i=>fgOn().filter(x=>x.id!==G.id&&fgInds(x).includes(i.id)).map(fgTitle);
-  sheet(esc(fgTitle(G)),`<div class="fg-view">
-   <div class="fg-card"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">${g&&G.text?esc(g.l):'Mon objectif'}${on?'':G.status==='done'?' · atteint':' · arrêté'}</span><b>${esc(fgTitle(G))}</b><small>${[G.target?'Visé : '+esc(G.target):'',G.date?(g?.race?'Course le ':'Échéance le ')+fdate(G.date):'',G.start?'commencé le '+fdate(G.start):''].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0&&on?`<span class="fg-j"><b>${left}</b><small>jour${left>1?'s':''}</small></span>`:''}</div>
-   ${fill.length?`<form id="sf" data-form="fgFill" data-id="${G.id}">${sec('À remplir aujourd’hui',fill.map(i=>fField(i,(i.w==='m'?D.morning:D.evening)?.[i.id])+(shared(i).length?`<div class="fg-sh">Commun avec ${shared(i).map(esc).join(', ')} : rempli une fois pour tous</div>`:'')).join(''),'Ce que tu notes ici va aussi dans ta fiche du réveil ou du soir et dans tes autres objectifs qui suivent le même indicateur.')}</form>`:''}
-   ${sec('Ses indicateurs',L.length?L.map(i=>`<div class="cell"><span class="body"><span>${i.l}</span><span class="fn">${esc(fIndVal(i))}${shared(i).length?' · aussi dans '+shared(i).map(esc).join(', '):''}</span></span><span class="fg-w">${FW[i.w]}</span></div>`).join(''):`<div class="cell"><span class="body fn">Aucun indicateur : touche « Modifier » pour en choisir.</span></div>`,'Seulement les indicateurs de cet objectif.','notile')}
+/* section d'un objectif = page entière dans Forme (S.goal) : ce qu'il y a à remplir aujourd'hui, ses indicateurs, ses actions */
+function fGoalView(id){if(!fgList().some(x=>x.id===id))return;closeSheet();S.goal=id;if(S.tab!=='today')S.tab='today';render({top:true})}
+const gpIds=h=>h.replace(/id="o-([^"]+)"/g,'id="o-gp-$1"').replace(/ (id|for|data-istep)="(?!o-gp-)([^"]+)"/g,' $1="gp-$2"');
+function vGoal(id){const G=fgList().find(x=>x.id===id);if(!G){S.goal=null;return vToday()}const g=FGOALS.find(x=>x.id===G.type),left=G.date?diff(TODAY(),G.date):null,L=FIND.filter(i=>fgInds(G).includes(i.id)),on=G.status==='on',t=TODAY();
+  const D=peekDay(t),fill=on?L.filter(i=>(i.w==='m'||i.w==='s')&&['num','scale','time','step'].includes(i.t)):[],shared=i=>fgOn().filter(x=>x.id!==G.id&&fgInds(x).includes(i.id)).map(fgTitle);
+  const grp=w=>fill.filter(i=>i.w===w).map(i=>fField(i,(i.w==='m'?D.morning:D.evening)?.[i.id])+(shared(i).length?`<div class="fg-sh">Commun avec ${shared(i).map(esc).join(', ')} : rempli une fois pour tous</div>`:'')).join('');
+  const acts=on?[fgInds(G).includes('cardio')?`<button type="button" class="cell tap" data-act="cardio">${ico('run','#FF375F')}<span class="body"><span>Ajouter une sortie</span><span class="fn">${esc(fIndVal(FIND.find(i=>i.id==='cardio')))}</span></span>${I.chev}</button>`:'',
+    fgInds(G).includes('strength')?`<button type="button" class="cell tap" data-act="guideTab" data-v="workout">${ico('dumb','#0A84FF')}<span class="body"><span>Faire une séance</span><span class="fn">${esc(fIndVal(FIND.find(i=>i.id==='strength')))}</span></span>${I.chev}</button>`:'',
+    fgInds(G).includes('meals')?`<button type="button" class="cell tap" data-act="newMeal">${ico('meal','#34C759')}<span class="body"><span>Noter un repas</span><span class="fn">${esc(fIndVal(FIND.find(i=>i.id==='meals')))}</span></span>${I.chev}</button>`:'',
+    fgInds(G).some(x=>['waist','measures','review'].includes(x))?`<button type="button" class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan de la semaine</span><span class="fn">${esc(fIndVal(FIND.find(i=>i.id===(fgInds(G).includes('waist')?'waist':'review'))||FIND[0]))}</span></span>${I.chev}</button>`:''].filter(Boolean):[];
+  return `<div class="gp">
+   <button type="button" class="link gp-back" data-act="fGoalBack">‹ Forme</button>
+   <div class="fg-card gp-hero"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">${g&&G.text?esc(g.l):'Mon objectif'}${on?'':G.status==='done'?' · atteint':' · arrêté'}</span><b>${esc(fgTitle(G))}</b><small>${[G.target?'Visé : '+esc(G.target):'',G.date?(g?.race?'Course le ':'Échéance le ')+fdate(G.date):''].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0&&on?`<span class="fg-j"><b>${left}</b><small>jour${left>1?'s':''}</small></span>`:''}</div>
+   ${fill.length?`<form id="gpf" data-form="fgFill" data-id="${G.id}">
+     ${grp('m')?sec('Au réveil',gpIds(grp('m'))):''}${grp('s')?sec('Le soir',gpIds(grp('s'))):''}
+     <div class="gp-save"><button type="submit" class="btn-fill">Enregistrer</button><span class="fn">Va aussi dans ta fiche du réveil ou du soir et dans tes autres objectifs qui suivent le même indicateur.</span></div></form>`:''}
+   ${acts.length?sec('À faire aussi',acts.join(''),'','ic tiles'):''}
+   ${sec('Où tu en es',L.length?L.map(i=>`<div class="cell"><span class="body"><span>${i.l}</span><span class="fn">${esc(fIndVal(i))}${shared(i).length?' · aussi dans '+shared(i).map(esc).join(', '):''}</span></span><span class="fg-w">${FW[i.w]}</span></div>`).join(''):`<div class="cell"><span class="body fn">Aucun indicateur : touche « Modifier » pour en choisir.</span></div>`,'Seulement les indicateurs de cet objectif.','notile')}
    ${sec('',on?`<button type="button" class="cell tap" data-act="fGoal" data-id="${G.id}"><span class="body"><span>Modifier l’objectif et ses indicateurs</span></span>${I.chev}</button><button type="button" class="cell tap center fg-done" data-act="fgEnd" data-id="${G.id}" data-how="done">Objectif atteint</button><button type="button" class="cell tap danger center" data-act="fgEnd" data-id="${G.id}" data-how="stop">Mettre fin à cet objectif</button>`:`<button type="button" class="cell tap center" data-act="fgBack" data-id="${G.id}">Reprendre cet objectif</button>`)}
-  </div>`,{save:fill.length?'Enregistrer':''})}
+  </div>`}
 /* objectifs en pastilles (une ligne qui défile) : toucher = la section de l'objectif */
 function fGoalStrip(){const L=fgOn();if(!L.length)return fGoalCard();
   return `<div class="fg-strip">${L.map(G=>{const left=G.date?diff(TODAY(),G.date):null;return `<button type="button" class="fg-pill" data-act="fGoalView" data-id="${G.id}"><span class="fg-i">${I.target}</span><span class="fg-pb"><b>${esc(fgTitle(G))}</b><small>${[G.target?esc(G.target):'',left!=null?(left>0?'J-'+left:left===0?'Jour J':'échéance passée'):''].filter(Boolean).join(' · ')||fgInds(G).length+' indicateurs'}</small></span></button>`}).join('')}${L.length<FG_MAX?`<button type="button" class="fg-pill add" data-act="fgNew" aria-label="Ajouter un objectif">${I.plus}</button>`:''}</div>`}
@@ -1607,10 +1619,10 @@ const tabsGap=()=>Math.max(0,Math.round(innerHeight-$('.tabs').getBoundingClient
 
 function render(o={}){
   if(S.tab==='workout'&&!workoutVisible())S.tab='today';
-  const html=({today:vToday,workout:vWorkout,stats:vStats,coach:vCoach,settings:vSettings}[S.tab]||vToday)();
+  const html=S.goal&&S.tab==='today'?vGoal(S.goal):({today:vToday,workout:vWorkout,stats:vStats,coach:vCoach,settings:vSettings}[S.tab]||vToday)();
   const main=$('#app');const draft=$('#cin')?.value||'';main.innerHTML=html;main.dataset.tab=S.tab;if(o.anim){main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(o.anim)}main.classList.toggle('chat',S.tab==='coach');
   const cp=$('#composer');if(cp){cp.style.bottom=tabsGap()+'px';const ta=$('#cin');ta.value=draft;const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};fit();ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();send(ta.value)}})}
-  $('#navT').textContent={today:'Aujourd’hui',workout:'Séance',stats:'Suivi',coach:'Coach',settings:'Réglages Forme'}[S.tab];
+  $('#navT').textContent=S.goal&&S.tab==='today'?'Objectif':{today:'Aujourd’hui',workout:'Séance',stats:'Suivi',coach:'Coach',settings:'Réglages Forme'}[S.tab];
   $('#navR').dataset.k='';
   $('#navL').innerHTML=`<button class="homecirc" data-act="goHome" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.6 12 4.5l7.5 6.1V19a1.5 1.5 0 0 1-1.5 1.5h-3.6v-5.2a.9.9 0 0 0-.9-.9h-3a.9.9 0 0 0-.9.9v5.2H6A1.5 1.5 0 0 1 4.5 19Z"/></svg></button>`;$('#navR').innerHTML=S.tab==='today'&&st().sugarTrack?(()=>{const n=sugarStreak();return `<button class="sflame ${n?'on':''}" data-act="sugarInfo" aria-label="Série sans sucre ajouté : ${n} jours">${FLAME}<span class="num">${n}</span></button>`})():'';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===S.tab?'page':'false'));const ini=$('#tabs .ini');if(ini)ini.textContent=(st().name||'?').trim().charAt(0).toUpperCase();
@@ -1857,6 +1869,7 @@ document.addEventListener('click',ev=>{
    case 'fGoal':fGoalSheet(id);break;
    case 'fgNew':fGoalSheet();break;
    case 'fGoalView':fGoalView(id);break;
+   case 'fGoalBack':S.goal=null;render({top:true});break;
    case 'fInds':fIndSheet();break;
    case 'fgEnd':{const G=fgList().find(x=>x.id===id);if(!G)break;const done=el.dataset.how==='done';asheet(done?`« ${fgTitle(G)} » : objectif atteint ?`:`Mettre fin à « ${fgTitle(G)} » ?`,[{label:done?'Oui, objectif atteint':'Mettre fin à l’objectif',act:'fgEndGo',danger:done?0:1,data:{id,how:el.dataset.how}}]);break}
    case 'fgEndGo':{const G=fgList().find(x=>x.id===id);if(!G)break;G.status=el.dataset.how==='done'?'done':'stop';G.end=TODAY();fgSync();save();try{notifSync()}catch(e){}closeSheet();render();hud(G.status==='done'?'Bravo, objectif atteint !':'Objectif arrêté · tu peux en choisir un nouveau');break}
@@ -2026,7 +2039,7 @@ document.addEventListener('submit',ev=>{
    case 'fgFill':{const G=fgList().find(x=>x.id===f.dataset.id);if(!G)break;const D=day(t),mv={},ev={};
      FIND.filter(i=>fgInds(G).includes(i.id)&&(i.w==='m'||i.w==='s')).forEach(i=>{const r=fRead(i,v,f);if(r===undefined||r===null||r==='')return;(i.w==='m'?mv:ev)[i.id]=r});
      if(Object.keys(mv).length)D.morning=Object.assign(D.morning||{time:nowHM()},mv);if(Object.keys(ev).length)D.evening=Object.assign(D.evening||{},ev);
-     save();closeSheet();render();hud('Enregistré · visible dans tes fiches et tes autres objectifs');break}
+     save();render();hud('Enregistré · visible dans tes fiches et tes autres objectifs');break}
    case 'finds':{const ids=fd.getAll('find');if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st();s0.finds=FIND.map(i=>i.id).filter(id=>ids.includes(id));if(v.weekKm!=null)s0.weekKm=num(v.weekKm);
      save();try{notifSync()}catch(e){}closeSheet();render();hud('Indicateurs enregistrés');break}
    case 'cardio':{const dur=num(v.cdur),dist=num(v.cdist);let pace='';
@@ -3106,12 +3119,12 @@ function openArea(id,src){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src
 const hmSet=on=>{const O=$('#orbit'),b=$('#hmBtn');if(!O||!b)return;O.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');haptic(6)};
 document.addEventListener('click',ev=>{const h=ev.target.closest('[data-hm]');if(h){ev.stopPropagation();hmSet(h.dataset.hm==='1'&&!$('#orbit').classList.contains('open'));return}
   const p=ev.target.closest('.planet,.hz-t');if(p){unlockAudio();openArea(p.dataset.area,p);return}
-  const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();showHome(true)}},true);
+  const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();S.goal=null;showHome(true)}},true);
 window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
 (function(){let x0=0,y0=0,t0=0,on=false,lock=null,where='';
   const order=()=>['today','workout','stats','settings','coach'].filter(v=>v!=='workout'||workoutVisible());
-  const blocked=el=>el.closest('input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,#gym,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
+  const blocked=el=>el.closest('.fg-strip,input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,#gym,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
   const areaBtns=()=>[...$('#area').querySelectorAll('.ctabs button')];
   const areaIdx=b=>b.findIndex(x=>x.getAttribute('aria-current')==='page');
   const target=()=>where==='forme'?$('#app'):$('#area .a-in');
