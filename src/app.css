@@ -1282,3 +1282,8 @@ html:root .sheet-b .cell.field>span:first-child{flex:0 1 auto}
 html:root .sheet-b .cell.field>input[type=date],html:root .sheet-b .cell.field>input[type=time]{flex:1 0 auto;min-width:8.6em}
 html:root .sheet-b .cell.field>input[type=date]~.l2{display:none}
 html:root .sheet-b .cell.field input{text-overflow:ellipsis}
+.tabs button[hidden]{display:none!important}
+.dy-meals>summary{display:flex!important;box-sizing:border-box;width:auto;margin:0!important}
+.group.tiles>details>summary.cell{background:var(--card);border-radius:18px;padding-block:14px}
+:root.in-area .group.tiles>details>summary.cell{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow)}
+.dy-meals[open]>summary{margin-bottom:10px!important}.dy-meals .sec{margin:0}

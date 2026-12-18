@@ -477,7 +477,7 @@ function formeDay(t){const D=peekDay(t),tt=totals(t),s=st(),m=D.morning,e=D.even
    ...(woOn?[{k:'s',act:'goWorkout',ic:'dumb',c:'#0A84FF',t:active?'Séance en cours':'Séance',p:woP,full:woP>=1,
     v:woS.length&&woP>=1?woS.map(w=>w.duration?w.duration+' min':'').filter(Boolean)[0]||'':active?Math.round(woP*100)+' %':'',sub:active?esc(active.name):woS.length?woS.map(w=>esc(w.name)).join(' + '):tpl?esc(tpl.name):'Jour d’entraînement',go:active?'Reprendre':'C’est parti'}]:[]),
    ...(cw?[(()=>{const td=wo.filter(w=>w.kind==='cardio'&&w.end),mn=sum(td.map(w=>w.duration||0));return {k:'c',act:'cardio',ic:'run',c:'#FF375F',t:'Activité',p:ck?clamp(cw.km/ck):cToday?1:0,full:cToday,plus:true,
-    v:td.length?(mn?String(mn):String(td.length)):'',vu:td.length?(mn?' min':' activité'+(td.length>1?'s':'')):'',sub:td.length?td.map(w=>esc(w.name)).join(' + '):cw.km?`${fmt(cw.km,1)} km de course cette semaine`:'Course, vélo, natation…',go:'Ajouter une activité'}})()]:[]),
+    v:td.length?(mn?String(mn):String(td.length)):'',vu:td.length?(mn?' min':' activité'+(td.length>1?'s':'')):'',sub:td.length?td.map(w=>esc(w.name)).join(' + '):cw.km?`${fmt(cw.km,1)} km de course cette semaine`:'Course, vélo, natation…',go:'Ajouter'}})()]:[]),
    ...(ritOn('s')?[{k:'e',act:'evening',ic:'moon',c:'#7D7AFF',t:'Soir',p:ep,full:eveningFull(t),
     v:e?`${sN-eveningMissing(t).length}/${sN}`:'',sub:eFill.length?eFill.join(' · '):eDef.charAt(0).toUpperCase()+eDef.slice(1),go:'Clôturer'}]:[])];
   return T4}
@@ -514,7 +514,7 @@ function vToday(){
   <h2 class="dy-h">Aujourd’hui</h2>
   <div class="dy-grid">${T4.map(tile).join('')}</div>
   ${rows.length?sec('',rows.join(''),'','ic tiles rituals'):''}
-  ${D.meals.length?`<details class="dy-meals"><summary class="cell tap">${ico('meal','#34C759')}<span class="body"><span>Repas du jour</span><span class="fn">${D.meals.length} repas${tt.kcal!=null?' · '+fmt(tt.kcal,0)+' kcal':''}${tt.prot!=null?' · '+fmt(tt.prot,0)+' g de protéines':''}</span></span>${I.chev}</summary>${sec('',D.meals.map(mealCell).join('')+addCell('Ajouter un repas','newMeal'),'','ic tiles')}</details>`:''}
+  ${D.meals.length?sec('',`<details class="dy-meals"><summary class="cell tap">${ico('meal','#34C759')}<span class="body"><span>Repas du jour</span><span class="fn">${D.meals.length} repas${tt.kcal!=null?' · '+fmt(tt.kcal,0)+' kcal':''}${tt.prot!=null?' · '+fmt(tt.prot,0)+' g de protéines':''}</span></span>${I.chev}</summary>${sec('',D.meals.map(mealCell).join('')+addCell('Ajouter un repas','newMeal'),'','ic tiles')}</details>`,'','ic tiles'):''}
   ${extra.length?sec('Mon suivi',extra.join(''),'','ic tiles'):''}`;
 }
 /* carte de l'objectif en tête de Forme : objectif, échéance, indicateurs suivis */
