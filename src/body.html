@@ -156,7 +156,36 @@ const inVitDSeason=()=>{const m=new Date().getMonth()+1;return m>=10||m<=3};
 /* compléments : liste personnelle (settings.suppList) — moment « repas » (repas choisis), « soir » (au coucher) ou « libre » (n'importe quand) */
 const SUPP_WHEN=[['repas','À un repas'],['soir','Le soir'],['libre','N’importe quand']];
 const suppList=()=>st().suppList||[];
-const suppActive=x=>x.season!=='winter'||inVitDSeason();
+const suppActive=x=>(x.season!=='winter'||inVitDSeason())&&(!x.from||x.from<=TODAY())&&(!x.until||x.until>=TODAY());
+/* compléments courants du marché : on coche ceux qu'on prend et pour combien de temps (repères généraux, pas un avis médical) */
+const SUPP_CAT=[
+ {k:'vitd',name:'Vitamine D3',dose:'1 000 à 2 000 UI',when:'repas',meals:['petitdej','dejeuner'],daily:true,season:'winter',tip:'Avec un repas qui contient un peu de gras',g:'Vitamines et minéraux'},
+ {k:'mg',name:'Magnésium',dose:'300 mg (bisglycinate)',when:'soir',tip:'Le soir, aide à la détente',g:'Vitamines et minéraux'},
+ {k:'zinc',name:'Zinc',dose:'15 mg',when:'repas',meals:['diner'],daily:true,tip:'Pas en même temps que le fer ou le calcium',g:'Vitamines et minéraux'},
+ {k:'fer',name:'Fer',dose:'Selon ton médecin',when:'repas',meals:['petitdej'],daily:true,tip:'Avec de la vitamine C, loin du thé et du café',g:'Vitamines et minéraux'},
+ {k:'vitc',name:'Vitamine C',dose:'500 mg',when:'repas',meals:['petitdej'],daily:true,tip:'',g:'Vitamines et minéraux'},
+ {k:'b12',name:'Vitamine B12',dose:'Selon la marque',when:'repas',meals:['petitdej'],daily:true,tip:'Indispensable si tu manges végétalien',g:'Vitamines et minéraux'},
+ {k:'multi',name:'Multivitamines',dose:'1 comprimé',when:'repas',meals:['petitdej'],daily:true,tip:'',g:'Vitamines et minéraux'},
+ {k:'calc',name:'Calcium',dose:'500 mg',when:'repas',meals:['diner'],daily:true,tip:'Loin du fer et du zinc',g:'Vitamines et minéraux'},
+ {k:'omega3',name:'Oméga-3',dose:'1 à 2 g (EPA + DHA)',when:'repas',meals:['dejeuner','diner'],daily:true,tip:'Pendant un repas',g:'Santé générale'},
+ {k:'probio',name:'Probiotiques',dose:'1 gélule',when:'repas',meals:['petitdej'],daily:true,tip:'De préférence le matin',g:'Santé générale'},
+ {k:'fibres',name:'Fibres (psyllium)',dose:'5 g',when:'libre',tip:'Avec un grand verre d’eau',g:'Santé générale'},
+ {k:'collag',name:'Collagène',dose:'10 g',when:'libre',tip:'',g:'Santé générale'},
+ {k:'curcuma',name:'Curcuma',dose:'500 mg',when:'repas',meals:['dejeuner'],daily:true,tip:'Avec du poivre noir et un peu de gras',g:'Santé générale'},
+ {k:'spiru',name:'Spiruline',dose:'3 g',when:'repas',meals:['petitdej'],daily:true,tip:'',g:'Santé générale'},
+ {k:'whey',name:'Protéine en poudre (whey)',dose:'25 à 30 g',when:'libre',tip:'Après la séance ou pour compléter un repas',g:'Sport'},
+ {k:'vprot',name:'Protéine végétale',dose:'25 à 30 g',when:'libre',tip:'',g:'Sport'},
+ {k:'creat',name:'Créatine monohydrate',dose:'3 à 5 g',when:'libre',tip:'Tous les jours, même les jours de repos',g:'Sport'},
+ {k:'electro',name:'Électrolytes',dose:'1 dose',when:'libre',tip:'Pendant ou après un effort long ou s’il fait chaud',g:'Sport'},
+ {k:'beta',name:'Bêta-alanine',dose:'3 g',when:'libre',tip:'Picotements possibles : sans danger',g:'Sport'},
+ {k:'cafe',name:'Caféine (pré-séance)',dose:'100 à 200 mg',when:'libre',tip:'30 à 60 min avant, pas dans les 6 h avant le coucher',g:'Sport'},
+ {k:'melat',name:'Mélatonine',dose:'1 mg',when:'soir',tip:'30 min avant le coucher, sur une courte période',g:'Sommeil et stress'},
+ {k:'ashwa',name:'Ashwagandha',dose:'300 à 600 mg',when:'soir',tip:'Demande l’avis d’un médecin si tu prends un traitement',g:'Sommeil et stress'},
+ {k:'glycine',name:'Glycine',dose:'3 g',when:'soir',tip:'Avant le coucher',g:'Sommeil et stress'},
+ {k:'rhodio',name:'Rhodiola',dose:'200 mg',when:'repas',meals:['petitdej'],daily:true,tip:'Le matin',g:'Sommeil et stress'}];
+const SUPP_DUR=[['','En continu'],['7','1 semaine'],['14','2 semaines'],['30','1 mois'],['60','2 mois'],['90','3 mois']];
+const suppCatOf=x=>SUPP_CAT.find(c=>c.k===x.cat)||SUPP_CAT.find(c=>c.name.toLowerCase()===String(x.name||'').toLowerCase());
+const suppLeft=x=>x.until?(x.until<TODAY()?'cure terminée':'jusqu’au '+fdate(x.until)):'';
 const MEAL_SUPPS=()=>suppList().filter(x=>x.when==='repas'&&suppActive(x)).map(x=>({name:x.name,dose:x.dose,tip:x.tip,types:x.meals?.length?x.meals:ALLM}));
 function suppsTaken(d){const out=[];peekDay(d).meals.forEach(m=>(m.supps||[]).forEach(x=>out.push({name:x,time:m.time,type:m.type,id:m.id})));const e=peekDay(d).evening;(e?.supps||[]).forEach(x=>out.push({name:x,time:(e.suppT||{})[x]||(x==='Magnésium'?e.magTime:'')||'',type:'soir'}));return out}
 const addHour=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);const x=(h+1)%24;return String(x).padStart(2,'0')+':'+String(m).padStart(2,'0')};
@@ -672,7 +701,7 @@ function vSettings(){
   ${sec('Suivis en plus',`<label class="cell" for="sw-sg"><span class="body"><span>Série sans sucre ajouté</span><span class="fn">Case « sucre ajouté » dans les repas et le soir, flamme en haut</span></span><input id="sw-sg" type="checkbox" class="switch" data-setting="sugarTrack" ${s.sugarTrack?'checked':''}></label>
    <label class="cell" for="sw-bl"><span class="body"><span>Ballonnements</span><span class="fn">Note de 0 à 3 par repas dans la fiche du soir</span></span><input id="sw-bl" type="checkbox" class="switch" data-setting="bloatTrack" ${s.bloatTrack?'checked':''}></label>`,'Facultatif : active seulement ce que tu veux suivre.')}
   ${sec('Rituels',``,'La lecture apparaît dans la fiche du réveil.')}
-  ${sec('Mes compléments',`<label class="cell" for="sw-sp"><span class="body"><span>Suivre mes compléments</span><span class="fn">Proposés dans tes repas et ta fiche du soir</span></span><input id="sw-sp" type="checkbox" class="switch" data-setting="supps" ${s.supps?'checked':''}></label>${s.supps?suppRows():''}${addCell('Ajouter un complément','suppNew')}`,'Touche un complément pour le modifier, la corbeille pour le retirer.')}
+  ${sec('Mes compléments',`<label class="cell" for="sw-sp"><span class="body"><span>Suivre mes compléments</span><span class="fn">Proposés dans tes repas et ta fiche du soir</span></span><input id="sw-sp" type="checkbox" class="switch" data-setting="supps" ${s.supps?'checked':''}></label>${s.supps?suppRows():''}${addCell('Choisir dans la liste','suppPick')}${addCell('Ajouter un autre complément','suppNew')}`,'Touche un complément pour le modifier, la corbeille pour le retirer.')}
   ${sec('Chrono de repos',`<label class="cell" for="sw1"><span class="body">Démarrer après chaque série</span><input id="sw1" type="checkbox" class="switch" data-setting="autoTimer" ${s.autoTimer?'checked':''}></label>
    <label class="cell field" for="rbw"><span>Repos entre deux exercices</span><select id="rbw" data-change="restBetween">${[[0,'Comme les séries'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[150,'2:30'],[180,'3:00']].map(([v,l])=>`<option value="${v}" ${+s.restBetween===v?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="cell" for="sw2"><span class="body">Son à la fin du repos</span><input id="sw2" type="checkbox" class="switch" data-setting="sound" ${s.sound?'checked':''}></label>
@@ -1581,14 +1610,23 @@ Réponds en ${LANG==='en'?'anglais':'français'}. « aliments » : liste courte 
     const ag=document.querySelector('.mp-again');if(ag)ag.hidden=false}
   catch(e){res.innerHTML=`<span class="body fn">${esc(e?.message||'Analyse impossible.')}</span>`}}
 /* liste des compléments : modifier (toucher), supprimer (corbeille, avec confirmation), ajouter */
-const suppRows=()=>suppList().map(x=>`<div class="cell sp-row"><button type="button" class="body sp-main" data-act="suppEdit" data-id="${x.id}"><span>${esc(x.name)}${x.dose?' · '+esc(x.dose):''}</span><span class="fn">${(SUPP_WHEN.find(w=>w[0]===x.when)||[])[1]||''}${x.when==='repas'&&x.meals?.length&&x.meals.length<4?' : '+x.meals.map(k=>(MEALTYPES.find(m=>m[0]===k)||[])[1]).join(', '):''}${x.season==='winter'?' · octobre à mars':''}</span></button><button type="button" class="sp-del" data-act="suppAsk" data-id="${x.id}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('');
-function suppListSheet(){const L=suppList();sheet('Mes compléments',`${sec('',(L.length?suppRows():`<div class="cell"><span class="body fn">Aucun complément pour l’instant : vitamine D, magnésium, oméga-3, créatine…</span></div>`)+addCell('Ajouter un complément','suppNew'),'Touche un complément pour le modifier, la corbeille pour le retirer.','notile')}`,{save:''})}
+const suppRows=()=>suppList().map(x=>`<div class="cell sp-row"><button type="button" class="body sp-main" data-act="suppEdit" data-id="${x.id}"><span>${esc(x.name)}${x.dose?' · '+esc(x.dose):''}</span><span class="fn">${(SUPP_WHEN.find(w=>w[0]===x.when)||[])[1]||''}${x.when==='repas'&&x.meals?.length&&x.meals.length<4?' : '+x.meals.map(k=>(MEALTYPES.find(m=>m[0]===k)||[])[1]).join(', '):''}${x.season==='winter'?' · octobre à mars':''}${suppLeft(x)?' · '+suppLeft(x):''}</span></button><button type="button" class="sp-del" data-act="suppAsk" data-id="${x.id}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('');
+function suppListSheet(){const L=suppList();sheet('Mes compléments',`${sec('',(L.length?suppRows():`<div class="cell"><span class="body fn">Aucun complément pour l’instant : vitamine D, magnésium, oméga-3, créatine…</span></div>`)+addCell('Choisir dans la liste','suppPick')+addCell('Ajouter un autre complément','suppNew'),'Touche un complément pour le modifier, la corbeille pour le retirer.','notile')}`,{save:''})}
+/* catalogue : coche ce que tu prends en ce moment et la durée ; décocher retire le complément */
+function suppPickSheet(){const L=suppList(),mine=k=>L.find(x=>suppCatOf(x)?.k===k);
+  const durSel=(c,x)=>{const keep=x?.until&&x.until>=TODAY();return `<select name="dur_${c.k}" aria-label="Durée">${keep?`<option value="keep" selected>Jusqu’au ${fdate(x.until)}</option>`:''}${SUPP_DUR.map(([v,l])=>`<option value="${v}" ${!keep&&x&&!x.until&&!v?'selected':''}>${l}</option>`).join('')}</select>`};
+  const groups=[...new Set(SUPP_CAT.map(c=>c.g))];
+  sheet('Choisir mes compléments',`<form id="sf" data-form="suppPick">
+   ${groups.map(g=>sec(g,SUPP_CAT.filter(c=>c.g===g).map(c=>{const x=mine(c.k);return `<div class="cell sp-pick"><label class="sp-l" for="pk_${c.k}"><span class="body"><span>${c.name}</span><span class="fn">${c.dose}${c.tip?' · '+c.tip:''}</span></span><input id="pk_${c.k}" type="checkbox" class="switch" name="pk" value="${c.k}" ${x?'checked':''}></label><label class="sp-dur"><span>Pendant</span>${durSel(c,x)}</label></div>`}).join(''),'','notile')).join('')}
+   <p class="sec-f">Repères généraux, pas un avis médical : demande conseil à ton médecin ou ton pharmacien, surtout si tu prends un traitement. Tu peux changer la dose et le moment de prise en touchant le complément dans ta liste.</p>
+  </form>`)}
 function suppSheet(x){const isNew=!x;x=x||{name:'',dose:'',when:'repas',meals:['petitdej','dejeuner'],daily:false,season:'all',tip:''};
   sheet(isNew?'Nouveau complément':'Complément',`<form id="sf" data-form="suppItem" data-id="${x.id||''}">
    ${sec('',`<label class="cell field" for="spn"><span>Nom</span><input id="spn" name="name" value="${esc(x.name)}" required placeholder="Oméga 3, fer, magnésium…" autocomplete="off"></label><label class="cell field" for="spd"><span>Dose</span><input id="spd" name="dose" value="${esc(x.dose||'')}" placeholder="2 gélules" autocomplete="off"></label>`)}
    ${sec('Quand',`<div class="cell block">${seg('when',SUPP_WHEN,x.when)}</div>
      <div class="cell block" id="spmeals" ${x.when==='repas'?'':'hidden'}><span>À quels repas</span><div class="toggles">${MEALTYPES.map(([k,l])=>`<label><input type="checkbox" name="meals" value="${k}" ${(x.meals||[]).includes(k)?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
      <label class="cell" for="spy" id="spdaily" ${x.when==='repas'?'':'hidden'}><span class="body"><span>Une fois par jour</span><span class="fn">S’il n’est pris à aucun repas, il est proposé le soir</span></span><input id="spy" name="daily" type="checkbox" class="switch" ${x.daily?'checked':''}></label>
+     <label class="cell field" for="spu"><span>Jusqu’au</span><input id="spu" name="until" type="date" value="${esc(x.until||'')}"></label>
      <label class="cell field" for="sps"><span>Période</span><select id="sps" name="season"><option value="all" ${x.season!=='winter'?'selected':''}>Toute l’année</option><option value="winter" ${x.season==='winter'?'selected':''}>D’octobre à mars</option></select></label>`)}
    ${sec('',`<label class="cell field" for="spt"><span>Conseil de prise</span><input id="spt" name="tip" value="${esc(x.tip||'')}" placeholder="En fin de repas, 1 h après le zinc…" autocomplete="off"></label>`)}
    ${isNew?'':sec('',`<button type="button" class="cell tap danger center" data-act="suppDel" data-id="${x.id}">Supprimer</button>`)}
@@ -1715,6 +1753,7 @@ document.addEventListener('click',ev=>{
    case 'stepsHelp':stepsHelp();break;
    case 'suppNew':suppSheet();break;
    case 'suppList':suppListSheet();break;
+   case 'suppPick':suppPickSheet();break;
    case 'suppAsk':{const x=suppList().find(y=>y.id===id);if(x)asheet(T(`Retirer « ${x.name} » de tes compléments ?`,`Remove “${x.name}” from your supplements?`),[{label:T('Supprimer','Delete'),act:'suppDel',danger:1,data:{id}}]);break}
    case 'suppEdit':{const x=suppList().find(y=>y.id===id);if(x)suppSheet(x);break}
    case 'suppDel':st().suppList=suppList().filter(y=>y.id!==id);save();closeSheet();render();hud('Complément supprimé');break;
@@ -1832,8 +1871,14 @@ document.addEventListener('submit',ev=>{
   if(f.dataset.form==='brNote'||f.dataset.form==='brLink'){brainSubmit(f,v);return}
   switch(f.dataset.form){
    case 'gcal':{const v2=String(v.url||'').trim().split(/\s+/).filter(u=>/^(https|webcal):\/\//i.test(u)).join('\n');if(v.url&&!v2){hud(T('Adresse non reconnue : elle doit commencer par https://','Address not recognised: it must start with https://'));break}st().gcal=v2;GCAL=null;try{localStorage.removeItem(GK)}catch(e){}save();closeSheet();if(prefsOn())paintPrefs();if(v2)gcalRefresh(true);break}
+   case 'suppPick':{const s0=st(),on=new Set(fd.getAll('pk'));let L=(s0.suppList||[]).slice(),na=0,nr=0;
+     L=L.filter(x=>{const c=suppCatOf(x);if(c&&!on.has(c.k)){nr++;return false}return true});
+     SUPP_CAT.filter(c=>on.has(c.k)).forEach(c=>{const dv=v['dur_'+c.k],until=dv==='keep'?null:dv?addDays(TODAY(),+dv-1):'';let x=L.find(y=>suppCatOf(y)?.k===c.k);
+       if(!x){x={id:uid(),cat:c.k,name:c.name,dose:c.dose,when:c.when,meals:c.meals?c.meals.slice():c.when==='repas'?ALLM.slice():[],daily:!!c.daily,season:c.season||'all',tip:c.tip||'',from:TODAY()};L.push(x);na++}
+       if(until!==null)x.until=until});
+     s0.suppList=L;if(L.length)s0.supps=true;save();closeSheet();render();hud(na||nr?[na?na+' ajouté'+(na>1?'s':''):'',nr?nr+' retiré'+(nr>1?'s':''):''].filter(Boolean).join(' · '):'Compléments enregistrés');break}
    case 'suppItem':{const name=String(v.name||'').trim();if(!name)break;const L=st().suppList||(st().suppList=[]);let x=L.find(y=>y.id===f.dataset.id);const isNew=!x;if(isNew){x={id:uid()};L.push(x)}
-     Object.assign(x,{name,dose:String(v.dose||'').trim(),when:v.when||'repas',meals:fd.getAll('meals'),daily:!!v.daily,season:v.season||'all',tip:String(v.tip||'').trim()});if(x.when==='repas'&&!x.meals.length)x.meals=ALLM.slice();
+     Object.assign(x,{name,dose:String(v.dose||'').trim(),when:v.when||'repas',meals:fd.getAll('meals'),daily:!!v.daily,season:v.season||'all',tip:String(v.tip||'').trim(),until:v.until||''});if(x.when==='repas'&&!x.meals.length)x.meals=ALLM.slice();
      if(isNew)st().supps=true;save();closeSheet();render();hud(isNew?'Complément ajouté':'Complément enregistré');break}
    case 'morning':{const dd=f.dataset.d||t,D=day(dd),fv={};FIND.filter(i=>i.w==='m').forEach(i=>{const r=fRead(i,v,f);if(r!==undefined)fv[i.id]=r});
      D.morning=Object.assign(D.morning||{},fv,{time:v.time||D.morning?.time||nowHM(),note:String(v.note||'').trim(),...(v.bed?{bed:v.bed}:{}),...(v.belly!=null?{belly:+v.belly}:{})},f.querySelector('#mbi')?{bible:!!v.bible}:{});save();closeSheet();render();haptic();hud(dd===t?'Réveil enregistré':'Réveil rattrapé');break}
