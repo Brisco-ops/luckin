@@ -1127,3 +1127,5 @@ html:root #area .link,html:root main .link{color:var(--ac)}
 /* Pas de barre de défilement visible (demande de Fabrice) */
 html,body,*{scrollbar-width:none}
 ::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+/* le menu des sections ne doit pas capter les touchers du bouton Luck (il prenait toute la largeur) */
+.hmenu{width:58px;pointer-events:none}.hmenu .hm-btn{pointer-events:auto}
