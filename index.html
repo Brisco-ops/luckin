@@ -1437,6 +1437,14 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tabbg:color-mix(in srgb,var(--area,#8E8E93) 16%,#17181C)}}
 :root[data-theme="dark"]{--tabbg:color-mix(in srgb,var(--area,#8E8E93) 16%,#17181C)}
 :root[data-theme="light"]{--tabbg:color-mix(in srgb,var(--area,#8E8E93) 10%,#F7F7F9)}
+/* Favoris (étoile) */
+.fav-b{flex:none;display:grid;place-items:center;width:38px;height:38px;margin:-6px -8px -6px 4px;border-radius:50%;color:var(--label3,#8E8E93)}
+.fav-b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fav-b.on{color:#FFB800}.fav-b.on svg{fill:currentColor}
+.fav-b:active{transform:scale(.85)}
+.ac-pick{display:flex;align-items:center}
+.ac-go{flex:1;text-align:left;font:inherit;color:inherit;padding:2px 0;min-height:30px}
+.sp-row{display:flex;align-items:center;gap:6px}.sp-row .fav-b{margin:-6px 0 -6px -10px}.sp-row .sp-l{flex:1}
 </style>
 
 </head><body>
@@ -1647,6 +1655,9 @@ const ACTS=[
  ['escalade','Escalade','Autres','eV'],['bloc','Bloc','Autres','V'],['golf','Golf','Autres','dT'],['roller','Roller','Autres','dh'],['skate','Skateboard','Autres','d'],['trott','Trottinette','Autres','dh'],['equitation','Équitation','Autres','d'],['autre','Autre activité','Autres','d']];
 const actOf=id=>ACTS.find(a=>a[0]===id);
 const actIdOf=w=>w.cardio?.act||(CARDIO.find(c=>c[1]===w.cardio?.type)||[])[0]||'autre';
+const favs=k=>{const F=db.settings.favs||(db.settings.favs={});return F[k]||(F[k]=[])};
+const favOn=(k,id)=>favs(k).includes(id);
+const favBtn=(k,id,name)=>`<button type="button" class="fav-b${favOn(k,id)?' on':''}" data-act="favTog" data-k="${k}" data-id="${esc(id)}" aria-label="Favori : ${esc(name)}" aria-pressed="${favOn(k,id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
 const ACT_RUN=new Set(['course','trail','tapis','athle']);
 /* activités récentes (les 6 dernières différentes) */
 const actRecent=()=>[...new Set(db.workouts.filter(w=>w.kind==='cardio').slice().reverse().map(actIdOf))].filter(actOf).slice(0,6);
@@ -1659,7 +1670,7 @@ function seedTemplates(){
 function seed(){
   let old={};try{old=JSON.parse(localStorage.getItem('cap-objectifs-v1')||'{}').settings||{}}catch(e){}
   return {v:1,settings:{name:old.name||'',onboarded:0,reading:{on:false,label:'Lecture',min:10},supps:false,height:null,startWeight:null,targetWeight:null,targetDate:'',kcalTarget:null,protTarget:null,
-    countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
+    countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',favs:{act:[],supp:[]},goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
     apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7},finds:null,fgoal:null,fgoals:[],weekKm:null,coachAuto:true},
     days:{},workouts:[],templates:seedTemplates(),weekly:{},active:null,foods:[],jobs:[],events:[],contacts:[],todos:[],notes:[],fin:{tx:[],plans:[],goals:[],inv:[],budget:null}};
 }
@@ -1687,6 +1698,8 @@ if(db.settings.finds===undefined){db.settings.finds=['weight','fat','muscle','vi
 if(db.settings.onboarded==null){db.settings.onboarded=1;if(db.settings.reading==null)db.settings.reading={on:true,label:'Lecture de la Bible',min:10};if(db.settings.supps==null)db.settings.supps=true;writeLocal()}
 /* section Carrière : objectif hebdomadaire et liste des candidatures */
 if(!db.todos){db.todos=[];writeLocal()}
+/* favoris (activités, compléments du catalogue) : absent des anciennes installations */
+if(!db.settings.favs||typeof db.settings.favs!=='object'){db.settings.favs={act:[],supp:[]};writeLocal()}
 /* repos lancé automatiquement : réglage absent des anciennes installations (donc éteint), on l'active une fois */
 /* compléments : l'ancienne liste fixe devient la liste personnelle de ceux qui suivaient déjà leurs compléments */
 if(db.settings.suppList==null){const u=x=>Object.assign({id:uid(),dose:'',tip:'',season:'all',daily:false,meals:[]},x);
@@ -3247,9 +3260,10 @@ function suppListSheet(){const L=suppList();sheet('Mes compléments',`${sec('',(
 /* catalogue : coche ce que tu prends en ce moment et la durée ; décocher retire le complément */
 function suppPickSheet(){const L=suppList(),mine=k=>L.find(x=>suppCatOf(x)?.k===k);
   const durSel=(c,x)=>{const keep=x?.until&&x.until>=TODAY();return `<select name="dur_${c.k}" aria-label="Durée">${keep?`<option value="keep" selected>Jusqu’au ${fdate(x.until)}</option>`:''}${SUPP_DUR.map(([v,l])=>`<option value="${v}" ${!keep&&x&&!x.until&&!v?'selected':''}>${l}</option>`).join('')}</select>`};
-  const groups=['Sport',...new Set(SUPP_CAT.map(c=>c.g))].filter((g,k,a)=>a.indexOf(g)===k);
+  const fv=favs('supp'),gOf=c=>fv.includes(c.k)?'Favoris':c.g;
+  const groups=['Favoris','Sport',...new Set(SUPP_CAT.map(c=>c.g))].filter((g,k,a)=>a.indexOf(g)===k&&SUPP_CAT.some(c=>gOf(c)===g));
   sheet('Choisir mes compléments',`<form id="sf" data-form="suppPick"><div class="sp-search"><input id="spq" type="search" placeholder="Rechercher : créatine, magnésium, oméga-3…" autocomplete="off" aria-label="Rechercher un complément"></div>
-   ${groups.map(g=>sec(g,SUPP_CAT.filter(c=>c.g===g).map(c=>{const x=mine(c.k);return `<div class="cell sp-pick" data-q="${esc((c.name+' '+c.g).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))}"><label class="sp-l" for="pk_${c.k}"><span class="body"><span>${c.name}</span><span class="fn">${c.dose}${c.tip?' · '+c.tip:''}</span></span><input id="pk_${c.k}" type="checkbox" class="switch" name="pk" value="${c.k}" ${x?'checked':''}></label><label class="sp-dur"><span>Pendant</span>${durSel(c,x)}</label></div>`}).join(''),'','notile')).join('')}
+   ${groups.map(g=>sec(g,SUPP_CAT.filter(c=>gOf(c)===g).sort((a,b)=>g==='Favoris'?fv.indexOf(a.k)-fv.indexOf(b.k):0).map(c=>{const x=mine(c.k);return `<div class="cell sp-pick" data-q="${esc((c.name+' '+c.g).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))}"><div class="sp-row">${favBtn('supp',c.k,c.name)}<label class="sp-l" for="pk_${c.k}"><span class="body"><span>${c.name}</span><span class="fn">${c.dose}${c.tip?' · '+c.tip:''}</span></span><input id="pk_${c.k}" type="checkbox" class="switch" name="pk" value="${c.k}" ${x?'checked':''}></label></div><label class="sp-dur"><span>Pendant</span>${durSel(c,x)}</label></div>`}).join(''),'','notile')).join('')}
    <p class="sec-f">Repères généraux, pas un avis médical : demande conseil à ton médecin ou ton pharmacien, surtout si tu prends un traitement. Tu peux changer la dose et le moment de prise en touchant le complément dans ta liste.</p>
   </form>`)}
 function suppSheet(x){const isNew=!x;x=x||{name:'',dose:'',when:'repas',meals:['petitdej','dejeuner'],daily:false,season:'all',tip:''};
@@ -3272,11 +3286,13 @@ function weeklySheet(){const t=TODAY();const sunday=addDays(weekStart(t),6);cons
    ${!fOn('review')?'':sec('Bilan',`<label class="cell block" for="wins"><span>Victoires</span><textarea id="wins" name="wins" rows="2">${esc(w.wins||'')}</textarea></label><label class="cell block" for="struggles"><span>Difficultés</span><textarea id="struggles" name="struggles" rows="2">${esc(w.struggles||'')}</textarea></label><label class="cell block" for="questions"><span>Questions</span><textarea id="questions" name="questions" rows="2">${esc(w.questions||'')}</textarea></label>`,'Tes questions pourront être posées au coach, qui verra ce bilan.')}
   </form>`)}
 function cardioSheet(){const rec=actRecent(),norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const cell=a=>`<button type="button" class="cell tap ac-pick" data-act="actGo" data-id="${a[0]}" data-q="${esc(norm(a[1]+' '+a[2]))}"><span class="body"><span>${a[1]}</span></span></button>`;
-  const groups=[...new Set(ACTS.map(a=>a[2]))];
+  const cell=a=>`<div class="cell ac-pick" data-q="${esc(norm(a[1]+' '+a[2]))}"><button type="button" class="ac-go" data-act="actGo" data-id="${a[0]}">${a[1]}</button>${favBtn('act',a[0],a[1])}</div>`;
+  const groups=[...new Set(ACTS.map(a=>a[2]))],fv=favs('act').filter(actOf);
   sheet('Ajouter une activité',`<div class="sp-search"><input id="acq" type="search" placeholder="Rechercher : course, vélo, padel…" autocomplete="off" aria-label="Rechercher une activité"></div>
-   ${rec.length?`<div class="ac-rec">${sec('Récentes',rec.map(id=>cell(actOf(id))).join(''))}</div>`:''}
-   ${groups.map(g=>`<div class="ac-g">${sec(g,ACTS.filter(a=>a[2]===g).map(cell).join(''))}</div>`).join('')}`,{save:''})}
+   ${fv.length?`<div class="ac-rec">${sec('Favoris',fv.map(id=>cell(actOf(id))).join(''))}</div>`:''}
+   ${rec.filter(id=>!fv.includes(id)).length?`<div class="ac-rec">${sec('Récentes',rec.filter(id=>!fv.includes(id)).map(id=>cell(actOf(id))).join(''))}</div>`:''}
+   ${groups.map(g=>`<div class="ac-g">${sec(g,ACTS.filter(a=>a[2]===g).map(cell).join(''))}</div>`).join('')}
+   <p class="sec-f">Touche l’étoile pour mettre une activité en favori : elle apparaîtra en tête de liste.</p>`,{save:''})}
 function actSheet(id){const a=actOf(id)||actOf('autre'),f=a[3],F=c=>f.includes(c);
   sheet(a[1],`<form id="sf" data-form="cardio"><input type="hidden" name="ctype" value="${a[0]}">
    ${sec('',`${a[0]==='autre'?`<label class="cell field" for="cname"><span>Nom</span><input id="cname" name="cname" placeholder="Ex. : escalade en salle" required></label>`:''}<label class="cell field" for="cdate"><span>Date</span><input id="cdate" name="date" type="date" value="${TODAY()}"></label>${fieldNum('cdur','Durée',null,'min','45')}`)}
@@ -3434,6 +3450,8 @@ document.addEventListener('click',ev=>{
    case 'delWorkout':db.workouts=db.workouts.filter(w=>w.id!==id);save();render();hud('Séance supprimée');break;
    case 'cardio':cardioSheet();break;
    case 'actGo':actSheet(el.dataset.id);break;
+   case 'favTog':{const L=favs(el.dataset.k),id=el.dataset.id,i=L.indexOf(id);if(i<0)L.push(id);else L.splice(i,1);
+     el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',String(i<0));save();haptic();hud(i<0?'Ajouté aux favoris':'Retiré des favoris');break}
    case 'editTpl':tplSheet(db.templates.find(t=>t.id===id));break;
    case 'addRow':$('#exrows').insertAdjacentHTML('beforeend',exRow());break;
    case 'rmRow':{const r=el.closest('[data-exrow]');if(document.querySelectorAll('#exrows [data-exrow]').length>1)r.remove();break}
