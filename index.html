@@ -1315,6 +1315,21 @@ html:root #area .link,html:root main .link{color:var(--ac)}
 .btn-line{border:0;border-radius:999px;padding:9px 18px;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;color:var(--label,inherit);background:var(--fill,rgba(127,127,127,.16))}
 .fg-view>.fg-card{width:auto;margin:4px 16px 14px;cursor:default}
 .fg-w{flex:none;font-size:12px;font-weight:600;color:var(--label2,#888);padding:3px 8px;border-radius:999px;background:var(--fill,rgba(127,127,127,.12))}
+/* Forme › Aujourd'hui allégé : objectifs en pastilles, titre de partie, repas repliés */
+.fg-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;margin:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fg-strip::-webkit-scrollbar{display:none}
+.fg-pill{flex:none;display:flex;align-items:center;gap:10px;max-width:78%;padding:8px 14px 8px 8px;border:0;border-radius:18px;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  background:color-mix(in srgb,#FF375F 13%,var(--glass,var(--bg2)));box-shadow:0 0 0 1px color-mix(in srgb,#FF375F 22%,transparent) inset}
+.fg-pill .fg-i{width:34px;height:34px;border-radius:11px}.fg-pill .fg-i svg{width:19px;height:19px}
+.fg-pb{display:flex;flex-direction:column;min-width:0}.fg-pb b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fg-pb small{font-size:12px;color:var(--label2,#888);white-space:nowrap}
+.fg-pill.add{padding:8px 12px;color:#FF375F;font-weight:800}.fg-pill.add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4}
+.dy-h{margin:14px 20px 8px;font:800 20px/1.2 var(--display,inherit)}
+.dy-meals{margin:0}.dy-meals>summary{list-style:none;margin:0 16px;border-radius:var(--r,16px);background:var(--card,var(--bg2))}.dy-meals>summary::-webkit-details-marker{display:none}
+.dy-meals[open]>summary .chev{transform:rotate(90deg)}
+.fg-sh{margin:-2px 16px 8px;padding:6px 10px;border-radius:10px;font-size:12.5px;color:var(--green,#34C759);background:color-mix(in srgb,var(--green,#34C759) 12%,transparent)}
+.sp-search{position:sticky;top:0;z-index:2;padding:4px 16px 10px}
+.sp-search input{width:100%;box-sizing:border-box;padding:11px 14px;border:0;border-radius:14px;font:inherit;font-size:16px;color:inherit;background:var(--fill,rgba(127,127,127,.14))}
+.sp-pick[hidden]{display:none!important}
 </style>
 
 </head><body>
@@ -1716,7 +1731,7 @@ const addCell=(label,act,data='')=>`<button type="button" class="cell tap link" 
 function seg(name,opts,val){return `<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" id="${name}-${v}" name="${name}" value="${v}" ${String(v)===String(val)?'checked':''}><span>${l}</span></label>`).join('')}</div>`}
 const scale=(name,from,to,val)=>seg(name,Array.from({length:to-from+1},(_,k)=>[from+k,from+k]),val);
 const state=ok=>`<span class="state ${ok?'ok':''}">${ok?I.check:''}</span>`;
-const fieldNum=(id,label,val,unit,ph='')=>`<label class="cell field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" type="text" inputmode="decimal" value="${val??''}" placeholder="${ph}" autocomplete="off"><span class="l2" style="min-width:${unit?'auto':'0'}">${unit}</span></label>`;
+const fieldNum=(id,label,val,unit,ph='')=>`<label class="cell field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" type="text" inputmode="decimal" value="${val==null?'':typeof val==='number'&&LOC==='fr-FR'?String(val).replace('.',','):val}" placeholder="${ph}" autocomplete="off"><span class="l2" style="min-width:${unit?'auto':'0'}">${unit}</span></label>`;
 
 /* ================= charts ================= */
 function lineChart({series,target,h=170,fmtY=v=>fmt(v)}){
@@ -1779,25 +1794,26 @@ function vToday(){
     ${x.v?`<span class="dy-v">${x.v}<small>${x.vu||''}</small></span>`:`<span class="dy-go">${x.go} ›</span>`}
     <span class="dy-sub">${x.sub}</span></button>`;
   const rows=[];
-  {const c=catchUps(),dd=[...new Set(c.map(x=>x.d))];if(dd.length)rows.push(`<div class="cell block cu-cell"><span class="cu-h">${T('Rattraper · compte dans tes séries','Catch up · counts for your streaks')}</span>${cuGrid(dd)}</div>`)}
+  {const c=catchUps();if(c.length){const y=c.some(x=>x.d===addDays(t,-1));rows.push(`<button class="cell tap" data-act="catchUp">${ico('back','#FF9F0A')}<span class="body"><span>${y?'Rattraper hier':'Rattraper avant-hier'}</span><span class="fn">${[...new Set(c.map(x=>x.label.toLowerCase()))].join(' et ')} à compléter · compte dans ta série</span></span>${I.chev}</button>`)}}
   const sun=dow(t)===6;const wk=db.weekly[t];
   if(sun&&ritOn('h'))rows.push(`<button class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan du dimanche</span><span class="fn">${wk?.done?`Taille ${fmt(wk.waist)} cm${wk.belt!=null?' · cran '+fmt(wk.belt,0):''}`:'Mensurations et bilan de la semaine'}</span></span>${stateP(weeklyFull(t),!!wk)}</button>`);
   const ws=weightSeries(),a7=lastWeightAvg(),sk=streak();
   const msg=done===T4.length?'Journée complète. Bravo !':done?`Encore ${T4.length-done} pour boucler ta journée`:T4.some(x=>x.p>0)?'Bien lancé, continue':'Ta journée commence ici';
-  return `${guideCard('forme')}${fGoalCard()}
+  const extra=[fOn('weight')?`<button class="cell tap" data-act="goStats">${ico('wave','#0A84FF')}<span class="body"><span>Poids moyen sur 7 jours</span>${s.startWeight&&a7!=null?`<span class="fn">${a7-s.startWeight>0?'+':''}${fmt(a7-s.startWeight)} kg depuis le départ${s.targetWeight?' · cible '+fmt(s.targetWeight)+' kg':''}</span>`:''}</span><span class="acc num">${a7!=null?fmt(a7)+' kg':'–'}</span>${I.chev}</button>`:'',
+    st().supps?`<button type="button" class="cell tap" data-act="suppList">${ico('spark','#30B0C7')}<span class="body"><span>Mes compléments</span><span class="fn">${suppList().length?esc(suppList().map(x=>x.name).join(', ')):'Aucun pour l’instant'}</span></span>${I.chev}</button>`:''].filter(Boolean);
+  return `${guideCard('forme')}
   <div class="dy-hero">
    <div class="dy-rings"><svg viewBox="0 0 200 200" aria-hidden="true">${rings}</svg><div class="dy-c"><b>${done}<small>/${T4.length}</small></b><span>bouclés</span></div></div>
    <div class="dy-side"><p class="dy-msg">${msg}</p>
     <div class="dy-streak ${sk?'hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1 2.6 2 3 .1-3 .1-5.5.7-8.2Z"/></svg><b>${sk}</b><span>jour${sk>1?'s':''} de série</span></div>
-    <div class="dy-leg">${T4.map(x=>`<span style="--c:${x.c}"><i></i>${x.t.replace(' en cours','')}</span>`).join('')}</div></div>
+    </div>
   </div>
+  ${fGoalStrip()}
+  <h2 class="dy-h">Aujourd’hui</h2>
   <div class="dy-grid">${T4.map(tile).join('')}</div>
   ${rows.length?sec('',rows.join(''),'','ic tiles rituals'):''}
-  ${D.meals.length?sec('Repas',D.meals.map(mealCell).join('')+addCell('Ajouter un repas','newMeal'),'','ic tiles'):''}
-  ${!st().supps?'':sec('Mes compléments',`<button type="button" class="cell tap" data-act="suppList">${ico('spark','#30B0C7')}<span class="body"><span>${suppList().length?esc(suppList().map(x=>x.name).join(', ')):'Aucun complément'}</span><span class="fn">${suppList().length} complément${suppList().length>1?'s':''} · ajouter ou retirer</span></span>${I.chev}</button>`)}
-  ${!fOn('weight')?'':sec('Tendance',`<button class="cell tap" data-act="goStats"><span class="body"><span>Poids moyen sur 7 jours</span></span><span class="acc num">${a7!=null?fmt(a7)+' kg':'–'}</span>${I.chev}</button>`+
-    (s.startWeight&&a7!=null?`<div class="cell"><span class="body"><span class="fn">Depuis le départ (${fmt(s.startWeight)} kg)${s.targetWeight?' · cible '+fmt(s.targetWeight)+' kg':''}</span></span><span class="acc num" style="color:${a7<=s.startWeight?'var(--green)':'var(--orange)'}">${a7-s.startWeight>0?'+':''}${fmt(a7-s.startWeight)} kg</span></div>`:''),
-    '','tiles')}`;
+  ${D.meals.length?`<details class="dy-meals"><summary class="cell tap">${ico('meal','#34C759')}<span class="body"><span>Repas du jour</span><span class="fn">${D.meals.length} repas${tt.kcal!=null?' · '+fmt(tt.kcal,0)+' kcal':''}${tt.prot!=null?' · '+fmt(tt.prot,0)+' g de protéines':''}</span></span>${I.chev}</summary>${sec('',D.meals.map(mealCell).join('')+addCell('Ajouter un repas','newMeal'),'','ic tiles')}</details>`:''}
+  ${extra.length?sec('Mon suivi',extra.join(''),'','ic tiles'):''}`;
 }
 /* carte de l'objectif en tête de Forme : objectif, échéance, indicateurs suivis */
 /* cartes des objectifs en tête de Forme : un par objectif en cours (3 au plus), compte à rebours */
@@ -1819,11 +1835,16 @@ function fIndVal(i){const t=TODAY(),d7=Array.from({length:7},(_,k)=>addDays(t,-k
 const FW={m:'Au réveil',s:'Le soir',h:'Le dimanche',r:'À chaque repas',x:'À chaque séance'};
 /* section d'un objectif : détails, ses indicateurs et leurs valeurs, actions */
 function fGoalView(id){const G=fgList().find(x=>x.id===id);if(!G)return;const g=FGOALS.find(x=>x.id===G.type),left=G.date?diff(TODAY(),G.date):null,L=FIND.filter(i=>fgInds(G).includes(i.id)),on=G.status==='on';
+  const D=peekDay(TODAY()),fill=on?L.filter(i=>(i.w==='m'||i.w==='s')&&['num','scale','time','step'].includes(i.t)):[],shared=i=>fgOn().filter(x=>x.id!==G.id&&fgInds(x).includes(i.id)).map(fgTitle);
   sheet(esc(fgTitle(G)),`<div class="fg-view">
    <div class="fg-card"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">${g&&G.text?esc(g.l):'Mon objectif'}${on?'':G.status==='done'?' · atteint':' · arrêté'}</span><b>${esc(fgTitle(G))}</b><small>${[G.target?'Visé : '+esc(G.target):'',G.date?(g?.race?'Course le ':'Échéance le ')+fdate(G.date):'',G.start?'commencé le '+fdate(G.start):''].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0&&on?`<span class="fg-j"><b>${left}</b><small>jour${left>1?'s':''}</small></span>`:''}</div>
-   ${sec('Ses indicateurs',L.length?L.map(i=>`<div class="cell"><span class="body"><span>${i.l}</span><span class="fn">${esc(fIndVal(i))}</span></span><span class="fg-w">${FW[i.w]}</span></div>`).join(''):`<div class="cell"><span class="body fn">Aucun indicateur : touche « Modifier » pour en choisir.</span></div>`,'Seulement les indicateurs de cet objectif.','notile')}
+   ${fill.length?`<form id="sf" data-form="fgFill" data-id="${G.id}">${sec('À remplir aujourd’hui',fill.map(i=>fField(i,(i.w==='m'?D.morning:D.evening)?.[i.id])+(shared(i).length?`<div class="fg-sh">Commun avec ${shared(i).map(esc).join(', ')} : rempli une fois pour tous</div>`:'')).join(''),'Ce que tu notes ici va aussi dans ta fiche du réveil ou du soir et dans tes autres objectifs qui suivent le même indicateur.')}</form>`:''}
+   ${sec('Ses indicateurs',L.length?L.map(i=>`<div class="cell"><span class="body"><span>${i.l}</span><span class="fn">${esc(fIndVal(i))}${shared(i).length?' · aussi dans '+shared(i).map(esc).join(', '):''}</span></span><span class="fg-w">${FW[i.w]}</span></div>`).join(''):`<div class="cell"><span class="body fn">Aucun indicateur : touche « Modifier » pour en choisir.</span></div>`,'Seulement les indicateurs de cet objectif.','notile')}
    ${sec('',on?`<button type="button" class="cell tap" data-act="fGoal" data-id="${G.id}"><span class="body"><span>Modifier l’objectif et ses indicateurs</span></span>${I.chev}</button><button type="button" class="cell tap center fg-done" data-act="fgEnd" data-id="${G.id}" data-how="done">Objectif atteint</button><button type="button" class="cell tap danger center" data-act="fgEnd" data-id="${G.id}" data-how="stop">Mettre fin à cet objectif</button>`:`<button type="button" class="cell tap center" data-act="fgBack" data-id="${G.id}">Reprendre cet objectif</button>`)}
-  </div>`,{save:''})}
+  </div>`,{save:fill.length?'Enregistrer':''})}
+/* objectifs en pastilles (une ligne qui défile) : toucher = la section de l'objectif */
+function fGoalStrip(){const L=fgOn();if(!L.length)return fGoalCard();
+  return `<div class="fg-strip">${L.map(G=>{const left=G.date?diff(TODAY(),G.date):null;return `<button type="button" class="fg-pill" data-act="fGoalView" data-id="${G.id}"><span class="fg-i">${I.target}</span><span class="fg-pb"><b>${esc(fgTitle(G))}</b><small>${[G.target?esc(G.target):'',left!=null?(left>0?'J-'+left:left===0?'Jour J':'échéance passée'):''].filter(Boolean).join(' · ')||fgInds(G).length+' indicateurs'}</small></span></button>`}).join('')}${L.length<FG_MAX?`<button type="button" class="fg-pill add" data-act="fgNew" aria-label="Ajouter un objectif">${I.plus}</button>`:''}</div>`}
 /* indicateurs : rec = conseillés pour l'objectif affiché */
 const fIndSecs=(ids,rec)=>FFAM.map(([f,fl])=>sec(fl,FIND.filter(i=>i.fam===f).map(i=>`<label class="cell" for="fi_${i.id}"><span class="body"><span>${i.l}<em class="fg-rec" data-rec="${i.id}" ${rec.has(i.id)?'':'hidden'}>conseillé</em></span><span class="fn">${[{m:'Au réveil',s:'Le soir',h:'Le dimanche',r:'À chaque repas',x:'À chaque séance'}[i.w],i.why].filter(Boolean).join(' · ')}</span></span><input id="fi_${i.id}" type="checkbox" class="switch" name="find" value="${i.id}" ${ids.has(i.id)?'checked':''}></label>`).join(''),'','notile')).join('')+
   `<p class="sec-f">Indicateurs choisis parmi ceux qu’utilisent les coachs et les montres : fréquence cardiaque au repos et variabilité cardiaque pour la récupération, échelles de fatigue, de courbatures, de stress et de sommeil (comme l’indice de Hooper), volume hebdomadaire et sortie longue pour la course.</p>`;
@@ -3050,9 +3071,9 @@ function suppListSheet(){const L=suppList();sheet('Mes compléments',`${sec('',(
 /* catalogue : coche ce que tu prends en ce moment et la durée ; décocher retire le complément */
 function suppPickSheet(){const L=suppList(),mine=k=>L.find(x=>suppCatOf(x)?.k===k);
   const durSel=(c,x)=>{const keep=x?.until&&x.until>=TODAY();return `<select name="dur_${c.k}" aria-label="Durée">${keep?`<option value="keep" selected>Jusqu’au ${fdate(x.until)}</option>`:''}${SUPP_DUR.map(([v,l])=>`<option value="${v}" ${!keep&&x&&!x.until&&!v?'selected':''}>${l}</option>`).join('')}</select>`};
-  const groups=[...new Set(SUPP_CAT.map(c=>c.g))];
-  sheet('Choisir mes compléments',`<form id="sf" data-form="suppPick">
-   ${groups.map(g=>sec(g,SUPP_CAT.filter(c=>c.g===g).map(c=>{const x=mine(c.k);return `<div class="cell sp-pick"><label class="sp-l" for="pk_${c.k}"><span class="body"><span>${c.name}</span><span class="fn">${c.dose}${c.tip?' · '+c.tip:''}</span></span><input id="pk_${c.k}" type="checkbox" class="switch" name="pk" value="${c.k}" ${x?'checked':''}></label><label class="sp-dur"><span>Pendant</span>${durSel(c,x)}</label></div>`}).join(''),'','notile')).join('')}
+  const groups=['Sport',...new Set(SUPP_CAT.map(c=>c.g))].filter((g,k,a)=>a.indexOf(g)===k);
+  sheet('Choisir mes compléments',`<form id="sf" data-form="suppPick"><div class="sp-search"><input id="spq" type="search" placeholder="Rechercher : créatine, magnésium, oméga-3…" autocomplete="off" aria-label="Rechercher un complément"></div>
+   ${groups.map(g=>sec(g,SUPP_CAT.filter(c=>c.g===g).map(c=>{const x=mine(c.k);return `<div class="cell sp-pick" data-q="${esc((c.name+' '+c.g).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))}"><label class="sp-l" for="pk_${c.k}"><span class="body"><span>${c.name}</span><span class="fn">${c.dose}${c.tip?' · '+c.tip:''}</span></span><input id="pk_${c.k}" type="checkbox" class="switch" name="pk" value="${c.k}" ${x?'checked':''}></label><label class="sp-dur"><span>Pendant</span>${durSel(c,x)}</label></div>`}).join(''),'','notile')).join('')}
    <p class="sec-f">Repères généraux, pas un avis médical : demande conseil à ton médecin ou ton pharmacien, surtout si tu prends un traitement. Tu peux changer la dose et le moment de prise en touchant le complément dans ta liste.</p>
   </form>`)}
 function suppSheet(x){const isNew=!x;x=x||{name:'',dose:'',when:'repas',meals:['petitdej','dejeuner'],daily:false,season:'all',tip:''};
@@ -3337,6 +3358,10 @@ document.addEventListener('submit',ev=>{
      Object.assign(G,{type:v.gtype||'',text:String(v.gtext||'').trim(),target:String(v.gtarget||'').trim(),date:v.gdate||'',inds:FIND.map(i=>i.id).filter(id=>ids.includes(id))});
      if(v.weekKm!=null)s0.weekKm=num(v.weekKm);fgSync();
      save();try{notifSync()}catch(e){}closeSheet();render();hud('Objectif enregistré');break}
+   case 'fgFill':{const G=fgList().find(x=>x.id===f.dataset.id);if(!G)break;const D=day(t),mv={},ev={};
+     FIND.filter(i=>fgInds(G).includes(i.id)&&(i.w==='m'||i.w==='s')).forEach(i=>{const r=fRead(i,v,f);if(r===undefined||r===null||r==='')return;(i.w==='m'?mv:ev)[i.id]=r});
+     if(Object.keys(mv).length)D.morning=Object.assign(D.morning||{time:nowHM()},mv);if(Object.keys(ev).length)D.evening=Object.assign(D.evening||{},ev);
+     save();closeSheet();render();hud('Enregistré · visible dans tes fiches et tes autres objectifs');break}
    case 'finds':{const ids=fd.getAll('find');if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st();s0.finds=FIND.map(i=>i.id).filter(id=>ids.includes(id));if(v.weekKm!=null)s0.weekKm=num(v.weekKm);
      save();try{notifSync()}catch(e){}closeSheet();render();hud('Indicateurs enregistrés');break}
    case 'cardio':{const dur=num(v.cdur),dist=num(v.cdist);let pace='';
@@ -3969,6 +3994,8 @@ async function brSaveZip(){const f=S.brZip;if(!f)return;const done=()=>{if(S.brZ
   done();
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 const REC={};
+document.addEventListener('input',ev=>{if(ev.target.id!=='spq')return;const q=ev.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  document.querySelectorAll('#sf .sp-pick').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)})});
 document.addEventListener('input',ev=>{if(ev.target.id!=='brq')return;S.brQ=ev.target.value;const r=$('#brres');if(r)r.innerHTML=brResults()});
 function brRecordSheet(){sheet('Mémo vocal',`${sec('',`<div class="cell br-rec"><span class="br-rt" id="brrt">0:00</span><button type="button" class="br-rb" data-act="brRecGo" id="brrb" aria-label="Enregistrer"></button><span class="fn" id="brrs">Touche le rond pour enregistrer.</span></div>`,'','notile')}`,{save:''})}
 async function brRecToggle(){const b=$('#brrb');
