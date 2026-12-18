@@ -1414,6 +1414,19 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 .fin-btns[style*="--n:1"] .fin-btn{flex-direction:row;justify-content:center;gap:12px;padding:10px 16px;font-size:17px}
 .fin-btns[style*="--n:1"] .fb-i{width:40px;height:40px}
 .fin-more-btn{display:block;width:100%;margin:8px 0 14px;padding:14px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);font:600 16px var(--font);color:var(--area);text-align:center;cursor:pointer}
+/* plafonds par catégorie */
+.cap-row{display:flex!important;flex-direction:column;align-items:stretch!important;gap:6px;padding-block:12px!important}
+.cap-top{display:flex;align-items:baseline;gap:8px}.cap-l{flex:1;font-weight:600}
+.cap-v{font-size:15px;color:var(--label2);white-space:nowrap}.cap-v b{color:var(--label);font-size:17px}
+.cap-bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--label) 12%,transparent);overflow:hidden}
+.cap-bar i{display:block;height:100%;border-radius:5px;background:var(--area);transition:width .6s}
+.cap-bar.warn i{background:#FF9F0A}.cap-bar.over i{background:#FF453A}
+.cap-s{font-size:14px;color:var(--label2)}.cap-s.warn{color:#FF9F0A;font-weight:600}.cap-s.over{color:#FF453A;font-weight:700}
+.cap-row.sub{padding-left:28px!important}
+.fin-edit{margin-left:auto;border:0;background:color-mix(in srgb,var(--area) 18%,transparent);color:var(--area);font:600 14px var(--font);padding:6px 12px;border-radius:999px;cursor:pointer}
+.sec-h:has(.fin-edit){display:flex;align-items:center}
+.cap-f.main span:first-child{font-weight:600}.cap-f.sub,.cell.sub{padding-left:28px}
+.cap-d>summary{list-style:none;font-size:15px}.cap-d>summary::-webkit-details-marker{display:none}
 </style>
 
 </head><body>
@@ -2450,7 +2463,8 @@ Faites ces 14 derniers jours : ${todos().filter(x=>x.done&&(x.doneAt||0)>Date.no
  finances(){const F=fin(),t=TODAY(),m=monthKey(t),tx=F.tx.filter(x=>monthKey(x.date)===m),out=sum(tx.filter(spend).map(x=>x.amount)),inn=sum(tx.filter(earned).map(x=>x.amount)),sv=sum(tx.filter(saved).map(x=>x.amount))-sum(tx.filter(wd).map(x=>x.amount));
   const cats={};tx.filter(spend).forEach(x=>{const k=x.cat+(x.sub?' › '+x.sub:'');cats[k]=(cats[k]||0)+x.amount});
   const prev=addMonths(m+'-15',-1).slice(0,7),pout=sum(F.tx.filter(x=>monthKey(x.date)===prev&&spend(x)).map(x=>x.amount));
-  return `Mois en cours (${m}) : revenus ${eur(inn)}, dépenses ${eur(out)}, épargne nette (versements − retraits) ${eur(sv)} (virements entre ses comptes et argent « pour un proche » exclus)${accounts().length?'. Comptes : '+accounts().map(a=>`[id ${a.id}] ${a.name}${a.bal!=null?' (solde réel '+eur(accBal(a),true)+')':''}`).join(', '):''}${F.budget?' sur un budget de '+eur(F.budget):''}. Mois précédent : dépenses ${eur(pout)}.
+  const capsC=capsOf(m),capTxt=Object.keys(capsC).length?' Plafonds du mois : '+Object.entries(capsC).map(([k,a])=>k.replace('|',' › ')+' '+eur(a)).join(', ')+'.':'';
+  return `${capTxt}Mois en cours (${m}) : revenus ${eur(inn)}, dépenses ${eur(out)}, épargne nette (versements − retraits) ${eur(sv)} (virements entre ses comptes et argent « pour un proche » exclus)${accounts().length?'. Comptes : '+accounts().map(a=>`[id ${a.id}] ${a.name}${a.bal!=null?' (solde réel '+eur(accBal(a),true)+')':''}`).join(', '):''}${F.budget?' sur un budget de '+eur(F.budget):''}. Mois précédent : dépenses ${eur(pout)}.
 Par catégorie ce mois : ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+eur(v)).join(', ')||'-'}.
 Dernières opérations : ${F.tx.slice(-40).map(x=>`[id ${x.id}] ${x.date} ${x.kind==='out'?'-':'+'}${eur(x.amount)} ${catLabel(x)}${x.note?' ('+cut(x.note,40)+')':''}`).join(' ; ')||'aucune'}
 Récurrent : revenus ${eur(sum(F.plans.filter(p=>p.rep&&pIn(p)).map(monthlyEq)))} / mois, charges ${eur(sum(F.plans.filter(p=>p.rep&&!pIn(p)).map(monthlyEq)))} / mois (lissées) : ${F.plans.filter(p=>p.rep).map(p=>`[id ${p.id}] ${p.title} ${pIn(p)?'+':'-'}${eur(p.amount)} ${repTxt(p)}`).join(' ; ')||'rien'}.
@@ -2473,7 +2487,7 @@ Forme : poids moyen 7 j ${a7!=null?fmt(a7)+' kg':'?'} (départ ${s.startWeight??
 Carrière : ${weekApps()}/${car().goal} candidatures cette semaine, ${jobs().filter(jobOpen).length} en cours, ${jobs().filter(relanceDue).length} à relancer, ${ivUpcoming().length} entretien(s) à venir, ${events().filter(e=>e.date>=t).length} événement(s) à venir.
 Tâches : ${todos().filter(x=>!x.done&&x.due&&dueLast(x)<t).length} en retard, ${todos().filter(x=>!x.done&&x.due===t).length} aujourd’hui, ${todos().filter(x=>!x.done).length} ouvertes : ${todos().filter(x=>!x.done).slice(0,40).map(x=>`${x.title} [id ${x.id}, ${x.prio}${x.due?', '+x.due+(x.time?' '+x.time:''):''}]`).join(' ; ')}.
 Séances de sport prévues (14 j, créneaux fixes à respecter, ne pas les déplacer sans le dire) : ${sessTxt(t,addDays(t,14))}. Programmes : ${db.templates.map(x=>x.name+' ('+x.exercises.length+' exercices)').join(', ')||'aucun'}.${lastFormeAdvice()?' Dernier conseil du coach Forme : '+lastFormeAdvice():''}
-Finances : dépensé ce mois ${eur(out)}${F.budget?' sur '+eur(F.budget):''}, ${upcoming(t,addDays(t,14)).length} échéance(s) dans 14 j, épargne ${eur(sum(F.goals.map(g=>g.saved||0)))}, placements ${eur(sum(F.inv.map(invVal)))}.
+Finances : dépensé ce mois ${eur(out)}${budgetOf(monthKey(TODAY()))?' sur '+eur(budgetOf(monthKey(TODAY()))):''}, ${upcoming(t,addDays(t,14)).length} échéance(s) dans 14 j, épargne ${eur(sum(F.goals.map(g=>g.saved||0)))}, placements ${eur(sum(F.inv.map(invVal)))}.
 Savoir : ${notes().length} notes, dernières : ${notes().slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,5).map(n=>n.title).join(', ')||'-'}.`;
   const pre={'Forme :':'forme','Séances prévues':'forme','Carrière :':'carriere','Tâches :':'taches','Finances :':'finances','Savoir :':'savoir'};
   return txt.split('\n').filter(l=>{const k=Object.keys(pre).find(p=>l.startsWith(p));return !k||areaOn(pre[k])}).join('\n')}};
@@ -2701,7 +2715,7 @@ const GUIDE={
    ['Déclarer une dépense ou un revenu récurrent (loyer, salaire)',()=>fin().plans.length>0,'fiNewPlan'],
    ['Créer un objectif d’épargne',()=>fin().goals.length>0,'fiNewGoal'],
    ['Importer un relevé ou brancher Apple Pay',()=>fin().tx.some(x=>x.src==='bank'||x.src==='applepay'),'fiPaySetup'],
-   ['Fixer un budget mensuel',()=>!!fin().budget,'finBudgetSet']],
+   ['Fixer un budget mensuel',()=>!!budgetOf(monthKey(TODAY())),'finBudgetSet']],
   tips:['Catégories et sous-catégories : touche une catégorie du budget pour voir le détail (ex. total voiture).','Épargne, placements, virements entre tes comptes et argent pour un proche ne comptent pas comme des dépenses.','« À anticiper » calcule combien mettre de côté chaque mois pour une grosse dépense.','Un prélèvement groupé (loyer + parking) est reconnu à l’import.']},
  savoir:{name:'Savoir',color:'#8E5CC9',intro:'Ton deuxième cerveau : des notes reliées entre elles, avec photos, mémos vocaux et liens, plus ta lecture chronométrée.',
   steps:[['Écrire une première note',()=>notes().length>0,'brNew'],
@@ -4186,7 +4200,7 @@ function brainAct(act,id,el){const n=notes().find(x=>x.id===id);
   return true}
 /* ================= section Finances : budget, dépenses à venir, épargne, investissements ================= */
 /* db.fin : tx (opérations), plans (dépenses prévues/récurrentes), goals (épargne), inv (comptes d'investissement), budget (budget mensuel) */
-const fin=()=>db.fin||(db.fin={tx:[],plans:[],goals:[],inv:[],budget:null});
+const fin=()=>{const F=db.fin||(db.fin={tx:[],plans:[],goals:[],inv:[],budget:null});if(F.budgetCfg&&typeof applyCustomCats==='function')applyCustomCats();return F};
 const eur=(n,sign)=>{if(n==null||isNaN(n))return '–';const v=Math.round(n*100)/100;return (sign&&v>0?'+':'')+v.toLocaleString(LOC,{style:'currency',currency:'EUR',minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
 /* montant court pour les compteurs : arrondi à l'euro, en k€ au-delà de 10 000 € */
 const eurK=(n,sign)=>{if(n==null||isNaN(n))return '–';const a=Math.abs(n),t=a>=1e4?(a/1e3).toLocaleString(LOC,{maximumFractionDigits:1})+' k€':Math.round(a).toLocaleString(LOC)+' €';return (n<0?'−':sign&&n>0?'+':'')+t};
@@ -4203,10 +4217,25 @@ const FSUB={'Logement':['Loyer ou crédit','Charges','Énergie','Eau','Internet 
  'Banque & assurances':['Frais bancaires','Autres assurances','Crédit conso'],
  'Impôts':['Impôt sur le revenu','Taxe foncière ou d’habitation','Amendes'],
  'Cadeaux & dons':['Cadeaux','Dons','Aide à la famille']};
+const FSUB_BASE=JSON.parse(JSON.stringify(FSUB));
 const FCATS_OUT=[...Object.keys(FSUB),'Épargne','Placement','Virement entre mes comptes','Pour un proche','Autre'];
 /* Épargne (tontine, livret…) et Placement (club d'investissement, PEA…) : l'argent sort du compte mais n'est pas dépensé */
 /* Retrait d'épargne (LEP → compte courant) : l'argent revient sur le compte mais ce n'est pas un revenu ; il diminue l'objectif ou le placement d'origine */
 const WD='Retrait d’épargne',isSaveCat=c=>c==='Épargne'||c==='Placement'||c===WD,MV='Virement entre mes comptes',PX='Pour un proche',isMove=x=>x.cat===MV||x.cat===PX,spend=x=>x.kind==='out'&&!isSaveCat(x.cat)&&!isMove(x),saved=x=>x.kind==='out'&&isSaveCat(x.cat),wd=x=>x.kind==='in'&&x.cat===WD,earned=x=>x.kind==='in'&&x.cat!==WD&&!isMove(x);
+/* Budget par catégorie (demande de Fabrice, déc. 2026 ; tout est réglable par l'utilisateur) : fin.budgetCfg = {v:[{m:'AAAA-MM', caps:{'Catégorie':montant,'Catégorie|Sous-catégorie':montant}}], mode:'sum'|'own', warn:% d'alerte, custom:{cats:{nom:[sous-cat]}, subs:{catégorie:[sous-cat]}}, updated}
+   Une modification s'applique à partir du mois en cours (nouvelle version datée) : les mois passés gardent leurs plafonds. Les plafonds sont reportés tant qu'on ne les change pas. */
+const bcfg=()=>{const F=fin();const C=F.budgetCfg||(F.budgetCfg={v:[],mode:'sum',warn:80,custom:{cats:{},subs:{}},updated:0});C.custom=C.custom||{cats:{},subs:{}};C.custom.cats=C.custom.cats||{};C.custom.subs=C.custom.subs||{};C.v=C.v||[];return C};
+const capsOf=m=>{const v=bcfg().v.filter(x=>x.m<=m).sort((a,b)=>a.m.localeCompare(b.m)).pop();return v?v.caps||{}:{}};
+const capCat=(caps,c)=>{if(caps[c]!=null)return caps[c];const s=Object.entries(caps).filter(([k])=>k.startsWith(c+'|'));return s.length?Math.round(sum(s.map(x=>x[1]))*100)/100:null};
+const capTotal=caps=>Math.round(sum([...new Set(Object.keys(caps).map(k=>k.split('|')[0]))].map(c=>capCat(caps,c)||0))*100)/100;
+const budgetOf=m=>{const caps=capsOf(m);return Object.keys(caps).length&&bcfg().mode!=='own'?capTotal(caps):fin().budget||null};
+let CUSTOM_SIG='';
+/* catégories et sous-catégories ajoutées par l'utilisateur, fusionnées dans FSUB / FCATS_OUT */
+function applyCustomCats(){const c0=db.fin?.budgetCfg?.custom||{},c={cats:c0.cats||{},subs:c0.subs||{}},sig=JSON.stringify(c);if(sig===CUSTOM_SIG)return;CUSTOM_SIG=sig;
+  Object.keys(FSUB).forEach(k=>{if(FSUB_BASE[k]==null)delete FSUB[k];else FSUB[k]=FSUB_BASE[k].slice()});
+  Object.entries(c.cats).forEach(([k,subs])=>{if(!FSUB[k])FSUB[k]=[];(subs||[]).forEach(x=>{if(!FSUB[k].includes(x))FSUB[k].push(x)})});
+  Object.entries(c.subs).forEach(([k,subs])=>{if(FSUB[k])(subs||[]).forEach(x=>{if(!FSUB[k].includes(x))FSUB[k].push(x)})});
+  FCATS_OUT.splice(0,FCATS_OUT.length,...Object.keys(FSUB),'Épargne','Placement',MV,PX,'Autre')}
 /* comptes bancaires (plusieurs banques) : fin.accounts = [{id, name, sig (format de fichier reconnu), cards (cartes Apple Pay de ce compte)}] */
 const accounts=()=>fin().accounts||(fin().accounts=[]),accName=id=>accounts().find(a=>a.id===id)?.name||'';
 /* relie une opération d'épargne à son objectif (g:id) ou placement (i:id) : versement ajouté, retiré si on change ou supprime l'opération */
@@ -4274,15 +4303,23 @@ const finBtns=bs=>`<div class="fin-btns" style="--n:${bs.length}">${bs.map(b=>b.
 const finInfo=(t,x)=>` <button type="button" class="fin-info" data-act="finInfo" data-t="${esc(t)}" data-x="${esc(x)}" aria-label="Comment c’est calculé">i</button>`;
 const csec=(h,body)=>`<section class="sec"><div class="sec-h">${h}</div>${body}</section>`;
 const finCards=cs=>`<div class="fin-cards">${cs.map(c=>`<button type="button" class="fin-card${c.on?' on':''}${c.add?' add':''}" data-act="${c.act}" ${c.v!=null&&c.act==='finAcc'?`data-v="${c.id}"`:''}>${c.add?`<span class="fb-i"><svg viewBox="0 0 24 24" aria-hidden="true">${FIC.gear}</svg></span><span class="fc-n">${c.name}</span>`:`<span class="fc-n">${esc(c.name)}</span><b class="fc-v ${c.v<0?'neg':''}">${c.v==null?'–':eurK(c.v,true)}</b><span class="fc-s">${c.sub||''}</span>`}</button>`).join('')}</div>`;
-function catBreak(tx){const sp=tx.filter(spend),mains=[...new Set(sp.map(x=>x.cat))].map(c=>[c,sum(sp.filter(x=>x.cat===c).map(x=>x.amount))]).sort((a,b)=>b[1]-a[1]);if(!mains.length)return '';const mx=mains[0][1];
-  const bar=(l,n,m,cls='')=>`<span class="st-l">${esc(l)}</span><span class="st-bar"><i style="width:${Math.max(3,Math.min(100,n/m*100))}%"></i></span><span class="st-v fin-v">${eur(n)}</span>`;
-  return sec('Par catégorie'+finInfo('Par catégorie','Seules les vraies dépenses comptent ici. L’épargne (tontine, livret, placements) n’est pas une dépense, un retrait d’épargne n’est pas un revenu, et un virement entre tes comptes ne compte ni dans l’un ni dans l’autre. Touche une catégorie pour voir ses sous-catégories.'),mains.map(([c,n])=>{const xs=sp.filter(x=>x.cat===c),subs=[...new Set(xs.map(x=>x.sub||''))].map(x=>[x||'Sans précision',sum(xs.filter(y=>(y.sub||'')===x).map(y=>y.amount))]).sort((a,b)=>b[1]-a[1]);
+function catBreak(tx,m){m=m||monthKey(TODAY());const sp=tx.filter(spend),caps=capsOf(m),warn=(bcfg().warn||80)/100;
+  const cats=[...new Set([...sp.map(x=>x.cat),...Object.keys(caps).map(k=>k.split('|')[0])])];
+  const mains=cats.map(c=>[c,sum(sp.filter(x=>x.cat===c).map(x=>x.amount)),capCat(caps,c)]).sort((a,b)=>(b[2]!=null)-(a[2]!=null)||b[1]-a[1]);
+  if(!mains.length)return csec('Par catégorie',finBtns([{act:'finBudgetSet',ic:'goal',l:'Fixer mes plafonds'}]));const mx=Math.max(...mains.map(x=>x[1]),1);
+  const bar=(l,n,M)=>`<span class="st-l">${esc(l)}</span><span class="st-bar"><i style="width:${Math.max(3,Math.min(100,n/M*100))}%"></i></span><span class="st-v fin-v">${eur(n)}</span>`;
+  const capRow=(l,n,cap)=>{const p=cap>0?n/cap:n>0?2:0,stt=p>=1&&n>0?'over':p>=warn?'warn':'';return `<span class="cap-top"><span class="cap-l">${esc(l)}</span><span class="cap-v"><b>${eur(n)}</b> / ${eur(cap)}</span></span><span class="cap-bar ${stt}"><i style="width:${Math.min(100,p*100)}%"></i></span><span class="cap-s ${stt}">${n>cap?'Dépassé de '+eur(n-cap):'Reste '+eur(cap-n)}${stt==='warn'?' · attention':''}</span>`};
+  const line=(l,n,cap,M,cls)=>cap!=null?`<div class="cell cap-row ${cls||''}">${capRow(l,n,cap)}</div>`:`<div class="cell st-row ${cls||''}">${bar(l,n,M)}</div>`;
+  return sec('Par catégorie'+finInfo('Par catégorie',`Seules les vraies dépenses comptent ici : l’épargne, les retraits d’épargne et les virements entre tes comptes n’y sont pas. Avec un plafond, tu vois le reste disponible ; la jauge passe en orange à ${bcfg().warn||80} % du plafond et en rouge au-delà (réglable). Touche une catégorie pour voir ses sous-catégories.`)+`<button type="button" class="fin-edit" data-act="finBudgetSet">Plafonds</button>`,mains.map(([c,n,cap])=>{const xs=sp.filter(x=>x.cat===c);
+    const subNames=[...new Set([...xs.map(x=>x.sub||''),...Object.keys(caps).filter(k=>k.startsWith(c+'|')).map(k=>k.split('|')[1])])];
+    const subs=subNames.map(x=>[x||'Sans précision',sum(xs.filter(y=>(y.sub||'')===x).map(y=>y.amount)),x&&caps[c+'|'+x]!=null?caps[c+'|'+x]:null]).sort((a,b)=>b[1]-a[1]);
     const car=xs.filter(x=>/^Voiture/.test(x.sub||'')),carT=sum(car.map(x=>x.amount));
-    return subs.length>1||subs[0][0]!=='Sans précision'?`<details class="cat-d"><summary class="cell st-row">${bar(c,n,mx)}</summary>${car.length&&carT<n?`<div class="cell st-row sub car">${bar('dont voiture (total)',carT,n)}</div>`:''}${subs.map(([x,v])=>`<div class="cell st-row sub">${bar(x,v,n)}</div>`).join('')}</details>`:`<div class="cell st-row">${bar(c,n,mx)}</div>`}).join(''),'','notile')}
+    const head=cap!=null?`<summary class="cell cap-row">${capRow(c,n,cap)}</summary>`:`<summary class="cell st-row">${bar(c,n,mx)}</summary>`;
+    return subs.length>1||(subs[0]&&subs[0][0]!=='Sans précision')?`<details class="cat-d">${head}${car.length&&carT<n?line('dont voiture (total)',carT,null,n,'sub car'):''}${subs.map(([x,v,sc])=>line(x,v,sc,n||1,'sub')).join('')}</details>`:line(c,n,cap,mx)}).join(''),'','notile')}
 function finBudget(){const m=S.finM||monthKey(TODAY()),F=fin(),A2=accounts(),fa=A2.some(a=>a.id===S.finAcc)||S.finAcc==='none'?S.finAcc:'',all=F.tx.filter(x=>monthKey(x.date)===m),tx=all.filter(x=>!fa||(fa==='none'?!x.acc:x.acc===fa));
   const mEnd=addDays(addMonths(m+'-01',1),-1),upTo=mEnd<TODAY()?mEnd:TODAY();
   const flowOf=xs=>sum(xs.filter(x=>x.kind==='in').map(x=>x.amount))-sum(xs.filter(x=>x.kind==='out').map(x=>x.amount));
-  const out=sum(tx.filter(spend).map(x=>x.amount)),inn=sum(tx.filter(earned).map(x=>x.amount)),sv=sum(tx.filter(saved).map(x=>x.amount))-sum(tx.filter(wd).map(x=>x.amount)),b=F.budget;
+  const out=sum(tx.filter(spend).map(x=>x.amount)),inn=sum(tx.filter(earned).map(x=>x.amount)),sv=sum(tx.filter(saved).map(x=>x.amount))-sum(tx.filter(wd).map(x=>x.amount)),b=fa?null:budgetOf(m);
   const byDay=[...new Set(tx.map(x=>x.date))].sort().reverse();
   const cur=m===monthKey(TODAY());
   const bals=A2.map(a=>accBal(a,upTo)),known=bals.filter(x=>x!=null);
@@ -4298,7 +4335,7 @@ function finBudget(){const m=S.finM||monthKey(TODAY()),F=fin(),A2=accounts(),fa=
    ${finBtns([{act:'fiNewOut',ic:'out',l:'Dépense'},{act:'fiNewIn',ic:'in',l:'Revenu'},{file:'bankImport',accept:'.csv,.txt,.xlsx,.xls,.ofx,.qfx',ic:'imp',l:'Relevé'},{act:'finMore',ic:'more',l:'Plus'}])}
    ${cards?csec('Mes comptes'+finInfo('Mes comptes','Solde réel = solde initial du compte (dans « Gérer ») + toutes ses opérations depuis, reporté de mois en mois. Sans solde initial, la carte montre le flux du mois : entrées − sorties, virements entre tes comptes et épargne compris. Touche une carte pour ne voir que ce compte.'),finCards(cards)):''}
    <div class="fin-sum"><span>Solde du mois${fa?' sur ce compte':''}</span><b class="${inn-out-sv>=0?'in':'out'}">${eur(inn-out-sv,true)}</b>${finInfo('Solde du mois','Revenus − dépenses − épargne nette (versements − retraits) de ce mois. L’épargne n’est pas une dépense, un retrait d’épargne n’est pas un revenu, un virement entre tes comptes ne compte ni dans l’un ni dans l’autre.')}</div>
-   ${catBreak(tx)}
+   ${catBreak(tx,m)}
    ${byDay.length?`<h2 class="fin-h2">Opérations</h2>`+byDay.map(d=>sec(fday(d),tx.filter(x=>x.date===d).map(row).join(''),'','notile fin-day')).join('')
      :sec('',`<div class="cell"><span class="body fn">Aucune opération en ${monthName(m)}. Touche « Dépense » pour en ajouter une, ou importe un relevé.</span></div>`,'','notile')}`}
 function finPlans(){const t=TODAY(),eom=addMonths(monthKey(t)+'-01',1).slice(0,8)+'01',end=addDays(eom,-1),F=fin();
@@ -4382,7 +4419,22 @@ function fiInvSheet(a){const isNew=!a;a=a||{name:'',type:'PEA',vals:[],flows:[]}
    ${(a.vals||[]).length?sec('Valeurs enregistrées',a.vals.slice().reverse().slice(0,12).map(x=>`<div class="cell"><span class="body">${fday(x.d)}</span><span class="fin-amt">${eur(x.v)}</span></div>`).join(''),'','notile'):''}
    ${isNew?'':sec('',`<button type="button" class="cell tap danger center" data-act="fiDelInv" data-id="${a.id}">Supprimer le placement</button>`)}
   </form>`)}
-function fiBudgetSheet(){const b=fin().budget;sheet('Budget mensuel',`<form id="sf" data-form="fiBudget">${sec('',amountField('budget','Dépenses par mois',b?String(b).replace('.',','):'').replace(' required',''),'Laisse vide pour ne pas suivre de budget. Le cercle « dépensé » se remplit au fil du mois.')}</form>`)}
+function fiBudgetSheet(){const C=bcfg(),m=monthKey(TODAY()),caps=capsOf(m),own=fin().budget,tot=capTotal(caps);
+  const val=k=>caps[k]!=null?String(caps[k]).replace('.',','):'';
+  const fld=(k,label,cls='')=>`<label class="cell field cap-f ${cls}" for="cp-${uidOf(k)}"><span>${esc(label)}</span><input id="cp-${uidOf(k)}" name="cap:${esc(k)}" inputmode="decimal" value="${val(k)}" placeholder="—" autocomplete="off"><span class="l2">€</span></label>`;
+  const cats=Object.keys(FSUB).concat(['Autre']);
+  sheet('Budget et plafonds',`<form id="sf" data-form="fiBudget">
+   ${sec('Budget du mois',`<label class="cell" for="bm1"><span class="body"><span>Somme de mes plafonds</span><span class="fn">${tot?eur(tot)+' par mois':'renseigne des plafonds ci-dessous'}</span></span><input id="bm1" type="radio" name="bmode" value="sum" ${C.mode!=='own'?'checked':''}></label>
+     <label class="cell" for="bm2"><span class="body"><span>Montant libre</span></span><input id="bm2" type="radio" name="bmode" value="own" ${C.mode==='own'?'checked':''}></label>
+     ${amountField('budget','Montant',own?String(own).replace('.',','):'').replace(' required','')}`,'Sans plafond, c’est le montant libre qui compte. Laisse tout vide pour ne pas suivre de budget.')}
+   ${sec('Alerte',`<label class="cell field" for="bwarn"><span>Prévenir à partir de</span><input id="bwarn" name="warn" inputmode="numeric" value="${C.warn||80}" autocomplete="off"><span class="l2">% du plafond</span></label>`)}
+   ${sec('Plafonds par catégorie',cats.map(c=>{const subs=FSUB[c]||[],nSub=subs.filter(x=>caps[c+'|'+x]!=null).length,custom=C.custom.cats[c]!=null;
+      return fld(c,c,'main')+(c==='Autre'?'':`<details class="cap-d"><summary class="cell tap link">Sous-catégories${nSub?' · '+nSub+' plafond'+(nSub>1?'s':''):''}</summary>${subs.map(x=>fld(c+'|'+x,x,'sub')).join('')}
+        <label class="cell field sub" for="ns-${uidOf(c)}"><span>Nouvelle sous-catégorie</span><input id="ns-${uidOf(c)}" name="newsub:${esc(c)}" placeholder="Nom" autocomplete="off"></label>
+        ${custom?`<label class="cell sub" for="dc-${uidOf(c)}"><span class="body fn">Supprimer la catégorie « ${esc(c)} » (les opérations restent)</span><input id="dc-${uidOf(c)}" name="delcat:${esc(c)}" type="checkbox" class="switch"></label>`:''}</details>`)}).join(''),'Un plafond de catégorie vide = la somme de ses sous-catégories. Un changement compte à partir de ce mois : les mois passés gardent leurs plafonds, et ceux-ci sont reportés chaque mois tant que tu ne les modifies pas.')}
+   ${sec('Nouvelle catégorie',`<label class="cell field" for="nc1"><span>Nom</span><input id="nc1" name="newcat" placeholder="ex. Imprévus" autocomplete="off"></label>${amountField('newcatcap','Plafond','').replace(' required','')}`)}
+  </form>`)}
+const uidOf=k=>String(k).replace(/[^a-z0-9]/gi,c=>c.charCodeAt(0).toString(36));
 function finSubmit(f,v){const F=fin(),id=f.dataset.id,t=TODAY();let msg='';if(v.cat!=null){const cp=catPart(v.cat);v.cat=cp.cat;v.sub=cp.sub}
   switch(f.dataset.form){
    case 'fiTx':{const a=num(v.amount);if(!a||a<=0){hud('Indique un montant');return}let x=F.tx.find(y=>y.id===id);const isNew=!x;if(isNew){x={id:uid(),kind:f.dataset.kind||'out'};F.tx.push(x)}
@@ -4410,7 +4462,14 @@ function finSubmit(f,v){const F=fin(),id=f.dataset.id,t=TODAY();let msg='';if(v.
    case 'fiSplit':{const x=F.tx.find(y=>y.id===id),a=num(v.part);if(!x)return;if(!a||a<=0||a>=x.amount){hud('Montant entre 0 et '+eur(x.amount));return}
      txLink(x,true);x.amount=Math.round((x.amount-a)*100)/100;txLink(x);let k=1;while(F.tx.some(y=>y.id===x.id+'-s'+k))k++;
      const y={id:x.id+'-s'+k,kind:x.kind,amount:a,cat:v.cat,sub:v.sub,note:x.note,raw:x.raw,date:x.date,src:x.src,acc:x.acc,split:x.id,to:isSaveCat(v.cat)?v.to||'':''};F.tx.push(y);txLink(y);msg='Opération divisée';break}
-   case 'fiBudget':F.budget=num(v.budget)||null;msg=F.budget?'Budget enregistré':'Budget retiré';break}
+   case 'fiBudget':{const C=bcfg(),caps={},nm=x=>{const z=String(x??'').replace(/\s|€/g,'');return z===''?null:num(z)};
+     Object.keys(v).filter(k=>k.startsWith('cap:')).forEach(k=>{const n=nm(v[k]);if(n!=null&&n>=0)caps[k.slice(4)]=Math.round(n*100)/100});
+     Object.keys(v).filter(k=>k.startsWith('newsub:')).forEach(k=>{const c=k.slice(7),n=String(v[k]).trim();if(n&&FSUB[c]&&!FSUB[c].includes(n)){if(C.custom.cats[c])C.custom.cats[c].push(n);else (C.custom.subs[c]=C.custom.subs[c]||[]).push(n)}});
+     const nc=String(v.newcat||'').trim();if(nc&&!FSUB[nc]&&!FCATS_OUT.includes(nc)&&!FCATS_IN.includes(nc)){C.custom.cats[nc]=[];const cv=nm(v.newcatcap);if(cv!=null)caps[nc]=Math.round(cv*100)/100}
+     Object.keys(v).filter(k=>k.startsWith('delcat:')).forEach(k=>{const c=k.slice(7);delete C.custom.cats[c];Object.keys(caps).forEach(x=>{if(x===c||x.startsWith(c+'|'))delete caps[x]})});
+     const m=monthKey(t);C.v=C.v.filter(x=>x.m!==m);C.v.push({m,caps});C.v.sort((a,b)=>a.m.localeCompare(b.m));
+     C.mode=v.bmode==='own'?'own':'sum';F.budget=nm(v.budget)||null;C.warn=Math.min(100,Math.max(10,Math.round(nm(v.warn)||80)));C.updated=Date.now();applyCustomCats();
+     msg=budgetOf(m)?'Budget enregistré':'Budget retiré';break}}
   save();closeSheet();if(!$('#area').hidden&&H.cur==='finances')paintFinance();haptic();hud(msg)}
 function finAct(act,id,el){const F=fin();
   switch(act){
@@ -4418,7 +4477,7 @@ function finAct(act,id,el){const F=fin();
    case 'finMonth':{const m=S.finM||monthKey(TODAY()),n=addMonths(m+'-15',+el.dataset.d).slice(0,7);if(n>monthKey(TODAY()))break;S.finM=n;paintFinance();break}
    case 'finBudgetSet':fiBudgetSheet();break;
    case 'finInfo':sheet(el.dataset.t,sec('',`<div class="cell"><span class="body fin-info-t">${esc(el.dataset.x)}</span></div>`,'','notile'),{save:''});break;
-   case 'finMore':asheet('',[{label:'Apple Pay automatique'+(st().payOn?' · activé':''),act:'fiPaySetup'},{label:'Gérer mes comptes',act:'finAccMng'},{label:'Budget mensuel'+(fin().budget?' · '+eur(fin().budget):''),act:'finBudgetSet'}]);break;
+   case 'finMore':asheet('',[{label:'Apple Pay automatique'+(st().payOn?' · activé':''),act:'fiPaySetup'},{label:'Gérer mes comptes',act:'finAccMng'},{label:'Budget et plafonds'+(budgetOf(monthKey(TODAY()))?' · '+eur(budgetOf(monthKey(TODAY()))):''),act:'finBudgetSet'}]);break;
    case 'fiNewOut':fiTxSheet(null,'out');break;
    case 'fiNewIn':fiTxSheet(null,'in');break;
    case 'fiSplit':{const x=F.tx.find(y=>y.id===id);if(!x)break;sheet('Diviser',`<form id="sf" data-form="fiSplit" data-id="${x.id}">${sec('',`<div class="cell"><span class="body"><span>${esc(x.note||x.cat)} · ${eur(x.amount)}</span><span class="fn">${fday(x.date)}</span></span></div>`)}
@@ -4579,7 +4638,7 @@ function pulseData(){const t=TODAY(),out=[],A0=Object.fromEntries(AREAS.map(a=>[
   if(areaOn('taches')){const due=todos().filter(x=>!x.done&&x.due&&x.due<=t).length,dn=todos().filter(x=>x.done&&x.doneAt&&hzDay(x.doneAt)===t).length+todos().filter(x=>x.rep&&(x.hist||[]).some(h=>hzDay(h)===t)).length;
     out.push({id:'taches',p:due+dn?dn/(due+dn):0,big:due?String(due):dn?'✓':'0',lab:due?'à faire aujourd’hui':dn?'tout est fait':'rien de prévu'})}
   if(areaOn('carriere')){const n=weekApps(),g=car().goal||5,r=jobs().filter(relanceDue).length;out.push({id:'carriere',p:clamp(n/g),big:n+'/'+g,lab:r?`cette semaine · ${r} à relancer`:'candidatures cette semaine'})}
-  if(areaOn('finances')){const F=fin(),b=F.budget,mk=monthKey(t),sp=sum((F.tx||[]).filter(x=>monthKey(x.date)===mk&&spend(x)).map(x=>x.amount));
+  if(areaOn('finances')){const F=fin(),mk=monthKey(t),b=budgetOf(mk),sp=sum((F.tx||[]).filter(x=>monthKey(x.date)===mk&&spend(x)).map(x=>x.amount));
     out.push(b?{id:'finances',p:clamp(1-sp/b),big:eurK(b-sp),lab:b-sp>=0?'reste ce mois':'au-delà du budget'}:{id:'finances',p:0,big:eurK(sp),lab:'dépensés ce mois'})}
   if(areaOn('savoir')){const r=st().reading;if(r?.on){const d=readDone(t);out.push({id:'savoir',p:d?1:0,big:d?'✓':(r.min||10)+' min',lab:d?'lecture faite':esc(r.label||'Lecture')+' à faire'})}
     else{const n=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length;out.push({id:'savoir',p:clamp(n/3),big:String(n),lab:'note'+(n>1?'s':'')+' cette semaine'})}}
@@ -4624,7 +4683,7 @@ window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
 (function(){let x0=0,y0=0,t0=0,on=false,lock=null,where='';
   const order=()=>['today','workout','stats','settings','coach'].filter(v=>v!=='workout'||workoutVisible());
-  const blocked=el=>el.closest('.fg-strip,input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,#gym,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
+  const blocked=el=>el.closest('.fg-strip,.fin-cards,.fin-btns,.fin-accs,.hscroll,input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,#gym,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
   const areaBtns=()=>[...$('#area').querySelectorAll('.ctabs button')];
   const areaIdx=b=>b.findIndex(x=>x.getAttribute('aria-current')==='page');
   const target=()=>where==='forme'?$('#app'):$('#area .a-in');
@@ -4845,7 +4904,7 @@ function mergeDb(L,R){const o=JSON.parse(JSON.stringify(L)),r=JSON.parse(JSON.st
     if(!D.evening&&x.evening)y.evening=x.evening;else if(D.evening&&x.evening)y.evening=Object.assign({},x.evening,D.evening);o.days[d]=y});
   ['workouts','templates','jobs','events','contacts','todos'].forEach(k=>o[k]=mergeById(L[k],r[k],null,k));o.notes=mergeById(L.notes,r.notes,'updated','notes');
   o.weekly=Object.assign({},r.weekly||{},L.weekly||{});o.foods=[...new Set([...(L.foods||[]),...(r.foods||[])])].slice(0,40);
-  const lf=L.fin||{},rf=r.fin||{};o.fin=Object.assign({},rf,lf);['tx','plans','goals','inv','accounts'].forEach(k=>o.fin[k]=mergeById(lf[k],rf[k],k==='accounts'?'updated':null,'fin.'+k));o.fin.tx.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const lf=L.fin||{},rf=r.fin||{};o.fin=Object.assign({},rf,lf);if((rf.budgetCfg?.updated||0)>(lf.budgetCfg?.updated||0))o.fin.budgetCfg=rf.budgetCfg;['tx','plans','goals','inv','accounts'].forEach(k=>o.fin[k]=mergeById(lf[k],rf[k],k==='accounts'?'updated':null,'fin.'+k));o.fin.tx.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   return o}
 async function cloudPull(onlyIfNewer){
   if(!sb||!A.user)return false;
