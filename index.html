@@ -1293,6 +1293,16 @@ html:root #area .link,html:root main .link{color:var(--ac)}
 .sp-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .sp-del{flex:none;width:36px;height:36px;border:0;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--red,#FF3B30) 12%,transparent);color:var(--red,#FF3B30);cursor:pointer}
 .sp-del svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* plusieurs objectifs Forme */
+.fg-list{display:flex;flex-direction:column;gap:8px;margin:6px 16px 14px}
+.fg-list .fg-card{width:100%;margin:0}
+.fg-card.sm{padding:11px 14px;border-radius:18px}
+.fg-card.sm .fg-i{width:36px;height:36px;border-radius:12px}.fg-card.sm .fg-i svg{width:20px;height:20px}
+.fg-card.sm .fg-b b{font-size:15.5px}
+.fg-add{align-self:flex-start;border:0;border-radius:999px;padding:8px 14px;font:600 14px/1.2 inherit;font-family:inherit;color:#FF375F;background:color-mix(in srgb,#FF375F 12%,transparent);cursor:pointer}
+.fg-add.full{color:var(--label2,#888);background:var(--fill,rgba(127,127,127,.12))}
+.fg-h{margin:22px 20px 4px;font:800 20px/1.2 var(--display,inherit)}.fg-h small{font-size:13px;font-weight:600;color:var(--label2,#888);margin-left:6px}
+.fg-done{color:var(--green,#34C759)!important;font-weight:700}
 </style>
 
 </head><body>
@@ -1471,7 +1481,7 @@ function seed(){
   let old={};try{old=JSON.parse(localStorage.getItem('cap-objectifs-v1')||'{}').settings||{}}catch(e){}
   return {v:1,settings:{name:old.name||'',onboarded:0,reading:{on:false,label:'Lecture',min:10},supps:false,height:null,startWeight:null,targetWeight:null,targetDate:'',kcalTarget:null,protTarget:null,
     countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
-    apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7},finds:null,fgoal:null,weekKm:null},
+    apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7},finds:null,fgoal:null,fgoals:[],weekKm:null},
     days:{},workouts:[],templates:seedTemplates(),weekly:{},active:null,foods:[],jobs:[],events:[],contacts:[],todos:[],notes:[],fin:{tx:[],plans:[],goals:[],inv:[],budget:null}};
 }
 let db;
@@ -1576,6 +1586,14 @@ const fIds=()=>st().finds||F_DEF;
 const fOn=id=>fIds().includes(id);
 const fInds=w=>FIND.filter(i=>fIds().includes(i.id)&&(!w||i.w===w));
 const ritOn=w=>fInds(w).length>0;
+/* plusieurs objectifs (3 en cours au plus) : settings.fgoals [{id,type,text,target,date,status on|done|stop,start,end}] ;
+   settings.fgoal (premier objectif en cours) et formeGoal (phrase pour le coach) sont recalculés par fgSync */
+const FG_MAX=3;
+function fgList(){const s=st();if(!Array.isArray(s.fgoals)){const G=s.fgoal;s.fgoals=G&&(G.type||G.text)?[{id:uid(),type:G.type||'',text:G.text||'',target:G.target||'',date:G.date||'',status:'on',start:TODAY()}]:s.formeGoal?[{id:uid(),type:'',text:s.formeGoal,target:'',date:'',status:'on',start:TODAY()}]:[]}return s.fgoals}
+const fgOn=()=>fgList().filter(g=>g.status==='on');
+const fgTitle=G=>G.text||(FGOALS.find(x=>x.id===G.type)||{}).l||'Objectif';
+function fgSync(){const s=st(),L=fgOn(),G=L[0];s.fgoal=G?{type:G.type,text:G.text,target:G.target,date:G.date}:null;
+  s.formeGoal=L.map(G=>[fgTitle(G),G.target?'visé : '+G.target:'',G.date?'échéance le '+fdate(G.date):''].filter(Boolean).join(' · ')).join(' ; ')}
 const fGoal=()=>FGOALS.find(g=>g.id===st().fgoal?.type)||null;
 const fFilled=(i,v)=>i.t==='scale'?!!v:v!=null&&v!=='';
 const fUnit=i=>i.u==='@mu'?(st().muscleUnit||'kg'):i.u||'';
@@ -1736,21 +1754,30 @@ function vToday(){
     '','tiles')}`;
 }
 /* carte de l'objectif en tête de Forme : objectif, échéance, indicateurs suivis */
-function fGoalCard(){const s=st(),G=s.fgoal||{},g=fGoal(),title=G.text||g?.l||s.formeGoal;
-  if(!title)return `<button type="button" class="fg-card empty" data-act="fGoal"><span class="fg-i">${I.target}</span><span class="fg-b"><b>Choisis ton objectif</b><small>Courir un 10 km, perdre du poids, mieux dormir… et ce que tu veux suivre</small></span>${I.chev}</button>`;
-  const left=G.date?diff(TODAY(),G.date):null;
-  return `<button type="button" class="fg-card" data-act="fGoal"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">Mon objectif</span><b>${esc(title)}</b><small>${[G.target?'Visé : '+esc(G.target):'',left!=null&&left<0?'Échéance passée':left===0?'C’est le jour J !':'',fIds().length+' indicateurs suivis'].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0?`<span class="fg-j"><b>${left}</b><small>jour${left>1?'s':''}</small></span>`:I.chev}</button>`}
-function fGoalSheet(){const s=st(),G=s.fgoal||{},cur=G.type||'',ids=new Set(fIds()),rec=new Set((FGOALS.find(g=>g.id===cur)||{}).inds||[]),gg=FGOALS.find(g=>g.id===cur);
-  sheet('Mon objectif Forme',`<form id="sf" data-form="fgoal">
+/* cartes des objectifs en tête de Forme : un par objectif en cours (3 au plus), compte à rebours */
+function fGoalCard(){const L=fgOn();
+  if(!L.length)return `<button type="button" class="fg-card empty" data-act="fgNew"><span class="fg-i">${I.target}</span><span class="fg-b"><b>Choisis ton objectif</b><small>Courir un 10 km, perdre du poids, mieux dormir… et ce que tu veux suivre</small></span>${I.chev}</button>`;
+  return `<div class="fg-list">${L.map(G=>{const left=G.date?diff(TODAY(),G.date):null;
+    return `<button type="button" class="fg-card${L.length>1?' sm':''}" data-act="fGoal" data-id="${G.id}"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">${L.length>1?'Objectif':'Mon objectif'}</span><b>${esc(fgTitle(G))}</b><small>${[G.target?'Visé : '+esc(G.target):'',left!=null&&left<0?'Échéance passée':left===0?'C’est le jour J !':'',L.length===1?fIds().length+' indicateurs suivis':''].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0?`<span class="fg-j"><b>${left}</b><small>jour${left>1?'s':''}</small></span>`:I.chev}</button>`}).join('')}
+   <button type="button" class="fg-add${L.length>=FG_MAX?' full':''}" data-act="fgNew">${L.length>=FG_MAX?`${FG_MAX} objectifs sur ${FG_MAX} · termine-en un pour en ajouter`:`＋ Ajouter un objectif · ${L.length}/${FG_MAX}`}</button></div>`}
+/* indicateurs : communs à tous les objectifs ; rec = conseillés pour l'objectif affiché */
+const fIndSecs=(ids,rec)=>FFAM.map(([f,fl])=>sec(fl,FIND.filter(i=>i.fam===f).map(i=>`<label class="cell" for="fi_${i.id}"><span class="body"><span>${i.l}<em class="fg-rec" data-rec="${i.id}" ${rec.has(i.id)?'':'hidden'}>conseillé</em></span><span class="fn">${[{m:'Au réveil',s:'Le soir',h:'Le dimanche',r:'À chaque repas',x:'À chaque séance'}[i.w],i.why].filter(Boolean).join(' · ')}</span></span><input id="fi_${i.id}" type="checkbox" class="switch" name="find" value="${i.id}" ${ids.has(i.id)?'checked':''}></label>`).join(''),'','notile')).join('')+
+  `<p class="sec-f">Indicateurs choisis parmi ceux qu’utilisent les coachs et les montres : fréquence cardiaque au repos et variabilité cardiaque pour la récupération, échelles de fatigue, de courbatures, de stress et de sommeil (comme l’indice de Hooper), volume hebdomadaire et sortie longue pour la course.</p>`;
+function fGoalSheet(id){const s=st(),G=fgList().find(x=>x.id===id)||{},isNew=!G.id,others=fgOn().filter(x=>x.id!==G.id).length,cur=G.type||'',ids=new Set(fIds()),gg=FGOALS.find(g=>g.id===cur),rec=new Set(gg?.inds||[]);
+  if(isNew&&fgOn().length>=FG_MAX){hud(`${FG_MAX} objectifs au plus : termine ou arrête-en un pour en ajouter un nouveau`);return}
+  sheet(isNew?'Nouvel objectif':'Mon objectif',`<form id="sf" data-form="fgoal" data-id="${G.id||''}" data-others="${others?1:0}">
    ${sec('Ton objectif',`<div class="cell block"><div class="fg-pick">${FGOALS.map(g=>`<label class="fg-opt"><input type="radio" name="gtype" value="${g.id}" data-change="fgType" ${g.id===cur?'checked':''}><span><b>${g.l}</b><small>${g.d}</small></span></label>`).join('')}</div></div>
-     <label class="cell block" for="gtext"><span>En une phrase</span><input id="gtext" name="gtext" value="${esc(G.text||(cur?'':s.formeGoal)||'')}" placeholder="Courir mon premier 10 km, retrouver de l’énergie…" autocomplete="off"></label>
+     <label class="cell block" for="gtext"><span>En une phrase</span><input id="gtext" name="gtext" value="${esc(G.text||'')}" placeholder="Courir mon premier 10 km, retrouver de l’énergie…" autocomplete="off"></label>
      <label class="cell field" for="gtarget"><span>Résultat visé</span><input id="gtarget" name="gtarget" value="${esc(G.target||'')}" placeholder="${esc(gg?.ph||'facultatif')}" autocomplete="off"></label>
      <label class="cell field" for="gdate"><span>${gg?.race?'Jour de la course':'Échéance'}</span><input id="gdate" name="gdate" type="date" value="${esc(G.date||'')}"></label>
-     <div id="gkm" ${gg?.race||ids.has('cardio')?'':'hidden'}>${fieldNum('weekKm','Volume visé par semaine',s.weekKm,'km',String(gg?.km||20))}</div>`,
-     'Un modèle coche les indicateurs conseillés pour cet objectif. Ajoute ou retire ensuite ce que tu veux : tes fiches du réveil et du soir ne montreront que ça.')}
-   ${FFAM.map(([f,fl])=>sec(fl,FIND.filter(i=>i.fam===f).map(i=>`<label class="cell" for="fi_${i.id}"><span class="body"><span>${i.l}<em class="fg-rec" data-rec="${i.id}" ${rec.has(i.id)?'':'hidden'}>conseillé</em></span><span class="fn">${[{m:'Au réveil',s:'Le soir',h:'Le dimanche',r:'À chaque repas',x:'À chaque séance'}[i.w],i.why].filter(Boolean).join(' · ')}</span></span><input id="fi_${i.id}" type="checkbox" class="switch" name="find" value="${i.id}" ${ids.has(i.id)?'checked':''}></label>`).join(''),'','notile')).join('')}
-   <p class="sec-f">Indicateurs choisis parmi ceux qu’utilisent les coachs et les montres : fréquence cardiaque au repos et variabilité cardiaque pour la récupération, échelles de fatigue, de courbatures, de stress et de sommeil (comme l’indice de Hooper), volume hebdomadaire et sortie longue pour la course.</p>
+     <div id="gkm" ${gg?.race||ids.has('cardio')?'':'hidden'}>${fieldNum('weekKm','Volume de course visé par semaine',s.weekKm,'km',String(gg?.km||20))}</div>`,
+     others?'Un modèle ajoute les indicateurs conseillés pour cet objectif à ceux de tes autres objectifs. Retire ensuite ce que tu ne veux pas.':'Un modèle coche les indicateurs conseillés pour cet objectif. Ajoute ou retire ensuite ce que tu veux : tes fiches du réveil et du soir ne montreront que ça.')}
+   ${isNew?'':sec('',`<button type="button" class="cell tap center fg-done" data-act="fgEnd" data-id="${G.id}" data-how="done">Objectif atteint</button><button type="button" class="cell tap danger center" data-act="fgEnd" data-id="${G.id}" data-how="stop">Mettre fin à cet objectif</button>`,'Terminer ou arrêter un objectif libère une place pour un nouveau. Tes indicateurs et tes données restent.')}
+   <h3 class="fg-h">Mes indicateurs <small>pour tous mes objectifs</small></h3>
+   ${fIndSecs(ids,rec)}
   </form>`)}
+function fIndSheet(){const s=st(),ids=new Set(fIds()),rec=new Set(fgOn().flatMap(G=>(FGOALS.find(g=>g.id===G.type)||{}).inds||[]));
+  sheet('Mes indicateurs',`<form id="sf" data-form="finds">${ids.has('cardio')?sec('',fieldNum('weekKm','Volume de course visé par semaine',s.weekKm,'km','20')):''}${fIndSecs(ids,rec)}</form>`)}
 function mealCell(m){const k=mealKcal(m),p=mealProt(m);const src=SOURCES.find(x=>x[0]===m.source);
   return `<button class="cell tap" data-act="editMeal" data-id="${m.id}"><span class="body"><span>${esc((MEALTYPES.find(x=>x[0]===m.type)||[])[1]||'Repas')} <span class="l2" style="font-size:15px">${esc(m.time||'')}</span></span><span class="fn clamp2">${esc(m.foods||'—')}${m.sugar?' · <span style="color:var(--orange)">sucre ajouté</span>':''}</span></span>
   <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="pill ${m.source==='maison'?'ok':'late'}">${src?src[1]:'?'}</span><span class="fn num">${k!=null?fmt(k,0)+' kcal':''}${p!=null?' · '+fmt(p,0)+' g':''}</span></span>${I.chev}</button>`}
@@ -1933,7 +1960,11 @@ const DAYS=['L','M','M','J','V','S','D'];
 function vSettings(){
   const s=st();
   return `<div class="lt"><span class="eyebrow">Luck’In · Forme</span><h1>Réglages Forme</h1></div>
-  ${sec('Objectif et indicateurs',`<button type="button" class="cell tap" data-act="fGoal">${ico('target','#FF375F')}<span class="body"><span>${esc(st().fgoal?.text||fGoal()?.l||s.formeGoal||'Choisir mon objectif')}</span><span class="fn">${fIds().length} indicateurs suivis · ${[ritOn('m')?'réveil':'',ritOn('s')?'soir':'',ritOn('h')?'dimanche':''].filter(Boolean).join(', ')||'pas de rituel'}</span></span>${I.chev}</button>`,'Choisis ce que tu veux suivre : tes fiches et ton tableau de bord s’adaptent.')}
+  ${sec('Mes objectifs',fgOn().map(G=>`<button type="button" class="cell tap" data-act="fGoal" data-id="${G.id}">${ico('target','#FF375F')}<span class="body"><span>${esc(fgTitle(G))}</span><span class="fn">${[G.target?'visé : '+esc(G.target):'',G.date?'le '+fdate(G.date):''].filter(Boolean).join(' · ')||'en cours'}</span></span>${I.chev}</button>`).join('')+
+    (fgOn().length<FG_MAX?addCell(`Ajouter un objectif (${fgOn().length}/${FG_MAX})`,'fgNew'):'')+
+    `<button type="button" class="cell tap" data-act="fInds">${ico('spark','#30B0C7')}<span class="body"><span>Mes indicateurs</span><span class="fn">${fIds().length} suivis · ${[ritOn('m')?'réveil':'',ritOn('s')?'soir':'',ritOn('h')?'dimanche':''].filter(Boolean).join(', ')||'pas de rituel'}</span></span>${I.chev}</button>`,
+    `${FG_MAX} objectifs en cours au plus : termine ou arrête-en un pour en ajouter un nouveau. Tes fiches et ton tableau de bord suivent tes indicateurs.`)}
+  ${(L=>L.length?sec('Objectifs terminés',L.map(G=>`<div class="cell"><span class="body"><span>${G.status==='done'?'✓ ':''}${esc(fgTitle(G))}</span><span class="fn">${G.status==='done'?'Atteint':'Arrêté'}${G.end?' le '+fdate(G.end):''}${G.target?' · visé : '+esc(G.target):''}</span></span><button type="button" class="link-inline" data-act="fgBack" data-id="${G.id}">Reprendre</button></div>`).join(''),'','notile'):'')(fgList().filter(G=>G.status!=='on').slice().reverse())}
   ${sec('Profil',`<form data-form="profile" id="pf">
    ${fieldNum('height','Taille',s.height,'cm')}${fieldNum('startWeight','Poids de départ',s.startWeight,'kg')}${fieldNum('targetWeight','Poids cible',s.targetWeight,'kg','à définir')}
    <label class="cell field" for="targetDate"><span>Date cible</span><input id="targetDate" name="targetDate" type="date" value="${s.targetDate||''}"></label>
@@ -2032,7 +2063,8 @@ Bilans hebdomadaires : ${wk.join(' ; ')||'(aucun)'}`;
 }
 function rules(){return `${LANG==='en'?'IMPORTANT : réponds en anglais (le téléphone de l’utilisateur est en anglais).\n':''}Tu es le coach sport et nutrition intégré à Luck’In, l'application de ${st().name}. Nous sommes le ${TODAY()}. Réponds en français, en tutoyant, de façon concise et concrète. Au maximum 3 questions à la fois.
 Indicateurs qu'il a choisi de suivre (ne lui demande pas les autres, ne lui reproche pas de ne pas les remplir) : ${fInds().map(i=>i.l).join(', ')}.${fOn('cardio')?` Course : ${st().weekKm?'volume visé '+st().weekKm+' km par semaine, ':''}cette semaine ${cardioWeek(TODAY()).km} km.`:''}
-Objectif de l'utilisateur : ${st().formeGoal||'pas encore précisé. S’il est utile, demande-le-lui (perte de poids, muscle, endurance, santé, sport précis…) et adapte tout le reste à sa réponse.'}${st().sex?' Sexe : '+({f:'femme',h:'homme'}[st().sex]||'non précisé')+'.':''}${st().birth?' Âge : '+Math.floor((Date.now()-new Date(st().birth))/31557600000)+' ans.':''}
+${(L=>L.length?`Objectifs déjà terminés : ${L.map(G=>fgTitle(G)+(G.status==='done'?' (atteint':' (arrêté')+(G.end?' le '+G.end:'')+')').join(', ')}.
+`:'')(fgList().filter(G=>G.status!=='on'))}Objectif(s) en cours de l'utilisateur (3 au plus) : ${st().formeGoal||'pas encore précisé. S’il est utile, demande-le-lui (perte de poids, muscle, endurance, santé, sport précis…) et adapte tout le reste à sa réponse.'}${st().sex?' Sexe : '+({f:'femme',h:'homme'}[st().sex]||'non précisé')+'.':''}${st().birth?' Âge : '+Math.floor((Date.now()-new Date(st().birth))/31557600000)+' ans.':''}
 Appuie-toi sur ses données ci-dessous : cite des chiffres, repère les tendances (moyenne de poids sur 7 jours, protéines, sommeil, repas hors plan, ${st().bloatTrack?'ballonnements par provenance ou vitesse de repas, ':''}progression des charges) et propose 1 à 3 actions prioritaires.
 Méthodes : surcharge progressive avec RIR 1 à 3, volume de 10 à 20 séries par groupe musculaire et par semaine selon le niveau, protéines autour de 1,6 à 2,2 g par kg, déficit modéré, perte de 0,5 à 1 % du poids par semaine, sommeil 7 à 9 h, indicateurs d'action (séances, protéines, pas) plutôt que le seul poids. Respecte ses contraintes alimentaires dans toute suggestion de repas.
 Sécurité : pas de diagnostic ni de conseil médical. Distingue le ballonnement (sensation : gaz, tension) du ventre gonflé (distension visible, parfois sans sensation) : causes et pistes ne sont pas les mêmes (fermentation, aliments FODMAP, vitesse de repas, sel, transit, posture, cycle…). Douleur persistante ou intense, ballonnements ou ventre gonflé fréquents ou accompagnés d'autres signes : recommande un médecin ou un kinésithérapeute.
@@ -2418,7 +2450,7 @@ const GUIDE={
    ['Faire ta première sauvegarde complète',()=>!!st().lastBackup,'backupFull']],
   tips:['L’accueil se lit en liste ou en calendrier (bouton Liste | Calendrier) ; touche un créneau vide du calendrier pour y créer une tâche.','Luck (carte bleue) voit tout et demande l’avis des coachs spécialisés ; dis-lui « organise ma semaine ».','La barre du bas ouvre chaque section ; dans une section, glisse à gauche ou à droite pour changer d’onglet.','Réglages : le rond à ton initiale, en haut à droite.']},
  forme:{name:'Forme',color:'#F2994A',intro:'Ton objectif (course, poids, muscle, sommeil, stress…) et les indicateurs que tu choisis : tes fiches du réveil et du soir ne montrent que ce que tu suis.',
-  steps:[['Choisir ton objectif et ce que tu veux suivre',()=>!!st().fgoal||!!st().formeGoal,'fGoal'],
+  steps:[['Choisir ton objectif et ce que tu veux suivre',()=>fgList().length>0||!!st().formeGoal,'fgNew'],
    ['Faire ton premier réveil',()=>!ritOn('m')||anyDay(D=>D.morning),'morning'],
    ['Noter un repas (ou l’analyser en photo)',()=>!fOn('meals')||anyDay(D=>(D.meals||[]).length),'newMeal'],
    ['Clôturer une journée avec le soir',()=>!ritOn('s')||anyDay(D=>D.evening),'evening'],
@@ -2971,7 +3003,12 @@ document.addEventListener('click',ev=>{
    case 'sugarInfo':{const n=sugarStreak(),b=Math.max(n,sugarBest()),j=jokerWeek();asheet(`Série sans sucre ajouté : ${n} jour${n>1?'s':''} · record ${b} jour${b>1?'s':''}. Une journée compte une fois la fiche du soir complète, sans sucre ajouté. Joker : 1 jour non rempli par semaine ne casse pas la série${j?` (utilisé cette semaine : ${fday(j)})`:' (disponible cette semaine)'}.`,[{label:'Ouvrir la fiche du soir',act:'evening'}]);break}
    case 'morning':morningSheet();break;
    case 'catchUp':catchUpMenu();break;
-   case 'fGoal':fGoalSheet();break;
+   case 'fGoal':fGoalSheet(id);break;
+   case 'fgNew':fGoalSheet();break;
+   case 'fInds':fIndSheet();break;
+   case 'fgEnd':{const G=fgList().find(x=>x.id===id);if(!G)break;const done=el.dataset.how==='done';asheet(done?`« ${fgTitle(G)} » : objectif atteint ?`:`Mettre fin à « ${fgTitle(G)} » ?`,[{label:done?'Oui, objectif atteint':'Mettre fin à l’objectif',act:'fgEndGo',danger:done?0:1,data:{id,how:el.dataset.how}}]);break}
+   case 'fgEndGo':{const G=fgList().find(x=>x.id===id);if(!G)break;G.status=el.dataset.how==='done'?'done':'stop';G.end=TODAY();fgSync();save();try{notifSync()}catch(e){}closeSheet();render();hud(G.status==='done'?'Bravo, objectif atteint !':'Objectif arrêté · tu peux en choisir un nouveau');break}
+   case 'fgBack':{const G=fgList().find(x=>x.id===id);if(!G)break;if(fgOn().length>=FG_MAX){hud(`${FG_MAX} objectifs au plus : termine-en un d’abord`);break}G.status='on';delete G.end;fgSync();save();render();hud('Objectif repris');break}
    case 'pastMorning':morningSheet(el.dataset.d);break;
    case 'pastEvening':eveningSheet(el.dataset.d);break;
    case 'pastMeal':mealSheet(null,el.dataset.d);break;
@@ -3057,8 +3094,8 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.change==='restBetween'){st().restBetween=+t.value;save();hud('Repos entre exercices : '+(+t.value?mmss(+t.value):'comme les séries'));return}
   if(t.dataset.change==='mealPhoto'){const f=t.files[0];t.value='';if(f)mealImg(f).then(b=>{S.mealImg=b;mealAnalyze()}).catch(()=>hud('Photo illisible'));return}
   if(t.dataset.change==='fgType'){const g=FGOALS.find(x=>x.id===t.value);if(!g)return;const set=new Set(g.inds);
-    document.querySelectorAll('#sf [name=find]').forEach(c=>{c.checked=set.has(c.value)});document.querySelectorAll('#sf [data-rec]').forEach(e=>{e.hidden=!set.has(e.dataset.rec)});
-    const km=$('#gkm');if(km)km.hidden=!g.race;const tg=$('#gtarget');if(tg)tg.placeholder=g.ph||'facultatif';const wk=$('#weekKm');if(wk&&g.km)wk.placeholder=String(g.km);
+    const add=$('#sf')?.dataset.others==='1';document.querySelectorAll('#sf [name=find]').forEach(c=>{if(add){if(set.has(c.value))c.checked=true}else c.checked=set.has(c.value)});document.querySelectorAll('#sf [data-rec]').forEach(e=>{e.hidden=!set.has(e.dataset.rec)});
+    const km=$('#gkm');if(km)km.hidden=!g.race&&!$('#fi_cardio')?.checked;const tg=$('#gtarget');if(tg)tg.placeholder=g.ph||'facultatif';const wk=$('#weekKm');if(wk&&g.km)wk.placeholder=String(g.km);
     const gd=$('#gdate');if(gd)gd.closest('label').querySelector('span').textContent=g.race?'Jour de la course':'Échéance';fillMark();return}
   if(t.dataset.change==='jobImport'){jobImport(t.files[0]);t.value='';return}
   if(t.dataset.change==='brFile'){brainFiles(t.files,t.dataset.kind);t.value='';return}
@@ -3121,10 +3158,14 @@ document.addEventListener('submit',ev=>{
      save();closeSheet();render();haptic();hud(dd===t?'Soirée enregistrée':'Soir rattrapé');break}
    case 'weekly':{const o={...(db.weekly[f.dataset.d]||{}),done:true};['waist','hips','chest','arm','thigh'].forEach(k=>{if(f.querySelector(`[name="${k}"]`))o[k]=num(v[k])});['wins','struggles','questions'].forEach(k=>{if(f.querySelector(`[name="${k}"]`))o[k]=String(v[k]||'').trim()});
      db.weekly[f.dataset.d]=o;save();closeSheet();render();hud('Bilan enregistré');break}
-   case 'fgoal':{const ids=fd.getAll('find');if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st(),g=FGOALS.find(x=>x.id===v.gtype);
-     s0.fgoal={type:v.gtype||'',text:String(v.gtext||'').trim(),target:String(v.gtarget||'').trim(),date:v.gdate||''};s0.finds=FIND.map(i=>i.id).filter(id=>ids.includes(id));s0.weekKm=num(v.weekKm);
-     s0.formeGoal=[s0.fgoal.text||g?.l||'',s0.fgoal.target?'visé : '+s0.fgoal.target:'',s0.fgoal.date?'échéance le '+fdate(s0.fgoal.date):''].filter(Boolean).join(' · ');
+   case 'fgoal':{const ids=fd.getAll('find');if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st(),L=fgList();let G=L.find(x=>x.id===f.dataset.id);
+     if(!v.gtype&&!String(v.gtext||'').trim()){hud('Choisis un objectif ou écris-le');break}
+     if(!G){if(fgOn().length>=FG_MAX){hud(`${FG_MAX} objectifs au plus`);break}G={id:uid(),status:'on',start:TODAY()};L.push(G)}
+     Object.assign(G,{type:v.gtype||'',text:String(v.gtext||'').trim(),target:String(v.gtarget||'').trim(),date:v.gdate||''});
+     s0.finds=FIND.map(i=>i.id).filter(id=>ids.includes(id));if(v.weekKm!=null)s0.weekKm=num(v.weekKm);fgSync();
      save();try{notifSync()}catch(e){}closeSheet();render();hud('Objectif enregistré');break}
+   case 'finds':{const ids=fd.getAll('find');if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st();s0.finds=FIND.map(i=>i.id).filter(id=>ids.includes(id));if(v.weekKm!=null)s0.weekKm=num(v.weekKm);
+     save();try{notifSync()}catch(e){}closeSheet();render();hud('Indicateurs enregistrés');break}
    case 'cardio':{const dur=num(v.cdur),dist=num(v.cdist);let pace='';
      if(dur&&dist){if(v.ctype==='piscine')pace=mmss(dur*60/(dist*10))+' /100 m';else if(v.ctype==='velo')pace=fmt(dist/(dur/60))+' km/h';else pace=mmss(dur*60/dist)+' /km'}
      const lab=(CARDIO.find(x=>x[0]===v.ctype)||[])[1];
@@ -4089,7 +4130,7 @@ const areaOn=id=>(st().areas||['forme','carriere','taches','finances','savoir'])
 function agendaItems(){const t=TODAY(),end=addDays(t,AG_SOON),C=Object.fromEntries(AREAS.map(a=>[a.id,a.color])),out=[];
   const add=o=>out.push(Object.assign({time:'',late:false},o));
   // Infos de départ manquantes (taille, poids de départ) : on propose de les compléter
-  if(!st().fgoal&&!st().formeGoal)add({day:t,area:'forme',title:'Choisir mon objectif Forme',meta:'Et ce que tu veux suivre : course, poids, sommeil, stress…',act:'fGoal'});
+  if(!fgOn().length&&!st().formeGoal)add({day:t,area:'forme',title:'Choisir mon objectif Forme',meta:'Et ce que tu veux suivre : course, poids, sommeil, stress…',act:'fgNew'});
   else if(fOn('weight')&&(st().height==null||st().startWeight==null))add({day:t,area:'forme',title:'Compléter mon profil Forme',meta:'Taille, poids : pour suivre ta progression',act:'formeSetup'});
   // Forme : rituels du jour encore à faire
   const miss=(x,dflt)=>x.length?'À compléter : '+x.slice(0,4).join(', ')+(x.length>4?'…':''):dflt;
@@ -4578,7 +4619,8 @@ function doFormeSetup(f){const fd=new FormData(f),v=Object.fromEntries(fd);const
   s.height=num(v.ob_height);s.startWeight=num(v.ob_start);s.targetWeight=num(v.ob_target);
   s.trainingDays=fd.getAll('ob_days').map(Number).sort();s.trainTime=v.ob_tt||'';
   s.supps=!!v.ob_sup;s.diet=String(v.ob_diet||'').trim();s.formeGoal=String(v.ob_fg||'').trim();s.formeSetup=1;
-  {const g=FGOALS.find(x=>x.id===v.ob_gt);if(g){s.fgoal={...(s.fgoal||{}),type:g.id,text:s.formeGoal};if(!s.finds||!s.fgoal.picked){s.finds=g.inds.slice();if(s.supps&&!s.finds.includes('meals'))s.finds.push('meals')}if(!s.formeGoal)s.formeGoal=g.l;if(g.race&&!s.weekKm)s.weekKm=g.km}}save();hideGate();refreshAll();if(prefsOn())paintPrefs();hud('Profil Forme enregistré')}
+  {const g=FGOALS.find(x=>x.id===v.ob_gt);if(g){const L=fgList(),G0=fgOn()[0],txt=String(v.ob_fg||'').trim();if(G0)Object.assign(G0,{type:g.id,text:txt});else L.push({id:uid(),type:g.id,text:txt,target:'',date:'',status:'on',start:TODAY()});
+    s.finds=g.inds.slice();if(s.supps&&!s.finds.includes('meals'))s.finds.push('meals');if(g.race&&!s.weekKm)s.weekKm=g.km;fgSync()}}save();hideGate();refreshAll();if(prefsOn())paintPrefs();hud('Profil Forme enregistré')}
 
 /* ---------- groupe d’amis ---------- */
 async function loadGroup(force){

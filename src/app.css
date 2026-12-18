@@ -1080,3 +1080,13 @@ html:root #area .link,html:root main .link{color:var(--ac)}
 .sp-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .sp-del{flex:none;width:36px;height:36px;border:0;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--red,#FF3B30) 12%,transparent);color:var(--red,#FF3B30);cursor:pointer}
 .sp-del svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* plusieurs objectifs Forme */
+.fg-list{display:flex;flex-direction:column;gap:8px;margin:6px 16px 14px}
+.fg-list .fg-card{width:100%;margin:0}
+.fg-card.sm{padding:11px 14px;border-radius:18px}
+.fg-card.sm .fg-i{width:36px;height:36px;border-radius:12px}.fg-card.sm .fg-i svg{width:20px;height:20px}
+.fg-card.sm .fg-b b{font-size:15.5px}
+.fg-add{align-self:flex-start;border:0;border-radius:999px;padding:8px 14px;font:600 14px/1.2 inherit;font-family:inherit;color:#FF375F;background:color-mix(in srgb,#FF375F 12%,transparent);cursor:pointer}
+.fg-add.full{color:var(--label2,#888);background:var(--fill,rgba(127,127,127,.12))}
+.fg-h{margin:22px 20px 4px;font:800 20px/1.2 var(--display,inherit)}.fg-h small{font-size:13px;font-weight:600;color:var(--label2,#888);margin-left:6px}
+.fg-done{color:var(--green,#34C759)!important;font-weight:700}
