@@ -1166,3 +1166,37 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 .fin-bal{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;text-align:right}
 .fin-bal small{font-size:11px;color:var(--label2);font-weight:500}
 .fin-bal b{font-weight:700}
+/* Finances v3 : boutons d'action, comptes en cartes, explications derrière « i » */
+.fin-btns{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.fin-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:22px;border:1px solid var(--glass-line);background:var(--glass);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--label);font:600 15px/1.15 var(--font);text-align:center;cursor:pointer;transition:transform .15s}
+.fin-btn:active{transform:scale(.95)}
+.fin-btn .fb-i,.fin-card .fb-i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--area);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--area) 40%,transparent)}
+.fin-btn svg,.fin-card .fb-i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fin-btn svg circle[r="1.3"]{fill:currentColor}
+.fin-cards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px;scroll-padding-inline:16px;scroll-snap-type:x proximity}
+.fin-card{flex:none;min-width:148px;max-width:200px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:22px;border:1px solid var(--glass-line);background:var(--glass);box-shadow:var(--glass-shadow);color:var(--label);text-align:left;font:inherit;cursor:pointer;transition:transform .15s}
+.fin-card:active{transform:scale(.96)}
+.fin-card.on{border-color:var(--area);box-shadow:0 0 0 2px var(--area) inset,var(--glass-shadow)}
+.fin-card .fc-n{font:600 15px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fin-card .fc-v{font:800 24px/1.1 var(--display);color:#34C759}
+.fin-card .fc-v.neg{color:#FF453A}
+.fin-card .fc-s{font-size:14px;color:var(--label2)}
+.fin-card.add{min-width:96px;align-items:center;justify-content:center;gap:8px}
+.fin-info{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;vertical-align:3px;border-radius:50%;border:0;background:color-mix(in srgb,var(--area) 22%,transparent);color:var(--area);font:italic 700 14px/1 Georgia,serif;cursor:pointer;padding:0}
+.fin-info-t{font-size:17px;line-height:1.45;white-space:normal}
+.fin-sum{display:flex;align-items:center;gap:6px;margin:4px 4px 18px;font:600 17px var(--font)}
+.fin-sum span{flex:1}
+.fin-sum b{font:800 22px var(--display)}
+.fin-sum b.in,.fin-rav b.in{color:#34C759}.fin-sum b.out,.fin-rav b.out{color:#FF453A}
+.fin-h2{font:800 22px var(--display);margin:22px 4px 6px}
+.fin-rav b{font:800 20px var(--display);white-space:nowrap}.fin-rav small{font-size:13px;font-weight:600;color:var(--label2)}
+.fin-pc{font:800 18px var(--display);color:var(--area);flex:none}
+.fin-later>summary{list-style:none;cursor:pointer;margin:8px 0 14px;padding:14px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);font:600 16px var(--font);color:var(--area);text-align:center}
+.fin-later>summary::-webkit-details-marker{display:none}
+.fin-later[open]>summary{display:none}
+#area .fin .cell .fn{font-size:15px}
+#area .fin .sec:has(>.group.fin-day)>.sec-h{font-size:15px;font-weight:700;color:var(--label2);margin-bottom:6px}
+#area .fin .sec:has(>.group.fin-day){margin-top:12px}
+#area .fin .fin-cards{margin-inline:-16px!important;padding-inline:16px!important}
+.fin-btns[style*="--n:1"] .fin-btn{flex-direction:row;justify-content:center;gap:12px;padding:10px 16px;font-size:17px}
+.fin-btns[style*="--n:1"] .fb-i{width:40px;height:40px}
