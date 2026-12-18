@@ -202,7 +202,7 @@ function seed(){
   let old={};try{old=JSON.parse(localStorage.getItem('cap-objectifs-v1')||'{}').settings||{}}catch(e){}
   return {v:1,settings:{name:old.name||'',onboarded:0,reading:{on:false,label:'Lecture',min:10},supps:false,height:null,startWeight:null,targetWeight:null,targetDate:'',kcalTarget:null,protTarget:null,
     countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
-    apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7},finds:null,fgoal:null,fgoals:[],weekKm:null},
+    apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7},finds:null,fgoal:null,fgoals:[],weekKm:null,coachAuto:true},
     days:{},workouts:[],templates:seedTemplates(),weekly:{},active:null,foods:[],jobs:[],events:[],contacts:[],todos:[],notes:[],fin:{tx:[],plans:[],goals:[],inv:[],budget:null}};
 }
 let db;
@@ -223,6 +223,7 @@ if(!db.settings.goalFix&&db.fin){(db.fin.goals||[]).forEach(g=>{if((g.hist||[]).
 /* suivis personnels (sans sucre, ballonnements) : gardés pour les journaux déjà utilisés, éteints pour les nouveaux */
 if(db.settings.sugarTrack==null){const used=Object.values(db.days||{}).some(D=>D.evening||(D.meals||[]).length);db.settings.sugarTrack=used;db.settings.bloatTrack=used;
   if(db.settings.formeGoal==null)db.settings.formeGoal=used?'Recomposition corporelle : perdre du gras, silhouette plus athlétique, en conservant ou gagnant du muscle.':'';writeLocal()}
+if(db.settings.coachAuto===undefined){db.settings.coachAuto=true;writeLocal()}
 /* Forme sur mesure : les journaux existants gardent exactement leurs indicateurs (liste = F_LEGACY) */
 if(db.settings.finds===undefined){db.settings.finds=['weight','fat','muscle','visceral','waist','measures','sleepH','sleepQ','steps','meals','water','alcohol','energy','stress','hunger','pains','review','strength',...((db.workouts||[]).some(w=>w.kind==='cardio')?['cardio']:[])];if(db.settings.fgoal===undefined)db.settings.fgoal=null;writeLocal()}
 if(db.settings.onboarded==null){db.settings.onboarded=1;if(db.settings.reading==null)db.settings.reading={on:true,label:'Lecture de la Bible',min:10};if(db.settings.supps==null)db.settings.supps=true;writeLocal()}
@@ -730,7 +731,7 @@ function paintPrefs(){const s=st();
   ${sec('',`<button type="button" class="cell tap" data-act="guideOpen"><span class="body"><span>Guide de prise en main</span><span class="fn">Chaque section expliquée, étapes pour bien démarrer</span></span>${I.chev}</button>`)}
   ${accountSec()}
   ${sec('Coach IA',`<label class="cell field" for="ak"><span>Clé API</span><input id="ak" data-change="apikey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(s.apiKey||'')}"></label>
-     <div class="cell block"><span>Coachs</span>${seg('coachMode',COACH_MODES.map(m=>[m[0],m[1]]),s.coachMode||'eq')}</div><div class="cell"><span class="body fn">${esc((COACH_MODES.find(m=>m[0]===(s.coachMode||'eq'))||COACH_MODES[1])[2])}</span></div>`,
+     <div class="cell block"><span>Coachs</span>${seg('coachMode',COACH_MODES.map(m=>[m[0],m[1]]),s.coachMode||'eq')}</div><div class="cell"><span class="body fn">${esc((COACH_MODES.find(m=>m[0]===(s.coachMode||'eq'))||COACH_MODES[1])[2])}</span></div><label class="cell" for="sw-ca"><span class="body"><span>Les coachs font les modifications eux-mêmes</span><span class="fn">Ce que tu leur demandes est appliqué tout de suite ; un bouton « Annuler » permet de revenir en arrière</span></span><input id="sw-ca" type="checkbox" class="switch" data-setting="coachAuto" ${s.coachAuto!==false?'checked':''}></label>`,
      C.sample?'Dans l’aperçu Claude, le coach passe par ton compte Claude : la clé n’est pas nécessaire ici.':'Clé Anthropic (console.anthropic.com › API Keys), stockée uniquement sur ce téléphone. Fixe une limite de dépense mensuelle sur la console.')}
   ${sec('Données',`<button class="cell tap link" data-act="backupFull">Sauvegarde complète${st().lastBackup?` · dernière le ${fdate(st().lastBackup)}`:''}</button>
      <button class="cell tap link" data-act="histOpen">Versions précédentes (historique en ligne)</button>
@@ -783,7 +784,8 @@ Dernières séances : ${wos.join(' ; ')||'(aucune)'}
 Bilans hebdomadaires : ${wk.join(' ; ')||'(aucun)'}`;
 }
 function rules(){return `${LANG==='en'?'IMPORTANT : réponds en anglais (le téléphone de l’utilisateur est en anglais).\n':''}Tu es le coach sport et nutrition intégré à Luck’In, l'application de ${st().name}. Nous sommes le ${TODAY()}. Réponds en français, en tutoyant, de façon concise et concrète. Au maximum 3 questions à la fois.
-Indicateurs qu'il a choisi de suivre (ne lui demande pas les autres, ne lui reproche pas de ne pas les remplir) : ${fInds().map(i=>i.l).join(', ')}.${fOn('cardio')?` Course : ${st().weekKm?'volume visé '+st().weekKm+' km par semaine, ':''}cette semaine ${cardioWeek(TODAY()).km} km.`:''}
+Indicateurs qu'il a choisi de suivre (ne lui demande pas les autres, ne lui reproche pas de ne pas les remplir) : ${fInds().map(i=>i.l+' ['+i.id+']').join(', ')}.
+Objectifs en cours (ids) : ${fgOn().map(G=>`[id ${G.id}] ${fgTitle(G)}${G.target?', visé '+G.target:''}${G.date?', le '+G.date:''}`).join(' ; ')||'aucun'}.${st().supps?` Compléments : ${suppList().map(x=>`[id ${x.id}] ${x.name}${x.dose?' '+x.dose:''} (${(SUPP_WHEN.find(w=>w[0]===x.when)||[])[1]||''}${x.until?', jusqu’au '+x.until:''})`).join(' ; ')||'aucun'}.`:''}${fOn('cardio')?` Course : ${st().weekKm?'volume visé '+st().weekKm+' km par semaine, ':''}cette semaine ${cardioWeek(TODAY()).km} km.`:''}
 ${(L=>L.length?`Objectifs déjà terminés : ${L.map(G=>fgTitle(G)+(G.status==='done'?' (atteint':' (arrêté')+(G.end?' le '+G.end:'')+')').join(', ')}.
 `:'')(fgList().filter(G=>G.status!=='on'))}Objectif(s) en cours de l'utilisateur (3 au plus) : ${st().formeGoal||'pas encore précisé. S’il est utile, demande-le-lui (perte de poids, muscle, endurance, santé, sport précis…) et adapte tout le reste à sa réponse.'}${st().sex?' Sexe : '+({f:'femme',h:'homme'}[st().sex]||'non précisé')+'.':''}${st().birth?' Âge : '+Math.floor((Date.now()-new Date(st().birth))/31557600000)+' ans.':''}
 Appuie-toi sur ses données ci-dessous : cite des chiffres, repère les tendances (moyenne de poids sur 7 jours, protéines, sommeil, repas hors plan, ${st().bloatTrack?'ballonnements par provenance ou vitesse de repas, ':''}progression des charges) et propose 1 à 3 actions prioritaires.
@@ -791,7 +793,7 @@ Méthodes : surcharge progressive avec RIR 1 à 3, volume de 10 à 20 séries pa
 Sécurité : pas de diagnostic ni de conseil médical. Distingue le ballonnement (sensation : gaz, tension) du ventre gonflé (distension visible, parfois sans sensation) : causes et pistes ne sont pas les mêmes (fermentation, aliments FODMAP, vitesse de repas, sel, transit, posture, cycle…). Douleur persistante ou intense, ballonnements ou ventre gonflé fréquents ou accompagnés d'autres signes : recommande un médecin ou un kinésithérapeute.
 Si tu proposes un programme de musculation et que l'utilisateur est d'accord, termine ton message par UN bloc <programme>…</programme> contenant uniquement du JSON valide :
 {"templates":[{"name":"Haut du corps A","exercises":[{"name":"Développé couché","sets":4,"reps":"6-8","rest":150}]}]}
-(rest en secondes). L'utilisateur l'ajoutera d'un bouton.${ACT_NOTE.forme}
+(rest en secondes). ${coachAuto()?'Le programme est ajouté tout de suite dans Séance.':'L\'utilisateur l\'ajoutera d\'un bouton.'}${ACT_NOTE.forme}
 
 ${dataContext()}`}
 function splitProg(t){const i=t.indexOf('<programme>');if(i<0)return {text:t,prog:null,pending:false};const j=t.indexOf('</programme>',i);
@@ -813,7 +815,7 @@ function vCoach(){
    <div class="l2" style="font-size:15px">Le coach lit ton journal (pesées, repas, séances, soirées) et te répond avec tes chiffres. Il utilise Claude via ta clé API Anthropic, stockée uniquement sur ce téléphone.</div>
    <button class="btn-fill" data-act="goKey">Saisir ma clé API</button></div>`;
   const items=chat.map((m,k)=>{if(m.role==='user')return `<div class="msg u">${esc(m.content)}</div>`;if(m.err)return `<div class="msg a err">${esc(m.content)}</div>`;
-    const p0=splitProg(m.content),sa=splitActs(p0.text),p={...p0,text:sa.text};return (p.text?`<div class="msg a">${md(p.text)}</div>`:'')+(p.prog?progCard(p.prog,k,m.applied):'')+(sa.acts?actsCard(sa.acts,'forme',k,m.appliedActs,'applyActsForme'):'')}).join('');
+    const p0=splitProg(m.content),sa=splitActs(p0.text),p={...p0,text:sa.text};return (p.text?`<div class="msg a">${md(p.text)}</div>`:'')+(m.done?doneCard(m,'forme',k):(p.prog?progCard(p.prog,k,m.applied):'')+(sa.acts?actsCard(sa.acts,'forme',k,m.appliedActs,'applyActsForme'):''))}).join('');
   const starters=['Analyse ma semaine et donne-moi 3 priorités.','Aide-moi à fixer un objectif réaliste et mes cibles.','Propose-moi un programme adapté à mes jours.',...(st().bloatTrack?['Pourquoi je suis ballonné ? Regarde mes repas.']:[]),'Idées de repas qui respectent mes contraintes.'];
   return `<div class="lt"><span class="eyebrow">${b==='claude'?'Via ton compte Claude':'Via ta clé API'}</span><h1>Coach</h1></div>
    ${chat.length?'':`<div class="msg a">${md(`Salut ${st().name}. Je lis ton journal pour t’aider à ajuster nutrition, entraînement et récupération. Que veux-tu regarder ?`)}</div><div class="chips">${starters.map(s=>`<button class="chip-s" data-act="starter">${esc(s)}</button>`).join('')}</div>`}
@@ -835,7 +837,7 @@ async function send(text){
   try{let out;
     if(backend()==='claude'){const r=await C.sample([{role:'user',content:rules()+'\n\n---\nLa conversation commence ci-dessous.'},...turns],{cache:false,signal:C.ctl.signal,onText:({text})=>{C.live=text;paintLive()}});out=r.text}
     else out=await callApi(turns,C.ctl.signal,t=>{C.live=t;paintLive()});
-    chat.push({role:'assistant',content:out});
+    chat.push({role:'assistant',content:out});try{autoApply('forme',chat[chat.length-1])}catch(e){}
   }catch(e){const partial=e?.text||C.live;
     if(e?.code==='cancelled'||e?.name==='AbortError'){if(partial)chat.push({role:'assistant',content:partial})}
     else{if(partial&&e?.code!=='refused')chat.push({role:'assistant',content:partial});chat.push({role:'assistant',err:true,content:errCopy[e?.code]||e?.message||'La connexion a échoué. Vérifie ta connexion et réessaie.'})}}
@@ -904,26 +906,31 @@ const PROF={
  finances:{label:'Profil finances',f:[['income','Revenus nets par mois','text','2 400 € (salaire), variable…'],['situation','Situation','text','Seul, en couple, enfants…'],['home','Logement','text','Locataire, propriétaire, chez les parents…'],['safety','Épargne de précaution visée','text','3 mois de dépenses…'],['horizon','Horizon de placement','text','5 ans, 10 ans, retraite…'],['risk','Rapport au risque','text','Prudent, équilibré, dynamique'],['debts','Crédits ou dettes','text','Prêt étudiant 150 €/mois…'],['fgoals','Projets financiers','area','Achat immobilier, voyage, voiture…']]},
  taches:{label:'Profil organisation',f:[['hours','Horaires habituels','text','9 h–18 h en semaine…'],['energy','Moments où tu es le plus efficace','text','Le matin, après le sport…'],['constraints','Contraintes','area','Trajets, engagements fixes…'],['focus','Ce qui compte en ce moment','area','Trouver un emploi, finir un projet…']]},
  savoir:{label:'Profil apprentissage',f:[['topics','Sujets qui t’intéressent','area','Langues, histoire, cuisine, développement personnel…'],['lgoals','Objectifs d’apprentissage','area','Certification, langue, lectures…'],['time','Temps disponible par semaine','text','3 h, 30 min par jour…'],['how','Comment tu apprends le mieux','text','Lire, écouter, pratiquer, expliquer…']]}};
-const ACT_TAIL='JSON valide uniquement, seulement les clés utiles ; pour une mise à jour, donne l’id du contexte et seulement les champs qui changent. N’invente aucune donnée (entreprise, date, montant, contact) que l’utilisateur n’a pas fournie. L’utilisateur verra le détail et appliquera d’un bouton.';
+const ACT_TAIL='JSON valide uniquement, seulement les clés utiles ; pour une mise à jour, donne l’id du contexte et seulement les champs qui changent. N’invente aucune donnée (entreprise, date, montant, contact) que l’utilisateur n’a pas fournie.';
+const AUTO_NOTE=' Tes changements sont appliqués tout de suite dans l’app (l’utilisateur peut les annuler d’un bouton) : mets un bloc seulement si l’utilisateur te demande clairement d’agir ou accepte ta proposition ; sinon propose d’abord et demande-lui. Ne supprime que ce qu’il demande explicitement de supprimer. Dans ton texte, dis ce que tu as fait (au passé), sans lui demander de toucher un bouton.';
+const coachAuto=()=>st().coachAuto!==false;
+const actTail=()=>ACT_TAIL+(coachAuto()?AUTO_NOTE:' L’utilisateur verra le détail et appliquera d’un bouton.');
+const autoTxt=t=>coachAuto()?t.replace(/ L’utilisateur verra le détail et appliquera d’un bouton( ; )?/g,(m,a)=>AUTO_NOTE+(a?' Par ailleurs, ':'')):t;
 const ACT_NOTE={
- carriere:`\n\nAgir dans l’app : si l’utilisateur te demande d’ajouter ou de mettre à jour ses candidatures, relances, contacts, événements ou son objectif hebdomadaire, explique en une phrase puis termine ton message par UN SEUL bloc :
-<actions>{"jobs":[{"id":"…","company":"…","role":"…","date":"AAAA-MM-JJ","status":"envoyee|entretien|offre|refus|silence","stage":"…","contract":"CDI|CDD|VIE|Stage|Alternance|Freelance|Autre","location":"…","link":"…","note":"…"}],"relances":["id de candidature"],"contacts":[{"id":"…","name":"…","company":"…","role":"…","email":"…","phone":"…","linkedin":"…","met":"…","next":"AAAA-MM-JJ","notes":"…"}],"events":[{"id":"…","title":"…","kind":"salon|masterclass|conf|reseau|webinaire|autre","date":"AAAA-MM-JJ","time":"HH:MM","place":"…","notes":"…"}],"goal":5}</actions>
-« relances » note une relance faite aujourd’hui. `+ACT_TAIL,
- get finances(){return `\n\nAgir dans l’app : si l’utilisateur te demande de fixer son budget, créer ou modifier des échéances (récurrentes ou en plusieurs fois), des objectifs d’épargne, ou de recatégoriser des opérations, explique en une phrase puis termine ton message par UN SEUL bloc :
-<actions>{"budget":1500,"plans":[{"id":"…","title":"…","amount":0,"date":"AAAA-MM-JJ","rep":"|month|quarter|year","kind":"out|in","cat":"…","sub":"…","count":0}],"goals":[{"id":"…","name":"…","target":0,"due":"AAAA-MM-JJ"}],"recat":[{"id":"id d’opération","cat":"…","sub":"…"}]}</actions>
-« amount » d’une échéance = montant de chaque échéance ; « count » = nombre de fois (0 = sans fin). Catégories de dépenses et sous-catégories : ${Object.entries(FSUB).map(([c,l])=>c+' ('+l.join(', ')+')').join(' ; ')} ; et Épargne, Placement, Virement entre mes comptes, Pour un proche, Autre. Revenus : ${FCATS_IN.join(', ')}. `+ACT_TAIL},
- forme:`\n\nAgir dans l’app : si l’utilisateur te demande de régler ses cibles, son objectif, ses jours ou son heure d’entraînement, ou de modifier un programme existant, explique en une phrase puis termine ton message par UN SEUL bloc :
-<actions>{"targets":{"kcal":2200,"prot":150},"goal":"…","trainingDays":[0,2,4],"trainTime":"HH:MM","templates":[{"id":"id d’un programme existant","name":"…","exercises":[{"name":"…","sets":3,"reps":"8-10","rest":90}]}]}</actions>
-trainingDays : 0 = lundi … 6 = dimanche. Pour un nouveau programme, utilise plutôt le bloc <programme>. `+ACT_TAIL};
+ get carriere(){return `\n\nAgir dans l’app : tu peux ajouter, modifier ou supprimer les candidatures, entretiens, relances, contacts et événements, et régler l’objectif hebdomadaire et le délai de relance. Explique en une phrase puis termine ton message par UN SEUL bloc :
+<actions>{"jobs":[{"id":"…","company":"…","role":"…","date":"AAAA-MM-JJ","status":"envoyee|entretien|offre|refus|silence","stage":"…","reason":"…","contract":"CDI|CDD|VIE|Stage|Alternance|Freelance|Autre","location":"…","contact":"…","link":"…","note":"…"}],"interviews":[{"job":"id de candidature","date":"AAAA-MM-JJ","time":"HH:MM","kind":"tel|visio|place"}],"relances":["id de candidature"],"contacts":[{"id":"…","name":"…","company":"…","role":"…","email":"…","phone":"…","linkedin":"…","met":"…","next":"AAAA-MM-JJ","notes":"…"}],"events":[{"id":"…","title":"…","kind":"salon|masterclass|conf|reseau|webinaire|autre","date":"AAAA-MM-JJ","time":"HH:MM","place":"…","questions":"une par ligne","notes":"…"}],"remove":{"jobs":["id"],"contacts":["id"],"events":["id"]},"goal":5,"relanceDays":7}</actions>
+« relances » note une relance faite aujourd’hui. `+actTail()},
+ get finances(){const A=accounts();return `\n\nAgir dans l’app : tu peux fixer le budget, créer, modifier ou supprimer des échéances (récurrentes, en plusieurs fois, avec une part pour un proche), des objectifs d’épargne (dont une tontine), ajouter, recatégoriser ou supprimer des opérations, et marquer une échéance comme payée. Explique en une phrase puis termine ton message par UN SEUL bloc :
+<actions>{"budget":1500,"plans":[{"id":"…","title":"…","amount":0,"other":0,"date":"AAAA-MM-JJ","rep":"|month|quarter|year","kind":"out|in","cat":"…","sub":"…","count":0,"acc":"id de compte","to":"g:id d’objectif"}],"removePlans":["id"],"pay":[{"plan":"id","date":"AAAA-MM-JJ"}],"goals":[{"id":"…","name":"…","target":0,"due":"AAAA-MM-JJ","tontine":false}],"removeGoals":["id"],"tx":[{"date":"AAAA-MM-JJ","amount":0,"kind":"out|in","cat":"…","sub":"…","note":"…","acc":"id de compte"}],"recat":[{"id":"id d’opération","cat":"…","sub":"…"}],"removeTx":["id"]}</actions>
+« amount » d’une échéance = montant de chaque échéance (sa part à lui) ; « other » = part payée pour un proche dans le même prélèvement ; « count » = nombre de fois (0 = sans fin) ; « to » = objectif d’épargne alimenté (catégorie Épargne). « pay » = échéance réglée à cette date (crée l’opération). Tontine : le pot reçu ne fait pas baisser le cotisé. ${A.length?'Comptes : '+A.map(a=>a.id+' = '+a.name).join(', ')+'. ':''}Catégories de dépenses et sous-catégories : ${Object.entries(FSUB).map(([c,l])=>c+' ('+l.join(', ')+')').join(' ; ')} ; et Épargne, Placement, Virement entre mes comptes, Pour un proche, Autre. Revenus : ${FCATS_IN.join(', ')}. `+actTail()},
+ get forme(){return `\n\nAgir dans l’app : tu peux régler ses objectifs (3 en cours au plus), ses indicateurs suivis, son volume de course, ses cibles, ses jours et son heure d’entraînement, ses compléments, modifier ou supprimer un programme, et noter des valeurs du réveil ou du soir et des sorties de cardio qu’il te donne. Explique en une phrase puis termine ton message par UN SEUL bloc :
+<actions>{"goals":[{"id":"id d’un objectif existant (absent = nouveau)","type":"${FGOALS.map(g=>g.id).join('|')}","text":"…","target":"…","date":"AAAA-MM-JJ","status":"done|stop"}],"indicators":{"add":["id"],"remove":["id"]},"weekKm":30,"targets":{"kcal":2200,"prot":150},"trainingDays":[0,2,4],"trainTime":"HH:MM","supps":{"add":[{"name":"…","dose":"…","when":"repas|soir|libre","meals":["petitdej|dejeuner|collation|diner"],"until":"AAAA-MM-JJ","tip":"…"}],"edit":[{"id":"…","dose":"…","until":"AAAA-MM-JJ"}],"remove":["id"]},"templates":[{"id":"id d’un programme existant","name":"…","exercises":[{"name":"…","sets":3,"reps":"8-10","rest":90}]}],"removeTemplates":["id"],"log":[{"date":"AAAA-MM-JJ","morning":{"weight":80.5},"evening":{"water":2}}],"cardio":[{"date":"AAAA-MM-JJ","type":"${CARDIO.map(c=>c[0]).join('|')}","distance":5,"duration":30,"feel":3}]}</actions>
+status « done » = objectif atteint, « stop » = arrêté (libère une place). Indicateurs (id = libellé) : ${FIND.map(i=>i.id+' = '+i.l).join(', ')}. Dans « log », les clés sont les ids d’indicateurs du réveil (${FIND.filter(i=>i.w==='m').map(i=>i.id).join(', ')}) ou du soir (${FIND.filter(i=>i.w==='s'&&i.t!=='pains').map(i=>i.id).join(', ')}) ; échelles de 1 à 5. trainingDays : 0 = lundi … 6 = dimanche. Pour un nouveau programme, utilise plutôt le bloc <programme>. `+actTail()}};
 const NOTES_NOTE=`
 
 Modifier les notes : si l’utilisateur te demande de corriger, réécrire, compléter, résumer, réorganiser, relier, renommer ou créer des notes, propose les changements, explique-les en une ou deux phrases, puis termine ton message par UN SEUL bloc :
-<notes>{"edit":[{"id":"…","title":"nouveau titre (facultatif)","body":"texte COMPLET de la note après modification","tags":["…"]}],"new":[{"title":"…","body":"…","tags":["…"]}]}</notes>
+<notes>{"edit":[{"id":"…","title":"nouveau titre (facultatif)","body":"texte COMPLET de la note après modification","tags":["…"]}],"new":[{"title":"…","body":"…","tags":["…"]}],"delete":["id (seulement si l’utilisateur demande de supprimer la note)"]}</notes>
 JSON valide uniquement. « body » remplace tout le texte : recopie ce qui ne change pas. Garde la syntaxe de l’app : liens [[Titre d’une note]], **gras**, ## titres, listes « - », liens [texte](url), et recopie tels quels les jetons d’images ou de fichiers ![[media:…]]. Utilise les ids donnés dans le contexte. N’invente pas de contenu que l’utilisateur n’a pas fourni ou demandé. L’utilisateur verra le détail et appliquera d’un bouton.`;
 const PLAN_NOTE=`
 
 Réorganiser l’emploi du temps : si l’utilisateur te demande d’organiser, planifier ou réorganiser (sa journée, sa semaine, ses tâches), propose un planning réaliste (tâches majeures sur ses créneaux d’énergie, marges, en tenant compte des séances, entretiens, événements et échéances), explique-le brièvement, puis termine ton message par UN SEUL bloc :
-<planning>{"changes":[{"id":"…","due":"AAAA-MM-JJ","time":"HH:MM","dur":60,"prio":"haute|moyenne|basse"}],"new":[{"title":"…","due":"AAAA-MM-JJ","time":"HH:MM","dur":45,"prio":"moyenne","cat":"…"}],"remove":["id"]}</planning>
+<planning>{"changes":[{"id":"…","title":"…","due":"AAAA-MM-JJ","time":"HH:MM","dur":60,"prio":"haute|moyenne|basse","cat":"…","note":"…","rep":"|day|weekday|week|month|year","done":true}],"new":[{"title":"…","due":"AAAA-MM-JJ","time":"HH:MM","dur":45,"prio":"moyenne","cat":"…","note":"…","rep":""}],"remove":["id"]}</planning>
+Ce même bloc sert aussi quand l’utilisateur te demande simplement d’ajouter, renommer, modifier, cocher (« done ») ou supprimer des tâches.
 Découpe le travail en créneaux réalistes : donne à chaque tâche planifiée une heure (« time ») et une durée estimée en minutes (« dur »), sans chevaucher les rendez-vous fixes ni les séances de sport prévues (une séance sans heure : garde-lui un créneau libre de sa durée ce jour-là et dis lequel) ni dépasser les horaires de l’utilisateur ; l’utilisateur verra sa semaine heure par heure. JSON valide uniquement. « changes » : seulement les tâches existantes à modifier, avec leur id exact (n’invente jamais d’id), et seulement les champs qui changent (time vide "" pour retirer l’heure). « new » : tâches ou créneaux à créer (ex. étapes d’une grosse tâche, « Préparer l’entretien »). « remove » : seulement si l’utilisateur l’accepte ou si c’est un doublon évident. L’utilisateur verra le détail et appliquera d’un bouton ; ne mets pas de bloc si on ne te demande pas de planifier.`;
 const prof=d=>(st().prof||{})[d]||{};
 const profFilled=d=>PROF[d].f.filter(([k])=>String(prof(d)[k]||'').trim()).length;
@@ -947,13 +954,14 @@ Faites ces 14 derniers jours : ${todos().filter(x=>x.done&&(x.doneAt||0)>Date.no
  finances(){const F=fin(),t=TODAY(),m=monthKey(t),tx=F.tx.filter(x=>monthKey(x.date)===m),out=sum(tx.filter(spend).map(x=>x.amount)),inn=sum(tx.filter(earned).map(x=>x.amount)),sv=sum(tx.filter(saved).map(x=>x.amount))-sum(tx.filter(wd).map(x=>x.amount));
   const cats={};tx.filter(spend).forEach(x=>{const k=x.cat+(x.sub?' › '+x.sub:'');cats[k]=(cats[k]||0)+x.amount});
   const prev=addMonths(m+'-15',-1).slice(0,7),pout=sum(F.tx.filter(x=>monthKey(x.date)===prev&&spend(x)).map(x=>x.amount));
-  return `Mois en cours (${m}) : revenus ${eur(inn)}, dépenses ${eur(out)}, épargne nette (versements − retraits) ${eur(sv)} (virements entre ses comptes et argent « pour un proche » exclus)${accounts().length?'. Comptes : '+accounts().map(a=>a.name).join(', '):''}${F.budget?' sur un budget de '+eur(F.budget):''}. Mois précédent : dépenses ${eur(pout)}.
+  return `Mois en cours (${m}) : revenus ${eur(inn)}, dépenses ${eur(out)}, épargne nette (versements − retraits) ${eur(sv)} (virements entre ses comptes et argent « pour un proche » exclus)${accounts().length?'. Comptes : '+accounts().map(a=>`[id ${a.id}] ${a.name}`).join(', '):''}${F.budget?' sur un budget de '+eur(F.budget):''}. Mois précédent : dépenses ${eur(pout)}.
 Par catégorie ce mois : ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+eur(v)).join(', ')||'-'}.
 Dernières opérations : ${F.tx.slice(-40).map(x=>`[id ${x.id}] ${x.date} ${x.kind==='out'?'-':'+'}${eur(x.amount)} ${catLabel(x)}${x.note?' ('+cut(x.note,40)+')':''}`).join(' ; ')||'aucune'}
 Récurrent : revenus ${eur(sum(F.plans.filter(p=>p.rep&&pIn(p)).map(monthlyEq)))} / mois, charges ${eur(sum(F.plans.filter(p=>p.rep&&!pIn(p)).map(monthlyEq)))} / mois (lissées) : ${F.plans.filter(p=>p.rep).map(p=>`[id ${p.id}] ${p.title} ${pIn(p)?'+':'-'}${eur(p.amount)} ${repTxt(p)}`).join(' ; ')||'rien'}.
 À anticiper (mettre de côté par mois) : ${anticip().map(a=>`${a.p.title} ${eur(a.p.amount)} le ${a.d} → ${eur(Math.ceil(a.per))}/mois${a.g?' (déjà '+eur(a.have)+')':''}`).join(' ; ')||'rien'}.
 Échéances (30 j passés non payées et 60 j à venir) : ${upcoming(addDays(t,-30),addDays(t,60)).map(({p,d})=>`${d} ${pIn(p)?'revenu ':''}${p.title} ${eur(p.amount)}${d<t?' EN RETARD':''}${p.rep?' ('+FREP.find(r=>r[0]===p.rep)[1]+')':''}`).join(' ; ')||'aucune'}
-Épargne : ${F.goals.map(g=>`[id ${g.id}] ${g.name} ${eur(g.saved||0)} sur ${eur(g.target)}${g.due?' pour le '+g.due:''}`).join(' ; ')||'aucun objectif'}
+Toutes les échéances (pour les modifier) : ${F.plans.map(p=>`[id ${p.id}] ${p.title} ${pIn(p)?'+':'-'}${eur(p.amount)}${p.other?' + '+eur(p.other)+' pour un proche':''}, ${p.rep||p.count?repTxt(p):'une fois le '+p.date}, ${catLabel(p)}${p.acc?', compte '+((accounts().find(a=>a.id===p.acc)||{}).name||'?'):''}${p.to?', vers '+(F.goals.find(g=>'g:'+g.id===p.to)?.name||F.inv.find(a=>'i:'+a.id===p.to)?.name||'?'):''}${p.count?', '+instInfo(p).paid+' payée(s) sur '+p.count:''}`).join(' ; ')||'aucune'}
+Épargne : ${F.goals.map(g=>`[id ${g.id}] ${g.name}${g.tontine?' (tontine : cotisé '+eur(g.saved||0)+', pot reçu '+eur(goalPot(g))+')':' '+eur(g.saved||0)} sur ${eur(g.target)}${g.due?' pour le '+g.due:''}`).join(' ; ')||'aucun objectif'}
 Placements : ${F.inv.map(a=>`${a.name} (${a.type}) valeur ${eur(invVal(a))}, versé ${eur(invIn(a))}`).join(' ; ')||'aucun'}`},
  savoir(){const rd=st().reading;const N=notes().slice().sort((a,b)=>(b.updated||0)-(a.updated||0)),tags=[...new Set(N.flatMap(n=>n.tags||[]))];
   return `${rd?.on?`Lecture chronométrée « ${rd.label} » (${rd.min} min) : faite ${Array.from({length:7},(_,k)=>addDays(TODAY(),-k)).filter(readDone).length} jours sur 7.\n`:''}${N.length} notes. Étiquettes : ${tags.join(', ')||'aucune'}.
@@ -976,7 +984,7 @@ Savoir : ${notes().length} notes, dernières : ${notes().slice().sort((a,b)=>(b.
 function systemFor(d,forBoss){if(d==='forme')return rules()+(forBoss?'\n\nTu réponds au coach principal, pas directement à l’utilisateur : sois factuel et dense, chiffres à l’appui, sans bloc <programme>.':'');
   const wd=new Date().toLocaleDateString(LOC,{weekday:'long'});
   const allProf=d==='central'?Object.keys(PROF).filter(k=>k!=='central'&&profFilled(k)).map(k=>`${PROF[k].label} :\n${profText(k)}`).join('\n'):'';
-  return `${ROLE[d].replace('${name}',st().name)}${d==='taches'||d==='central'?PLAN_NOTE:''}${d==='savoir'?NOTES_NOTE:''}${ACT_NOTE[d]||''}
+  return `${ROLE[d].replace('${name}',st().name)}${d==='taches'||d==='central'?autoTxt(PLAN_NOTE):''}${d==='savoir'?autoTxt(NOTES_NOTE):''}${ACT_NOTE[d]||''}
 
 ${PROF[d].label} de l’utilisateur :
 ${profText(d)}${allProf?'\n\nProfils des autres domaines :\n'+allProf:''}
@@ -1044,7 +1052,7 @@ async function coachSend(d,text){text=String(text||'').trim();if(!text||CC.busy|
         msgs.push({role:'assistant',content:j.content});
         const res=await Promise.all(uses.map(async u=>({type:'tool_result',tool_use_id:u.id,content:await askSpecialist(u.input.domaine,u.input.question,CC.ctl.signal).catch(e=>'Coach indisponible : '+(e?.message||'erreur'))})));
         msgs.push({role:'user',content:res})}}
-    c.push(Object.assign({role:'assistant',content:out||'(pas de réponse)'},via.length?{via:[...new Set(via)]}:{}))}
+    c.push(Object.assign({role:'assistant',content:out||'(pas de réponse)'},via.length?{via:[...new Set(via)]}:{}));try{autoApply(d,c[c.length-1])}catch(e){}}
   catch(e){const partial=CC.live;if(e?.name==='AbortError'||e?.code==='cancelled'){if(partial)c.push({role:'assistant',content:partial})}
     else{if(partial&&e?.code!=='refused')c.push({role:'assistant',content:partial});c.push({role:'assistant',err:true,content:errCopy[e?.code]||e?.message||'La connexion a échoué. Vérifie ta connexion et réessaie.'})}}
   Object.assign(CC,{busy:false,live:'',status:''});saveChatOf(d);coachRepaint()}
@@ -1052,7 +1060,7 @@ function coachPage(d,o={}){const k=COACH[d],c=chatOf(d),b=backend();
   const head=`<div class="a-head">${o.back?`<button type="button" class="link br-back" data-act="${o.back}">‹ ${o.backLabel}</button>`:`<p class="l2">${d==='central'?'Vue d’ensemble · '+AREA_PICK.filter(a=>areaOn(a[0])).length+' coach'+(AREA_PICK.filter(a=>areaOn(a[0])).length>1?'s spécialisés':' spécialisé'):'Spécialiste '+COACH_DOMS[d]}</p>`}<h1>${k.name}</h1></div>`;
   if(!b)return head+sec('',`<div class="cell"><span class="body"><span>Active ton coach</span><span class="fn">Le coach utilise Claude avec ta clé API Anthropic (Réglages › Coach IA), stockée uniquement sur ce téléphone.</span></span></div><button class="cell tap link" data-act="goKey">Saisir ma clé API</button>`,'','notile');
   const items=c.map((m,k)=>{if(m.role==='user')return `<div class="msg u">${esc(m.content)}</div>`;if(m.err)return `<div class="msg a err">${esc(m.content)}</div>`;const sp0=splitPlan(m.content),sn0=splitNotes(sp0.text),sa=splitActs(sn0.text),sn={...sn0,text:sa.text},sp={...sp0,text:sa.text};
-    return `${sp.text||m.via?`<div class="msg a">${md(sp.text)}${m.via?`<p class="cc-via">A consulté : ${m.via.map(esc).join(', ')}</p>`:''}</div>`:''}${sp.plan?planCard(sp.plan,d,k,m.applied):''}${sn.notes?notesCard(sn.notes,d,k,m.applied):''}${sa.acts?actsCard(sa.acts,d,k,m.applied):''}`}).join('');
+    return `${sp.text||m.via?`<div class="msg a">${md(sp.text)}${m.via?`<p class="cc-via">A consulté : ${m.via.map(esc).join(', ')}</p>`:''}</div>`:''}${m.done?doneCard(m,d,k):`${sp.plan?planCard(sp.plan,d,k,m.applied):''}${sn.notes?notesCard(sn.notes,d,k,m.applied):''}${sa.acts?actsCard(sa.acts,d,k,m.applied):''}`}`}).join('');
   const nf=profFilled(d),nt=PROF[d].f.length;
   const profCell=`<button type="button" class="cc-prof" data-act="ccProfile" data-dom="${d}"><span><b>${PROF[d].label}</b> · ${nf?nf+'/'+nt+' renseigné'+(nf>1?'s':''):'à remplir pour des conseils vraiment personnalisés'}</span><span class="cc-prof-go">${nf?'Modifier':'Remplir'}</span></button>`;
   return `${head}${profCell}<div class="cc-msgs">${c.length?'':`<div class="msg a">${md(k.hello(st().name))}</div><div class="chips">${k.starters.map(x=>`<button class="chip-s" data-act="ccStarter" data-dom="${d}">${esc(x)}</button>`).join('')}</div>`}
@@ -1072,9 +1080,12 @@ const PDATE=/^\d{4}-\d{2}-\d{2}$/,PTIME=/^([01]\d|2[0-3]):[0-5]\d$/;
 /* ne garde que ce qui est applicable (ids existants, dates et heures valides) */
 function cleanPlan(p){if(!p||p==='bad')return null;const T=todos(),byId=new Map(T.map(x=>[x.id,x])),pr=x=>['haute','moyenne','basse'].includes(x)?x:null;
   const du=m=>Number.isFinite(+m)&&+m>=5&&+m<=600?Math.round(+m):null;
+  const rp=r=>r===''||Object.keys(REP_SHORT).includes(r);
   const changes=(p.changes||[]).map(c=>{const x=byId.get(c.id);if(!x||x.done)return null;const o={id:c.id};if(PDATE.test(c.due||''))o.due=c.due;if(c.time===''||PTIME.test(c.time||''))o.time=c.time;if(pr(c.prio))o.prio=c.prio;if(du(c.dur))o.dur=du(c.dur);
-    return (o.due&&o.due!==x.due)||(o.time!=null&&o.time!==(x.time||''))||(o.prio&&o.prio!==x.prio)||(o.dur&&o.dur!==x.dur)?o:null}).filter(Boolean);
-  const add=(p.new||[]).filter(n=>n&&String(n.title||'').trim()).map(n=>({title:String(n.title).trim().slice(0,140),due:PDATE.test(n.due||'')?n.due:'',time:PTIME.test(n.time||'')?n.time:'',prio:pr(n.prio)||'moyenne',dur:du(n.dur),cat:String(n.cat||'').trim().slice(0,30)}));
+    {const v=aStr(c.title,140);if(v&&v!==x.title)o.title=v}if(typeof c.note==='string'&&c.note.trim()!==(x.note||''))o.note=c.note.trim().slice(0,1000);{const v=aStr(c.cat,30);if(v&&v!==x.cat)o.cat=v}
+    if(typeof c.rep==='string'&&rp(c.rep)&&c.rep!==(x.rep||''))o.rep=c.rep;if(c.done===true)o.done=true;
+    return (o.due&&o.due!==x.due)||(o.time!=null&&o.time!==(x.time||''))||(o.prio&&o.prio!==x.prio)||(o.dur&&o.dur!==x.dur)||o.title||o.note!=null||o.cat||o.rep!=null||o.done?o:null}).filter(Boolean);
+  const add=(p.new||[]).filter(n=>n&&String(n.title||'').trim()).map(n=>({title:String(n.title).trim().slice(0,140),due:PDATE.test(n.due||'')?n.due:'',time:PTIME.test(n.time||'')?n.time:'',prio:pr(n.prio)||'moyenne',dur:du(n.dur),cat:String(n.cat||'').trim().slice(0,30),...(typeof n.note==='string'&&n.note.trim()?{note:n.note.trim().slice(0,1000)}:{}),...(typeof n.rep==='string'&&n.rep&&rp(n.rep)?{rep:n.rep}:{})}));
   const remove=(p.remove||[]).filter(id=>byId.has(id)&&!byId.get(id).done);
   return changes.length||add.length||remove.length?{changes,add,remove}:null}
 /* en-tête vivant des sections : anneau à la couleur de la section, message, compteurs en pastilles */
@@ -1307,7 +1318,7 @@ function actsOps(d,A){const ops=[],add=(t,f)=>ops.push({t,f});if(!A||A==='bad'||
   const set=(o,k,v,lab,list)=>{if(v===undefined||v===null||v==='')return;if(o[k]===v)return;list.push(lab);return true};
   if(d==='carriere'){
     (A.jobs||[]).forEach(j=>{if(!j||typeof j!=='object')return;const x=j.id&&jobs().find(y=>y.id===j.id),c={};
-      ['company','role','stage','location','note'].forEach(k=>{const v=aStr(j[k],k==='note'?600:120);if(v&&(!x||x[k]!==v))c[k]=v});
+      ['company','role','stage','reason','location','contact','note'].forEach(k=>{const v=aStr(j[k],k==='note'?600:120);if(v&&(!x||x[k]!==v))c[k]=v});
       if(PDATE.test(j.date||'')&&(!x||x.date!==j.date))c.date=j.date;if(JOBST.some(s=>s[0]===j.status)&&(!x||x.status!==j.status))c.status=j.status;
       if(CONTRACTS.includes(j.contract)&&(!x||x.contract!==j.contract))c.contract=j.contract;{const l=aStr(j.link,400);if(/^https?:\/\//.test(l)&&(!x||x.link!==l))c.link=l}
       const ks=Object.keys(c);if(!ks.length)return;
@@ -1320,12 +1331,20 @@ function actsOps(d,A){const ops=[],add=(t,f)=>ops.push({t,f});if(!A||A==='bad'||
       if(x)add(`<b>${esc(x.name)}</b> : ${ks.map(k=>k==='next'?'à recontacter le '+fdate(c.next):k+' → '+esc(String(c[k]).slice(0,60))).join(', ')}`,()=>Object.assign(x,c));
       else if(c.name)add(`<b>+ Contact ${esc(c.name)}</b>${c.company?' ('+esc(c.company)+')':''}`,()=>contacts().push(Object.assign({id:uid()},c)))});
     (A.events||[]).forEach(o=>{if(!o||typeof o!=='object')return;const x=o.id&&events().find(y=>y.id===o.id),c={};
-      ['title','place','notes'].forEach(k=>{const v=aStr(o[k],k==='notes'?600:160);if(v&&(!x||x[k]!==v))c[k]=v});if(PDATE.test(o.date||'')&&(!x||x.date!==o.date))c.date=o.date;
+      ['title','place','questions','notes'].forEach(k=>{const v=aStr(o[k],k==='notes'||k==='questions'?1200:160);if(v&&(!x||x[k]!==v))c[k]=v});if(PDATE.test(o.date||'')&&(!x||x.date!==o.date))c.date=o.date;
       if(PTIME.test(o.time||'')&&(!x||x.time!==o.time))c.time=o.time;if(EVKIND.some(k=>k[0]===o.kind)&&(!x||x.kind!==o.kind))c.kind=o.kind;
       const ks=Object.keys(c);if(!ks.length)return;
       if(x)add(`<b>${esc(x.title)}</b> : ${ks.map(k=>k==='date'?'le '+fdate(c.date):k+' → '+esc(String(c[k]).slice(0,60))).join(', ')}`,()=>Object.assign(x,c));
       else if(c.title&&c.date)add(`<b>+ Événement ${esc(c.title)}</b> · ${fdate(c.date)}${c.time?' à '+c.time:''}`,()=>events().push(Object.assign({id:uid(),kind:'autre',time:'',place:'',questions:'',notes:''},c)))});
-    {const g=Math.round(aNum(A.goal)||0);if(g>=1&&g<=50&&g!==car().goal)add(`<b>Objectif</b> : ${g} candidature${g>1?'s':''} par semaine`,()=>{car().goal=g})}}
+    {const g=Math.round(aNum(A.goal)||0);if(g>=1&&g<=50&&g!==car().goal)add(`<b>Objectif</b> : ${g} candidature${g>1?'s':''} par semaine`,()=>{car().goal=g})}
+    {const r=Math.round(aNum(A.relanceDays)||0);if(r>=1&&r<=60&&r!==car().relance)add(`<b>Relance</b> après ${r} jours sans réponse`,()=>{car().relance=r})}
+    (A.interviews||[]).forEach(o=>{const x=o&&jobs().find(y=>y.id===o.job);if(!x||!PDATE.test(o.date||''))return;const iv={date:o.date,time:PTIME.test(o.time||'')?o.time:'',kind:IVKIND.some(k=>k[0]===o.kind)?o.kind:'visio'};
+      if((x.interviews||[]).some(i=>i.date===iv.date&&(i.time||'')===iv.time))return;
+      add(`<b>Entretien ${esc(x.company)}</b> · ${fdate(iv.date)}${iv.time?' à '+iv.time:''} (${IVKIND.find(k=>k[0]===iv.kind)[1].toLowerCase()})`,()=>{(x.interviews||(x.interviews=[])).push(iv);if(x.status==='envoyee')x.status='entretien'})});
+    {const rm=A.remove||{};
+      (rm.jobs||[]).forEach(id=>{const x=jobs().find(y=>y.id===id);if(x)add(`<b>− Candidature ${esc(x.company)}</b>${x.role?' – '+esc(x.role):''} supprimée`,()=>jobsSet(jobs().filter(y=>y.id!==id)))});
+      (rm.contacts||[]).forEach(id=>{const x=contacts().find(y=>y.id===id);if(x)add(`<b>− Contact ${esc(x.name)}</b> supprimé`,()=>contactsSet(contacts().filter(y=>y.id!==id)))});
+      (rm.events||[]).forEach(id=>{const x=events().find(y=>y.id===id);if(x)add(`<b>− Événement ${esc(x.title)}</b> supprimé`,()=>{if(x.with?.length||x.busyFor?.length)try{invDrop(id)}catch(e){}db.events=events().filter(y=>y.id!==id)})})}}
   if(d==='finances'){const F=fin(),catOk=(cat,kind)=>(kind==='in'?FCATS_IN:FCATS_OUT).includes(cat),subOk=(cat,sub)=>!sub||(FSUB[cat]||[]).includes(sub);
     {const b=aNum(A.budget);if(b&&b>0&&b<1e6&&b!==F.budget)add(`<b>Budget mensuel</b> : ${eur(b)}`,()=>{fin().budget=Math.round(b*100)/100})}
     (A.plans||[]).forEach(o=>{if(!o||typeof o!=='object')return;const x=o.id&&F.plans.find(y=>y.id===o.id),c={},kind=o.kind==='in'?'in':o.kind==='out'?'out':(x?.kind||'out');
@@ -1333,22 +1352,66 @@ function actsOps(d,A){const ops=[],add=(t,f)=>ops.push({t,f});if(!A||A==='bad'||
       if(PDATE.test(o.date||'')&&(!x||x.date!==o.date))c.date=o.date;if(['','month','quarter','year'].includes(o.rep)&&(!x||(x.rep||'')!==o.rep))c.rep=o.rep;
       if(catOk(o.cat,kind)&&subOk(o.cat,o.sub)&&(!x||x.cat!==o.cat||(x.sub||'')!==(o.sub||''))){c.cat=o.cat;c.sub=o.sub||''}
       {const n=Math.round(aNum(o.count)||0);if(n>1&&n<=120&&(!x||x.count!==n)){c.count=n;if(!c.rep&&!(x?.rep))c.rep='month'}}
+      {const ot=aNum(o.other);if(ot!=null&&ot>=0&&ot<1e6&&(!x||(x.other||0)!==ot)&&(ot||x))c.other=Math.round(ot*100)/100}
+      if(typeof o.acc==='string'&&(o.acc===''||accounts().some(a=>a.id===o.acc))&&(!x||(x.acc||'')!==o.acc)&&(o.acc||x))c.acc=o.acc;
+      if(typeof o.to==='string'&&(o.to===''||F.goals.some(g=>'g:'+g.id===o.to)||F.inv.some(a=>'i:'+a.id===o.to))&&(!x||(x.to||'')!==o.to)&&(o.to||x))c.to=o.to;
       const ks=Object.keys(c);if(!ks.length)return;
-      if(x)add(`<b>${esc(x.title)}</b> : ${[c.title&&'nom → '+esc(c.title),c.amount&&eur(c.amount),c.date&&'le '+fdate(c.date),c.rep!=null&&(FREP.find(r=>r[0]===c.rep)||[])[1],c.cat&&catLabel(c),c.count&&c.count+' fois'].filter(Boolean).join(', ')}`,()=>Object.assign(x,c));
+      const accN=id=>(accounts().find(a=>a.id===id)||{}).name||'aucun',toN=t=>t?(F.goals.find(g=>'g:'+g.id===t)?.name||F.inv.find(a=>'i:'+a.id===t)?.name||''):'aucun';
+      if(x)add(`<b>${esc(x.title)}</b> : ${[c.title&&'nom → '+esc(c.title),c.amount&&eur(c.amount),c.other!=null&&'pour un proche '+eur(c.other),c.date&&'le '+fdate(c.date),c.rep!=null&&(FREP.find(r=>r[0]===c.rep)||[])[1],c.cat&&catLabel(c),c.count&&c.count+' fois',c.acc!=null&&'compte '+esc(accN(c.acc)),c.to!=null&&'vers '+esc(toN(c.to))].filter(Boolean).join(', ')}`,()=>Object.assign(x,c));
       else if(c.title&&c.amount)add(`<b>+ ${kind==='in'?'Revenu':'Échéance'} ${esc(c.title)}</b> · ${eur(c.amount)}${c.count?' × '+c.count:''} · ${(FREP.find(r=>r[0]===(c.rep||''))||[])[1]||'une fois'}${c.date?' · dès le '+fdate(c.date):''}`,()=>F.plans.push(Object.assign({id:uid(),paid:[],kind,date:TODAY(),rep:'',cat:kind==='in'?'Autre revenu':'Autre',sub:''},c)))});
+    (A.removePlans||[]).forEach(id=>{const x=F.plans.find(y=>y.id===id);if(x)add(`<b>− Échéance ${esc(x.title)}</b> supprimée (les opérations déjà passées restent)`,()=>{fin().plans=fin().plans.filter(y=>y.id!==id);fin().tx.forEach(t=>{if(t.plan===id){delete t.plan;delete t.occ}})})});
     (A.goals||[]).forEach(o=>{if(!o||typeof o!=='object')return;const x=o.id&&F.goals.find(y=>y.id===o.id),c={};
       {const v=aStr(o.name,80);if(v&&(!x||x.name!==v))c.name=v}{const a=aNum(o.target);if(a&&a>0&&(!x||x.target!==a))c.target=Math.round(a*100)/100}if(PDATE.test(o.due||'')&&(!x||x.due!==o.due))c.due=o.due;
+      if(typeof o.tontine==='boolean'&&(!x||!!x.tontine!==o.tontine)&&(o.tontine||x))c.tontine=o.tontine;
       const ks=Object.keys(c);if(!ks.length)return;
-      if(x)add(`<b>${esc(x.name)}</b> : ${[c.name&&'nom → '+esc(c.name),c.target&&'objectif '+eur(c.target),c.due&&'pour le '+fdate(c.due)].filter(Boolean).join(', ')}`,()=>Object.assign(x,c));
+      if(x)add(`<b>${esc(x.name)}</b> : ${[c.name&&'nom → '+esc(c.name),c.target&&'objectif '+eur(c.target),c.due&&'pour le '+fdate(c.due),c.tontine!=null&&(c.tontine?'c’est une tontine':'n’est plus une tontine')].filter(Boolean).join(', ')}`,()=>{Object.assign(x,c);x.saved=goalSaved(x)});
       else if(c.name&&c.target)add(`<b>+ Objectif d’épargne ${esc(c.name)}</b> · ${eur(c.target)}${c.due?' pour le '+fdate(c.due):''}`,()=>F.goals.push(Object.assign({id:uid(),saved:0,hist:[],due:''},c)))});
+    (A.pay||[]).forEach(o=>{const p=o&&F.plans.find(y=>y.id===o.plan);if(!p||!PDATE.test(o.date||'')||(p.paid||[]).includes(o.date))return;
+      add(`<b>${esc(p.title)}</b> : ${pIn(p)?'reçu':'payée'} le ${fdate(o.date)} (${eur(p.amount)})`,()=>{const d=o.date;(p.paid||(p.paid=[])).push(d);const x={id:uid(),kind:pIn(p)?'in':'out',amount:p.amount,cat:p.cat||(pIn(p)?'Autre revenu':'Autre'),sub:p.sub||'',note:p.title,date:d<=TODAY()?d:TODAY(),plan:p.id,occ:d,to:p.to||'',acc:p.acc||''};fin().tx.push(x);txLink(x);
+        if(p.other){const y={id:x.id+'-p',kind:'out',amount:p.other,cat:PX,note:p.title+' (part d’un proche)',date:x.date,split:x.id,...(p.to&&fin().goals.find(g=>'g:'+g.id===p.to&&g.tontine)?{to:p.to}:{})};fin().tx.push(y);txLink(y)}fin().tx.sort((a,b)=>a.date.localeCompare(b.date))})});
+    (A.removeGoals||[]).forEach(id=>{const x=F.goals.find(y=>y.id===id);if(x)add(`<b>− Objectif d’épargne ${esc(x.name)}</b> supprimé`,()=>{fin().goals=fin().goals.filter(y=>y.id!==id);fin().tx.forEach(t=>{if(t.to==='g:'+id)t.to=''});fin().plans.forEach(p=>{if(p.to==='g:'+id)p.to=''})})});
+    (A.tx||[]).forEach(o=>{if(!o||typeof o!=='object')return;const a=aNum(o.amount),kind=o.kind==='in'?'in':'out';if(!a||a<=0||a>=1e7)return;
+      const cat=catOk(o.cat,kind)?o.cat:kind==='in'?'Autre revenu':'Autre',sub=subOk(cat,o.sub)?o.sub||'':'',date=PDATE.test(o.date||'')?o.date:TODAY(),note=aStr(o.note,80),acc=accounts().some(x=>x.id===o.acc)?o.acc:'';
+      add(`<b>+ ${kind==='in'?'Revenu':'Dépense'}</b> ${kind==='in'?'+':'−'}${eur(a)} · ${esc(catLabel({cat,sub}))}${note?' · '+esc(note):''} · ${fdate(date)}`,()=>{const x={id:uid(),kind,amount:Math.round(a*100)/100,cat,sub,note,date,acc,to:''};fin().tx.push(x);fin().tx.sort((p,q)=>p.date.localeCompare(q.date))})});
+    (A.removeTx||[]).forEach(id=>{const x=F.tx.find(y=>y.id===id);if(x)add(`<b>− Opération</b> ${esc(x.note||x.cat)} (${x.kind==='out'?'−':'+'}${eur(x.amount)}, ${fdate(x.date)}) supprimée`,()=>{txLink(x,true);if(x.plan){const p=fin().plans.find(y=>y.id===x.plan);if(p&&x.occ)p.paid=(p.paid||[]).filter(d=>d!==x.occ)}fin().tx=fin().tx.filter(y=>y.id!==id&&y.split!==id)})});
     (A.recat||[]).forEach(o=>{const x=o&&F.tx.find(y=>y.id===o.id);if(!x||!catOk(o.cat,x.kind)||!subOk(o.cat,o.sub)||(x.cat===o.cat&&(x.sub||'')===(o.sub||'')))return;
       add(`<b>${esc(x.note||x.cat)}</b> (${x.kind==='out'?'−':'+'}${eur(x.amount)}, ${fdate(x.date)}) : ${esc(catLabel(x))} → <b>${esc(catLabel({cat:o.cat,sub:o.sub}))}</b>`,()=>{txLink(x,true);x.cat=o.cat;x.sub=o.sub||'';if(!isSaveCat(x.cat))x.to='';txLink(x)})})}
   if(d==='forme'){const s=st();
     {const k=Math.round(aNum(A.targets?.kcal)||0),pr=Math.round(aNum(A.targets?.prot)||0);
       if(k>=800&&k<=6000&&k!==s.kcalTarget)add(`<b>Calories</b> : ${k} kcal / jour`,()=>{st().kcalTarget=k});if(pr>=20&&pr<=400&&pr!==s.protTarget)add(`<b>Protéines</b> : ${pr} g / jour`,()=>{st().protTarget=pr})}
-    {const g=aStr(A.goal,300);if(g&&g!==s.formeGoal)add(`<b>Objectif</b> : ${esc(g)}`,()=>{st().formeGoal=g})}
+    {let nNew=0;const L=fgList();
+      (Array.isArray(A.goals)?A.goals:[]).forEach(o=>{if(!o||typeof o!=='object')return;const x=o.id&&L.find(y=>y.id===o.id),c={};
+        if(FGOALS.some(g=>g.id===o.type)&&(!x||x.type!==o.type))c.type=o.type;{const v=aStr(o.text,160);if(v&&(!x||x.text!==v))c.text=v}{const v=aStr(o.target,80);if(v&&(!x||x.target!==v))c.target=v}
+        if(PDATE.test(o.date||'')&&(!x||x.date!==o.date))c.date=o.date;
+        if(x&&['done','stop'].includes(o.status)&&x.status==='on'){add(`<b>Objectif ${esc(fgTitle(x))}</b> : ${o.status==='done'?'atteint':'arrêté'}`,()=>{x.status=o.status;x.end=TODAY();fgSync()});return}
+        const ks=Object.keys(c);if(!ks.length)return;
+        if(x)add(`<b>Objectif ${esc(fgTitle(x))}</b> : ${[c.type&&'modèle '+FGOALS.find(g=>g.id===c.type).l.toLowerCase(),c.text&&'« '+esc(c.text)+' »',c.target&&'visé '+esc(c.target),c.date&&'pour le '+fdate(c.date)].filter(Boolean).join(', ')}`,()=>{Object.assign(x,c);fgSync()});
+        else if((c.type||c.text)&&fgOn().length+nNew<FG_MAX){nNew++;add(`<b>+ Objectif ${esc(fgTitle(c))}</b>${c.target?' · visé '+esc(c.target):''}${c.date?' · '+fdate(c.date):''}`,()=>{if(fgOn().length>=FG_MAX)return;fgList().push(Object.assign({id:uid(),type:'',text:'',target:'',date:'',status:'on',start:TODAY()},c));fgSync()})}});
+      {const g=aStr(A.goal,300);if(g&&!A.goals&&g!==s.formeGoal){const G0=fgOn()[0];if(G0)add(`<b>Objectif</b> : ${esc(g)}`,()=>{G0.text=g;fgSync()});else add(`<b>+ Objectif</b> ${esc(g)}`,()=>{fgList().push({id:uid(),type:'libre',text:g,target:'',date:'',status:'on',start:TODAY()});fgSync()})}}}
+    if(A.indicators&&typeof A.indicators==='object'){const ok=id=>FIND.some(i=>i.id===id),cur=new Set(fIds()),ad=(A.indicators.add||[]).filter(id=>ok(id)&&!cur.has(id)),rm=(A.indicators.remove||[]).filter(id=>ok(id)&&cur.has(id));
+      if((ad.length||rm.length)&&cur.size+ad.length-rm.length>0){const lab=id=>FIND.find(i=>i.id===id).l;add(`<b>Indicateurs</b> : ${[ad.length?'+ '+ad.map(lab).join(', '):'',rm.length?'− '+rm.map(lab).join(', '):''].filter(Boolean).join(' ; ')}`,()=>{const n=new Set(fIds());ad.forEach(i=>n.add(i));rm.forEach(i=>n.delete(i));st().finds=FIND.map(i=>i.id).filter(i=>n.has(i));try{notifSync()}catch(e){}})}}
+    {const k=aNum(A.weekKm);if(k!=null&&k>=0&&k<=300&&k!==s.weekKm)add(`<b>Volume de course</b> : ${fmt(k,0)} km par semaine`,()=>{st().weekKm=k||null})}
     if(Array.isArray(A.trainingDays)){const td=[...new Set(A.trainingDays.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].sort();if(td.length&&td.join()!==(s.trainingDays||[]).join())add(`<b>Jours d’entraînement</b> : ${td.map(n=>['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][n]).join(', ')}`,()=>{st().trainingDays=td})}
     if(PTIME.test(A.trainTime||'')&&A.trainTime!==s.trainTime)add(`<b>Heure de séance</b> : ${A.trainTime}`,()=>{st().trainTime=A.trainTime});
+    if(A.supps&&typeof A.supps==='object'){const SP=A.supps,wOk=w=>SUPP_WHEN.some(x=>x[0]===w),mOk=a=>Array.isArray(a)?a.filter(k=>ALLM.includes(k)):null;
+      (SP.add||[]).forEach(o=>{const name=aStr(o?.name,60);if(!name||suppList().some(y=>y.name.toLowerCase()===name.toLowerCase()))return;const c=SUPP_CAT.find(x=>x.name.toLowerCase()===name.toLowerCase()),when=wOk(o.when)?o.when:c?.when||'libre';
+        const x={id:uid(),...(c?{cat:c.k}:{}),name,dose:aStr(o.dose,60)||c?.dose||'',when,meals:mOk(o.meals)?.length?mOk(o.meals):c?.meals?c.meals.slice():when==='repas'?ALLM.slice():[],daily:when==='repas',season:c?.season||'all',tip:aStr(o.tip,160)||c?.tip||'',from:TODAY(),until:PDATE.test(o.until||'')?o.until:''};
+        add(`<b>+ Complément ${esc(name)}</b>${x.dose?' · '+esc(x.dose):''}${x.until?' · jusqu’au '+fdate(x.until):''}`,()=>{(st().suppList||(st().suppList=[])).push(x);st().supps=true})});
+      (SP.edit||[]).forEach(o=>{const x=o&&suppList().find(y=>y.id===o.id);if(!x)return;const c={};{const v=aStr(o.dose,60);if(v&&v!==x.dose)c.dose=v}{const v=aStr(o.name,60);if(v&&v!==x.name)c.name=v}{const v=aStr(o.tip,160);if(v&&v!==x.tip)c.tip=v}
+        if(wOk(o.when)&&o.when!==x.when)c.when=o.when;{const m=mOk(o.meals);if(m?.length)c.meals=m}if(o.until===''||PDATE.test(o.until||''))if((x.until||'')!==o.until)c.until=o.until;
+        if(Object.keys(c).length)add(`<b>${esc(x.name)}</b> : ${[c.name&&'nom → '+esc(c.name),c.dose&&'dose '+esc(c.dose),c.when&&(SUPP_WHEN.find(w=>w[0]===c.when)||[])[1],c.until!=null&&(c.until?'jusqu’au '+fdate(c.until):'en continu'),c.tip&&'conseil mis à jour',c.meals&&'repas modifiés'].filter(Boolean).join(', ')}`,()=>Object.assign(x,c))});
+      (SP.remove||[]).forEach(id=>{const x=suppList().find(y=>y.id===id);if(x)add(`<b>− Complément ${esc(x.name)}</b> retiré`,()=>{st().suppList=suppList().filter(y=>y.id!==id)})})}
+    (A.removeTemplates||[]).forEach(id=>{const x=db.templates.find(y=>y.id===id);if(x)add(`<b>− Programme ${esc(x.name)}</b> supprimé`,()=>{db.templates=db.templates.filter(y=>y.id!==id)})});
+    (A.log||[]).forEach(o=>{if(!o||!PDATE.test(o.date||'')||o.date>TODAY())return;
+      const rd=(w,src)=>{const out={};if(!src||typeof src!=='object')return out;FIND.filter(i=>i.w===w&&['num','scale','time','step'].includes(i.t)).forEach(i=>{const v=src[i.id];if(v==null||v==='')return;
+        if(i.t==='num'){const n=aNum(v);if(n!=null&&n>=0&&n<1e5)out[i.id]=n}else if(i.t==='scale'){const n=Math.round(+v);if(n>=1&&n<=5)out[i.id]=n}else if(i.t==='time'){if(PTIME.test(v))out[i.id]=v}else{const n=Math.round(+v);if(n>=0&&n<=50)out[i.id]=n}});return out};
+      const mo=rd('m',o.morning),ev=rd('s',o.evening),lab=v=>Object.entries(v).map(([k,x])=>{const i=FIND.find(y=>y.id===k);return (i.s||i.l.toLowerCase())+' '+(typeof x==='number'?fmt(x,i.t==='num'?1:0):x)+(i.t==='scale'?'/5':fUnit(i)&&i.t==='num'?' '+fUnit(i):'')}).join(', ');
+      if(Object.keys(mo).length)add(`<b>Réveil du ${fdate(o.date)}</b> : ${esc(lab(mo))}`,()=>{const D=day(o.date);D.morning=Object.assign(D.morning||{time:o.date===TODAY()?nowHM():''},mo)});
+      if(Object.keys(ev).length)add(`<b>Soir du ${fdate(o.date)}</b> : ${esc(lab(ev))}`,()=>{const D=day(o.date);D.evening=Object.assign(D.evening||{},ev)})});
+    (A.cardio||[]).forEach(o=>{if(!o||typeof o!=='object')return;const date=PDATE.test(o.date||'')&&o.date<=TODAY()?o.date:TODAY(),ty=CARDIO.find(c=>c[0]===o.type)||CARDIO[0],dur=aNum(o.duration),dist=aNum(o.distance),feel=Math.round(+o.feel)||null;
+      if(!(dur>0&&dur<=1440)&&!(dist>0&&dist<=500))return;let pace='';const dr=dur>0?dur:null,ds=dist>0?dist:null;
+      if(dr&&ds){if(ty[0]==='piscine')pace=mmss(dr*60/(ds*10))+' /100 m';else if(ty[0]==='velo')pace=fmt(ds/(dr/60))+' km/h';else pace=mmss(dr*60/ds)+' /km'}
+      add(`<b>+ ${ty[1]}</b> ${fdate(date)} : ${[ds?fmt(ds,1)+' km':'',dr?Math.round(dr)+' min':'',pace].filter(Boolean).join(' · ')}`,()=>{db.workouts.push({id:uid(),date,kind:'cardio',name:ty[1],start:Date.now(),end:Date.now(),duration:dr?Math.round(dr):null,cardio:{type:ty[1],distance:ds,pace,feel:feel>=1&&feel<=5?feel:null},feel:feel>=1&&feel<=5?feel:null,note:'Ajoutée par le coach',exercises:[]});db.workouts.sort((a,b)=>a.date.localeCompare(b.date))})});
     (A.templates||[]).forEach(o=>{const x=o&&db.templates.find(y=>y.id===o.id);if(!x)return;const ex=Array.isArray(o.exercises)?o.exercises.filter(e=>e&&e.name).map(e=>({name:aStr(e.name,80),sets:clamp(+e.sets||3,1,10),reps:aStr(e.reps,12)||'8-10',rest:clamp(+e.rest||90,15,600)})):null,nm=aStr(o.name,60);
       if(!ex?.length&&!nm)return;add(`<b>Programme ${esc(x.name)}</b>${nm&&nm!==x.name?' → '+esc(nm):''}${ex?.length?' : '+ex.map(e=>esc(e.name)+' '+e.sets+'×'+esc(e.reps)).join(', '):''}`,()=>{if(nm)x.name=nm;if(ex?.length)x.exercises=ex;delete x.example})})}
   return ops}
@@ -1356,6 +1419,28 @@ function actsCard(raw,d,idx,applied,act){if(raw==='bad')return `<div class="note
   const ops=actsOps(d,raw);if(!ops.length)return applied?'':`<div class="note">Rien à appliquer (déjà à jour ou informations incomplètes).</div>`;
   return `<div class="plan pl"><div class="ph"><b>Modifications proposées</b><span class="l2">${ops.length} changement${ops.length>1?'s':''}</span></div><ul>${ops.map(o=>`<li>${o.t}</li>`).join('')}</ul>
    <div class="pa">${applied?`<button class="btn-fill" disabled>Appliqué</button>`:`<button class="btn-fill" data-act="${act||'ccApplyActs'}" data-dom="${d}" data-i="${idx}">Appliquer</button>`}</div></div>`}
+/* application directe (réglage coachAuto) : copie de la section avant, résumé gardé dans le message, « Annuler » tant que l'app reste ouverte */
+const UNDO={};
+function snapOf(d){const c=o=>JSON.parse(JSON.stringify(o??null));
+  if(d==='forme')return {settings:c(db.settings),days:c(db.days),workouts:c(db.workouts),templates:c(db.templates)};
+  if(d==='carriere')return {jobs:c(jobs()),contacts:c(contacts()),events:c(db.events),career:c(st().career)};
+  if(d==='finances')return {fin:c(db.fin)};if(d==='savoir')return {notes:c(db.notes)};return {todos:c(db.todos)}}
+function snapBack(d,B){if(d==='forme'){db.settings=B.settings;db.days=B.days;db.workouts=B.workouts;db.templates=B.templates}
+  else if(d==='carriere'){jobsSet(B.jobs||[]);contactsSet(B.contacts||[]);db.events=B.events||[];st().career=B.career||st().career}
+  else if(d==='finances')db.fin=B.fin;else if(d==='savoir'){db.notes=B.notes||[];S.note=null}else db.todos=B.todos||[];save()}
+function planLines(p){const TM=new Map(todos().map(x=>[x.id,x]));return [...p.changes.map(c=>{const x=TM.get(c.id);return `<b>${esc(x.title)}</b> : ${[c.done?'faite ✓':'',c.title?'→ « '+esc(c.title)+' »':'',c.due||c.time!=null?esc(pwhen(c.due??x.due,c.time??x.time)):'',c.prio?'priorité '+c.prio:'',c.cat?'catégorie '+esc(c.cat):'',c.rep!=null?(c.rep?REP_SHORT[c.rep]:'plus de répétition'):'',c.note!=null?'note modifiée':''].filter(Boolean).join(' · ')}`}),
+  ...p.add.map(n=>`<b>+ ${esc(n.title)}</b> : ${esc(pwhen(n.due,n.time))}`),...p.remove.map(id=>`<b>− ${esc(TM.get(id).title)}</b> : supprimée`)]}
+function autoApply(d,m){if(!coachAuto()||!m||m.err||m.role!=='assistant'||m.done)return 0;const snap=snapOf(d),lines=[];
+  if(d==='forme'){const p0=splitProg(m.content),sa=splitActs(p0.text),pg=p0.prog;
+    if(pg&&pg!=='bad'&&!m.applied){(pg.templates||[]).forEach(t=>{if(!t||!t.name)return;db.templates.push({id:uid(),name:String(t.name),exercises:(t.exercises||[]).filter(e=>e&&e.name).map(e=>({name:String(e.name),sets:clamp(+e.sets||3,1,10),reps:String(e.reps||'8-10'),rest:clamp(+e.rest||90,15,600)}))});lines.push(`<b>+ Programme ${esc(t.name)}</b> dans Séance`)});m.applied=true}
+    if(sa.acts&&!m.appliedActs){const ops=actsOps('forme',sa.acts);ops.forEach(o=>{try{o.f();lines.push(o.t)}catch(e){}});m.appliedActs=true}}
+  else{const sp=splitPlan(m.content),sn=splitNotes(sp.text),sa=splitActs(sn.text);if(m.applied)return 0;
+    if(sp.plan){const p=cleanPlan(sp.plan);if(p){lines.push(...planLines(p));applyPlan(sp.plan)}}
+    if(sn.notes){const p=cleanNotes(sn.notes);if(p){const N=new Map(notes().map(n=>[n.id,n]));lines.push(...p.edit.map(e=>`<b>${esc(N.get(e.id).title)}</b>${e.title?' → <b>'+esc(e.title)+'</b>':''} : note modifiée`),...p.add.map(n=>`<b>+ ${esc(n.title)}</b> : nouvelle note`),...p.del.map(id=>`<b>− ${esc(N.get(id).title)}</b> : note supprimée`));applyNotes(sn.notes)}}
+    if(sa.acts){const ops=actsOps(d,sa.acts);ops.forEach(o=>{try{o.f();lines.push(o.t)}catch(e){}})}
+    m.applied=true}
+  if(!lines.length)return 0;m.done=lines;m.undoId=uid();UNDO[m.undoId]={d,snap};save();haptic(12);hud(lines.length+' modification'+(lines.length>1?'s':'')+' faite'+(lines.length>1?'s':''));return lines.length}
+function doneCard(m,d,k){return `<div class="plan pl cc-done"><div class="ph"><b>✓ Fait par le coach</b><span class="l2">${m.done.length} changement${m.done.length>1?'s':''}</span></div><ul>${m.done.map(t=>`<li>${t}</li>`).join('')}</ul>${UNDO[m.undoId]?`<div class="pa"><button class="btn-line" data-act="ccUndo" data-dom="${d}" data-i="${k}">Annuler</button></div>`:''}</div>`}
 function applyActs(d,raw){const ops=actsOps(d,raw);ops.forEach(o=>{try{o.f()}catch(e){}});if(ops.length)save();return ops.length}
 /* modifications de notes proposées par le coach Savoir */
 function cleanNotes(raw){if(!raw||raw==='bad')return null;const byId=new Map(notes().map(n=>[n.id,n])),byT=new Map(notes().map(n=>[brNorm(n.title),n]));
@@ -1366,11 +1451,13 @@ function cleanNotes(raw){if(!raw||raw==='bad')return null;const byId=new Map(not
     const t=tg(e.tags);if(t&&t.join()!==(n.tags||[]).join())o.tags=t;return o.body!=null||o.title||o.tags?o:null}).filter(Boolean);
   const seen=new Set(notes().map(n=>brNorm(n.title)));
   const add=(raw.new||[]).filter(n=>n&&String(n.title||'').trim()).map(n=>({title:String(n.title).replace(/\s+/g,' ').trim().slice(0,120),body:String(n.body||''),tags:tg(n.tags)||[]})).filter(n=>{const k=brNorm(n.title);if(seen.has(k))return false;seen.add(k);return true});
-  return edit.length||add.length?{edit,add}:null}
+  const del=[...new Set(Array.isArray(raw.delete)?raw.delete:[])].filter(id=>byId.has(id)&&!edit.some(e=>e.id===id));
+  return edit.length||add.length||del.length?{edit,add,del}:null}
 function notesCard(raw,d,idx,applied){if(raw==='bad')return `<div class="note">Les modifications proposées sont illisibles. Demande au coach de les renvoyer.</div>`;
   const p=cleanNotes(raw);if(!p)return applied?'':`<div class="note">Rien à appliquer (notes introuvables ou déjà à jour).</div>`;const N=new Map(notes().map(n=>[n.id,n]));
   const rows=[...p.edit.map(e=>{const n=N.get(e.id),dl=e.body!=null?e.body.length-(n.body||'').length:0;return `<li><details><summary><b>${esc(n.title)}</b>${e.title?` → <b>${esc(e.title)}</b>`:''} : ${[e.body!=null?'texte modifié ('+(dl>=0?'+':'')+dl+' caractères)':null,e.tags?'étiquettes #'+e.tags.join(' #'):null].filter(Boolean).join(' · ')}</summary>${e.body!=null?`<div class="br-text nt-prev">${brText(Object.assign({},n,{body:e.body}))}</div>`:''}</details></li>`}),
-    ...p.add.map(n=>`<li class="pl-add"><details><summary><b>+ ${esc(n.title)}</b> : nouvelle note</summary><div class="br-text nt-prev">${brText({body:n.body,media:[]})}</div></details></li>`)];
+    ...p.add.map(n=>`<li class="pl-add"><details><summary><b>+ ${esc(n.title)}</b> : nouvelle note</summary><div class="br-text nt-prev">${brText({body:n.body,media:[]})}</div></details></li>`),
+    ...p.del.map(id=>`<li class="pl-rm"><b>− ${esc(N.get(id).title)}</b> : supprimée</li>`)];
   return `<div class="plan pl"><div class="ph"><b>Modifications de notes</b><span class="l2">${p.edit.length?p.edit.length+' modif.':''}${p.edit.length&&p.add.length?' · ':''}${p.add.length?p.add.length+' nouvelle'+(p.add.length>1?'s':''):''}</span></div><ul>${rows.join('')}</ul>
    <p class="fn">Touche une note pour voir son texte après modification.</p>
    <div class="pa">${applied?`<button class="btn-fill" disabled>Appliqué à tes notes</button>`:`<button class="btn-fill" data-act="ccApplyNotes" data-dom="${d}" data-i="${idx}">Appliquer</button>`}</div></div>`}
@@ -1381,6 +1468,8 @@ function applyNotes(raw){const p=cleanNotes(raw);if(!p)return 0;let n=0;
     if(e.title){const old=x.title,re=new RegExp('\\[\\['+old.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\]\\]','gi');x.title=e.title;notes().forEach(y=>{if(y.id!==x.id&&re.test(y.body||'')){y.body=y.body.replace(re,'[['+e.title+']]');y.updated=Date.now()}})}
     x.updated=Date.now();n++});
   p.add.forEach(a=>{notes().push({id:uid(),created:Date.now(),updated:Date.now(),title:a.title,body:a.body,tags:a.tags,media:[],links:[]});n++});
+  /* suppression par le coach : la note disparaît, ses médias restent stockés (pour pouvoir annuler) */
+  if(p.del.length){db.notes=notes().filter(x=>!p.del.includes(x.id));if(p.del.includes(S.note))S.note=null;n+=p.del.length}
   save();return n}
 function planCard(raw,d,idx,applied){if(raw==='bad')return `<div class="note">Le planning proposé est illisible. Demande au coach de le renvoyer.</div>`;
   const p=cleanPlan(raw);if(!p)return applied?'':`<div class="note">Rien à appliquer dans ce planning (tâches introuvables ou déjà à jour).</div>`;const TM=new Map(todos().map(x=>[x.id,x]));
@@ -1390,14 +1479,16 @@ function planCard(raw,d,idx,applied){if(raw==='bad')return `<div class="note">Le
   const last=[...p.changes.map(c=>c.due),...p.add.map(n=>n.due)].filter(Boolean).sort().pop()||TODAY(),nd=Math.min(14,Math.max(7,diff(TODAY(),last)+1)),days=Array.from({length:nd},(_,k)=>addDays(TODAY(),k));
   const daysShown=applied?[]:days.filter(d=>{const xs=weekBlocks([d],virt,marks).get(d);return xs.some(o=>!o.fixed)||xs.some(o=>o.s!=null)});
   const rows=[...p.changes.map(c=>{const x=TM.get(c.id),moved=(c.due&&c.due!==x.due)||(c.time!=null&&c.time!==(x.time||'')),pri=c.prio&&c.prio!==x.prio;
-      return `<li><b>${esc(x.title)}</b> : ${[moved?esc(pwhen(x.due,x.time))+' → '+esc(pwhen(c.due??x.due,c.time??x.time)):null,pri?'priorité '+x.prio+' → '+c.prio:null].filter(Boolean).join(' · ')}</li>`}),
+      return `<li><b>${esc(x.title)}</b> : ${[c.done?'faite ✓':null,c.title?'→ « '+esc(c.title)+' »':null,moved?esc(pwhen(x.due,x.time))+' → '+esc(pwhen(c.due??x.due,c.time??x.time)):null,pri?'priorité '+x.prio+' → '+c.prio:null,c.cat?'catégorie '+esc(c.cat):null,c.rep!=null?(c.rep?REP_SHORT[c.rep]:'plus de répétition'):null,c.note!=null?'note modifiée':null].filter(Boolean).join(' · ')}</li>`}),
     ...p.add.map(n=>`<li class="pl-add"><b>+ ${esc(n.title)}</b> : ${esc(pwhen(n.due,n.time))} · ${n.prio}</li>`),
     ...p.remove.map(id=>`<li class="pl-rm"><b>− ${esc(TM.get(id).title)}</b> : retirée</li>`)];
   return `<div class="plan pl"><div class="ph"><b>Planning proposé</b><span class="l2" style="font-size:13px">${p.changes.length} modif. · ${p.add.length} ajout${p.add.length>1?'s':''}${p.remove.length?' · '+p.remove.length+' retrait'+(p.remove.length>1?'s':''):''}</span></div>${daysShown.length?`<div class="wk">${weekView(daysShown,weekBlocks(daysShown,virt,marks))}</div><details class="pl-det"><summary>${T('Détail des changements','Change details')}</summary><ul>${rows.join('')}</ul></details>`:`<ul>${rows.join('')}</ul>`}
    <div class="pa">${applied?`<button class="btn-fill" disabled>Appliqué à tes tâches</button>`:`<button class="btn-fill" data-act="ccApplyPlan" data-dom="${d}" data-i="${idx}">Appliquer</button>`}</div></div>`}
 function applyPlan(raw){const p=cleanPlan(raw);if(!p)return 0;const T=new Map(todos().map(x=>[x.id,x]));
-  p.changes.forEach(c=>{const x=T.get(c.id);if(c.due)x.due=c.due;if(c.time!=null)x.time=c.time;if(c.prio)x.prio=c.prio;if(c.dur)x.dur=c.dur;if(x.rep&&c.due)x.dom=+c.due.slice(8)});
-  p.add.forEach(n=>todos().push(Object.assign({id:uid(),created:Date.now(),done:false,note:'Ajoutée par le coach'},n)));tdCatsFix();
+  p.changes.forEach(c=>{const x=T.get(c.id);if(c.due)x.due=c.due;if(c.time!=null)x.time=c.time;if(c.prio)x.prio=c.prio;if(c.dur)x.dur=c.dur;if(c.title)x.title=c.title;if(c.note!=null)x.note=c.note;if(c.cat)x.cat=c.cat;
+    if(c.rep!=null){x.rep=c.rep;if(c.rep&&x.due)x.dom=+x.due.slice(8)}if(x.rep&&c.due)x.dom=+c.due.slice(8);
+    if(c.done){if(x.rep){(x.hist||(x.hist=[])).push(Date.now());x.due=nextDue(x)}else{x.done=true;x.doneAt=Date.now()}}});
+  p.add.forEach(n=>todos().push(Object.assign({id:uid(),created:Date.now(),done:false,note:'Ajoutée par le coach'},n,n.rep&&n.due?{dom:+n.due.slice(8)}:{})));tdCatsFix();
   if(p.remove.length)db.todos=todos().filter(x=>!p.remove.includes(x.id));
   save();return p.changes.length+p.add.length+p.remove.length}
 function ccLiveHTML(){if(CC.live){const sp=splitPlan(CC.live),sn0=splitNotes(sp.text),sa=splitActs(sn0.text),sn={...sn0,text:sa.text};return `${sa.pending?'<div class="note">Préparation des modifications…</div>':''}${sn.text?`<div class="msg a">${md(sn.text)}</div>`:''}${sp.pending?'<div class="note">Préparation du planning…</div>':''}${sn.pending?'<div class="note">Préparation des modifications de notes…</div>':''}`}return CC.live?`<div class="msg a">${md(CC.live)}</div>`:`<div class="msg a">${CC.status?`<p class="cc-via">${esc(CC.status)}</p>`:''}<span class="typing"><i></i><i></i><i></i></span></div>`}
@@ -1416,6 +1507,8 @@ function coachAct(act,id,el){const d=el.dataset.dom;
    case 'ccStarter':coachSend(d,el.textContent);break;
    case 'ccStop':CC.ctl?.abort();break;
    case 'ccProfile':profSheet(d);break;
+   case 'ccUndo':{const c=chatOf(d),m=c[+el.dataset.i],u=m&&UNDO[m.undoId];if(!u)break;snapBack(u.d,u.snap);delete UNDO[m.undoId];delete m.done;m.applied=false;m.appliedActs=false;m.undone=true;
+     saveChatOf(d);if(d==='forme')render();else{CC.dom=d;coachRepaint()}hud('Modifications annulées · tu peux les réappliquer');break}
    case 'ccApplyPlan':{const c=chatOf(d),m=c[+el.dataset.i];if(!m||m.applied)break;const n=applyPlan(splitPlan(m.content).plan);if(!n){hud('Rien à appliquer');break}m.applied=true;saveChatOf(d);CC.dom=d;coachRepaint();haptic(12);hud(n+' changement'+(n>1?'s':'')+' appliqué'+(n>1?'s':'')+' à tes tâches');break}
    case 'ccApplyActs':{const c=chatOf(d),m=c[+el.dataset.i];if(!m||m.applied)break;const n=applyActs(d,splitActs(splitNotes(splitPlan(m.content).text).text).acts);if(!n){hud('Rien à appliquer');break}m.applied=true;saveChatOf(d);CC.dom=d;coachRepaint();haptic(12);hud(n+' changement'+(n>1?'s':'')+' appliqué'+(n>1?'s':''));break}
    case 'ccApplyNotes':{const c=chatOf(d),m=c[+el.dataset.i];if(!m||m.applied)break;const n=applyNotes(splitNotes(splitPlan(m.content).text).notes);if(!n){hud('Rien à appliquer');break}m.applied=true;saveChatOf(d);CC.dom=d;coachRepaint();haptic(12);hud(n+' note'+(n>1?'s':'')+' mise'+(n>1?'s':'')+' à jour');break}
