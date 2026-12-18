@@ -1541,6 +1541,22 @@ html:root .sheet-b .cell.field>input[inputmode=decimal],html:root .sheet-b .cell
 .dy-rings circle{stroke-width:16}
 .dy-c b{font-size:21px}.dy-c b small{font-size:13px}.dy-c span{font-size:9.5px;margin-top:1px}
 .dy-msg{font-size:17px}
+.job-f{flex-wrap:nowrap;overflow-x:auto;margin:0 -4px 10px;padding:0 4px}.job-f button{flex:none}
+.br-search+.job-f{margin-top:10px}
+.hz-pct .fin-info{vertical-align:middle;margin-left:8px;font-size:15px}
+/* Accueil : barre des sections fixe en bas (réglage settings.homeNav, 'menu' = ancien menu rond) */
+.hbar{position:fixed;left:0;right:0;bottom:0;z-index:5}
+.hnav{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;padding:7px 8px calc(env(safe-area-inset-bottom,0px) + 6px);background:var(--h-card);box-shadow:0 -1px 0 var(--h-line),0 -10px 28px rgba(0,0,0,.06)}
+.hnav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border:0;background:none;color:inherit;font:600 11.5px var(--font);cursor:pointer;min-width:0}
+.hnav .p-ring{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);transition:transform .15s}
+.hnav .hn-luck{--c:#3E54D9}
+.hnav .hn-luck .p-ring{background:linear-gradient(135deg,#2B3FC4,#5A6CF0);color:#fff;box-shadow:0 6px 14px rgba(43,63,196,.35)}
+.hnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hnav .p-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--h-2)}
+.hnav button:active .p-ring{transform:scale(.9)}
+:root.hnav-on #home .h-coach{display:none}
+:root.hnav-on #home{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important}
+#home .hz-pct .fin-info{width:26px;height:26px;border-radius:50%;background:var(--h-card);color:#2B3FC4;box-shadow:0 0 0 1px var(--h-line);display:inline-grid;place-items:center;font:italic 700 15px Georgia,serif;letter-spacing:0}
 </style>
 
 </head><body>
@@ -1607,7 +1623,7 @@ const EN=new Map(Object.entries({
  'Adresse e-mail invalide.':'Invalid email address.','Mot de passe : 6 caractères minimum.':'Password: at least 6 characters.','E-mail ou mot de passe incorrect.':'Wrong email or password.','Ce compte existe déjà : touche « J’ai déjà un compte ».':'This account already exists: tap “I already have an account”.','Trop de tentatives. Réessaie dans quelques minutes.':'Too many attempts. Try again in a few minutes.','Pas de connexion. Vérifie ton réseau.':'No connection. Check your network.','Connexion impossible : vérifie ton réseau puis relance l’app.':'Can’t connect: check your network, then restart the app.',
  // réglages
  'Réglages':'Settings','Profil':'Profile','Mon identité et ma phrase':'My identity and motto','Nom, sexe, naissance, phrase fétiche, sections, objectif':'Name, gender, birth date, motto, areas, goal','Prénom enregistré':'First name saved',
- 'Mes sections':'My areas','Les sections désactivées disparaissent de l’accueil, de la barre et du coach. Tes données sont conservées. Les réglages propres à une section (profil Forme, objectif de candidatures…) se trouvent dans la section.':'Disabled areas disappear from home, the bar and the coach. Your data is kept. Settings specific to an area (fitness profile, application goal…) are inside that area.','Section activée':'Area enabled','Section masquée':'Area hidden','Garde au moins une section':'Keep at least one area',
+ 'Mes sections':'My areas','Accès aux sections':'Access to areas','Barre en bas':'Bottom bar','Menu rond':'Round menu','Barre en bas : tes sections toujours visibles sur l’accueil, avec Luck. Menu rond : un bouton qui se déplie, Luck à part.':'Bottom bar: your areas always visible on the home screen, with Luck. Round menu: a button that unfolds, Luck on its own.','Accueil modifié':'Home updated','Ton % du jour':'Your % today','Les sections désactivées disparaissent de l’accueil, de la barre et du coach. Tes données sont conservées. Les réglages propres à une section (profil Forme, objectif de candidatures…) se trouvent dans la section.':'Disabled areas disappear from home, the bar and the coach. Your data is kept. Settings specific to an area (fitness profile, application goal…) are inside that area.','Section activée':'Area enabled','Section masquée':'Area hidden','Garde au moins une section':'Keep at least one area',
  'Les réglages propres à une section (objectif de poids, programmes, objectif de candidatures…) restent dans la section.':'Settings specific to an area (weight goal, programmes, application goal…) stay inside that area.',
  'Langue':'Language','Automatique (langue du téléphone)':'Automatic (phone language)','Français':'Français','English':'English',
  'Compte et amis':'Account and friends','Compte':'Account','Se connecter ou créer un compte':'Sign in or create an account','Un compte sauvegarde tes données en ligne et te permet de rejoindre tes amis.':'An account backs up your data online and lets you join your friends.','Données sauvegardées en ligne':'Data backed up online',
@@ -1766,7 +1782,7 @@ function seedTemplates(){
 function seed(){
   let old={};try{old=JSON.parse(localStorage.getItem('cap-objectifs-v1')||'{}').settings||{}}catch(e){}
   return {v:1,settings:{name:old.name||'',onboarded:0,reading:{on:false,label:'Lecture',min:10},supps:false,height:null,startWeight:null,targetWeight:null,targetDate:'',kcalTarget:null,protTarget:null,
-    countMode:'kcal',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',favs:{act:[],supp:[]},goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
+    countMode:'kcal',homeNav:'bar',trainingDays:[0,2,4],muscleUnit:'kg',muscleFix:1,restFix:1,diet:'',autoTimer:true,autoFix:1,trainTime:'',formeGoal:'',sugarTrack:false,bloatTrack:false,payOn:false,lastBackup:'',favs:{act:[],supp:[]},goalFix:1,catV2:1,agShare:{},guide:{hide:{},seen:{}},vac:[],suppList:[],areas:['forme','carriere','taches','finances','savoir'],strictFrom:'2000-01-01',restBetween:0,sound:true,failureBonus:true,
     apiKey:old.apiKey||'',model:old.model||'claude-sonnet-5-5',coachMode:'eq',careerLegacy:false,career:{goal:5,relance:7},finds:null,fgoal:null,fgoals:[],weekKm:null,coachAuto:true},
     days:{},workouts:[],templates:seedTemplates(),weekly:{},active:null,foods:[],jobs:[],events:[],contacts:[],todos:[],notes:[],fin:{tx:[],plans:[],goals:[],inv:[],budget:null}};
 }
@@ -1796,6 +1812,7 @@ if(db.settings.onboarded==null){db.settings.onboarded=1;if(db.settings.reading==
 if(!db.todos){db.todos=[];writeLocal()}
 /* favoris (activités, compléments du catalogue) : absent des anciennes installations */
 if(!db.settings.favs||typeof db.settings.favs!=='object'){db.settings.favs={act:[],supp:[]};writeLocal()}
+if(db.settings.homeNav==null){db.settings.homeNav='bar';writeLocal()}
 /* repos lancé automatiquement : réglage absent des anciennes installations (donc éteint), on l'active une fois */
 /* compléments : l'ancienne liste fixe devient la liste personnelle de ceux qui suivaient déjà leurs compléments */
 if(db.settings.suppList==null){const u=x=>Object.assign({id:uid(),dose:'',tip:'',season:'all',daily:false,meals:[]},x);
@@ -2372,6 +2389,7 @@ function paintPrefs(){const s=st();
   $('#area').innerHTML=`<div class="a-in">${HOMEBTN}<div class="a-head"><p class="l2">Luck’In</p><h1>Réglages</h1></div>
   ${sec('Profil',`<label class="cell field" for="pn"><span>Prénom</span><input id="pn" data-change="name" value="${esc(s.name||'')}" autocomplete="given-name"></label><button class="cell tap" data-act="reWelcome"><span class="body"><span>Mon identité et ma phrase</span><span class="fn">Nom, sexe, naissance, phrase fétiche, sections, objectif</span></span>${I.chev}</button>`,'Les réglages propres à une section (objectif de poids, programmes, objectif de candidatures…) restent dans la section.')}
   ${sec('Mes sections',AREA_PICK.map(([k,l,d])=>`<label class="cell" for="ra-${k}"><span class="body"><span>${l}</span><span class="fn">${d}</span></span><input id="ra-${k}" type="checkbox" class="switch" data-area-toggle="${k}" ${areaOn(k)?'checked':''}></label>`).join(''),'Les sections désactivées disparaissent de l’accueil, de la barre et du coach. Tes données sont conservées. Les réglages propres à une section (profil Forme, objectif de candidatures…) se trouvent dans la section.')}
+  ${sec('Accès aux sections',`<div class="cell block">${seg('homeNav',[['bar','Barre en bas'],['menu','Menu rond']],st().homeNav==='menu'?'menu':'bar')}</div>`,'Barre en bas : tes sections toujours visibles sur l’accueil, avec Luck. Menu rond : un bouton qui se déplie, Luck à part.')}
   ${sec(T('Langue','Language'),`<label class="cell field" for="lng"><span>${T('Langue','Language')}</span><select id="lng" data-change="lang">${[['auto',T('Automatique (langue du téléphone)','Automatic (phone language)')],['fr','Français'],['en','English']].map(([k,l])=>`<option value="${k}" ${k===(s.lang||'auto')?'selected':''}>${l}</option>`).join('')}</select></label>`)}
   ${sec(T('Agenda Google','Google Calendar'),gcalUrls().length?`<div class="cell"><span class="body"><span>${T('Agenda connecté','Calendar connected')}</span><span class="fn">${GCAL?T(`${GCAL.items.length} rendez-vous sur 30 jours · mis à jour à ${hm(new Date(GCAL.at))}`,`${GCAL.items.length} events over 30 days · updated at ${hm(new Date(GCAL.at))}`):T('Pas encore lu : touche Actualiser','Not read yet: tap Refresh')}</span></span></div><button class="cell tap link" data-act="gcalRefresh">${T('Actualiser','Refresh')}</button><button class="cell tap link" data-act="gcalSetup">${T('Modifier l’adresse','Change address')}</button><button class="cell tap danger" data-act="gcalOff">${T('Déconnecter','Disconnect')}</button>`
      :`<button class="cell tap link" data-act="gcalSetup">${T('Connecter mon agenda Google','Connect my Google Calendar')}</button>`,T('Tes rendez-vous apparaissent sur l’accueil et ton coach en tient compte. Lecture seule. Nécessite un compte connecté.','Your events appear on the home screen and your coach takes them into account. Read only. Requires a signed-in account.'))}
@@ -3602,6 +3620,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='imp'){const f=t.files[0];t.value='';if(!f)return;
     if(/\.zip$/i.test(f.name)){(async()=>{try{const Z=await loadZip(),z=await Z.loadAsync(f),j=Object.values(z.files).find(x=>/journal\.json$/i.test(x.name));if(!j)throw 0;importJSON(await j.async('string'))}catch(e){hud('Pas de journal dans ce fichier .zip')}})();return}
     const r=new FileReader();r.onload=()=>importJSON(r.result);r.readAsText(f);return}
+  if(t.name==='homeNav'&&t.closest('#area')){st().homeNav=t.value==='menu'?'menu':'bar';save();paintHome();hud('Accueil modifié');return}
   if(t.dataset.areaToggle){const k=t.dataset.areaToggle,cur=new Set(st().areas||[]);t.checked?cur.add(k):cur.delete(k);if(!cur.size){t.checked=true;hud('Garde au moins une section');return}st().areas=AREA_PICK.map(a=>a[0]).filter(x=>cur.has(x));save();notifSync();hud(t.checked?'Section activée':'Section masquée');return}
   if(t.dataset.change==='lang'){st().lang=t.value;writeLocal();save();setTimeout(()=>location.reload(),150);return}
   if(t.dataset.change==='name'){st().name=t.value.trim()||'toi';save();hud('Prénom enregistré');return}
@@ -3814,13 +3833,24 @@ function carJobs(){const c=car(),t=TODAY();
   const recent=(x,y)=>lastContact(y).localeCompare(lastContact(x));
   const todo=[...ivs.map(({j,i})=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>Entretien · ${esc(j.company)}</span><span class="fn">${[whenDay(i.date)+(i.time?' à '+esc(i.time):''),(IVKIND.find(k=>k[0]===i.kind)||[])[1],j.role&&esc(j.role)].filter(Boolean).join(' · ')}</span></span>${i.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`),
     ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours</span></span><span class="pill late">Relancer</span></button>`)];
-  const cell=j=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>${esc(j.company)}</span><span class="fn">${[j.role&&esc(j.role),fdate(j.date)].filter(Boolean).join(' · ')}</span></span>${jobPill(j.status)}</button>`;
+  const all=jobs(),stc=JOBST.map(([k,l])=>[k,l,all.filter(j=>j.status===k).length]).filter(x=>x[2]);
   return `${areaHero({p:n/c.goal,center:n+'/'+c.goal,cu:'semaine',act:'jobGoal',msg:n>=c.goal?'Objectif de la semaine atteint !':`Encore ${c.goal-n} candidature${c.goal-n>1?'s':''} cette semaine`,
      chips:[{v:open.length,k:'en cours'},{v:ivs.length,k:'entretien'+(ivs.length>1?'s':'')},{v:due.length,k:'à relancer',warn:due.length>0}]})}
    ${finBtns([{act:'jobNew',ic:'in',l:'Candidature'},{file:'jobImport',accept:'.xlsx,.xlsm,.xls,.csv',ic:'imp',l:'Importer'},{act:'jobGoal',ic:'goal',l:'Objectif'}])}
    ${todo.length?sec('À faire'+finInfo('À faire',`Tes entretiens à venir et les candidatures sans nouvelles depuis ${c.relance} jours (réglable dans « Objectif »). Touche « Relancer » pour noter ta relance.`),todo.join('')):''}
-   ${open.length?sec('En cours',open.sort(recent).map(cell).join('')):sec('',`<div class="cell"><span class="body fn">Aucune candidature en cours. Touche « Candidature » pour en ajouter une, ou importe ton fichier Excel.</span></div>`)}
-   ${done.length?(S.carOld?sec('Terminées',done.sort(recent).map(cell).join('')):`<button type="button" class="fin-more-btn" data-act="jobOld">Terminées (${done.length})</button>`):''}`}
+   ${all.length>5?`<div class="br-search"><input type="search" id="jobq" placeholder="Rechercher une entreprise, un poste, un lieu…" value="${esc(S.jobQ||'')}" autocomplete="off" enterkeyhint="search"></div>
+   <div class="foods br-tags job-f"><button type="button" data-act="jobSt" data-v="" class="${S.jobSt?'':'on'}">Toutes · ${all.length}</button>${stc.map(([k,l,n])=>`<button type="button" data-act="jobSt" data-v="${k}" class="${S.jobSt===k?'on':''}">${l} · ${n}</button>`).join('')}</div>
+   <div class="foods br-tags job-f">${[['recent','Plus récentes'],['old','Plus anciennes'],['az','Entreprise A → Z']].map(([k,l])=>`<button type="button" data-act="jobSort" data-v="${k}" class="${(S.jobSort||'recent')===k?'on':''}">${l}</button>`).join('')}</div>`:''}
+   <div id="jobres">${jobLists()}</div>`}
+const jobCell=j=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>${esc(j.company)}</span><span class="fn">${[j.role&&esc(j.role),j.location&&esc(j.location),fdate(j.date)].filter(Boolean).join(' · ')}</span></span>${jobPill(j.status)}</button>`;
+/* listes de candidatures : normales (en cours / terminées) ou résultats d'une recherche, d'un filtre de statut ; tri choisi */
+function jobLists(){const q=brNorm(S.jobQ||'').trim(),stf=S.jobSt||'',so=S.jobSort||'recent';
+  const ord=(a,b)=>so==='az'?a.company.localeCompare(b.company,LOC,{sensitivity:'base'}):so==='old'?lastContact(a).localeCompare(lastContact(b)):lastContact(b).localeCompare(lastContact(a));
+  if(q||stf){const r=jobs().filter(j=>(!stf||j.status===stf)&&(!q||brNorm([j.company,j.role,j.location,j.contact,j.contract,j.note,j.stage].filter(Boolean).join(' ')).includes(q))).sort(ord);
+    return r.length?sec(`Résultats (${r.length})`,r.map(jobCell).join(''),'','notile'):sec('',`<div class="cell"><span class="body fn">Aucune candidature ne correspond.</span></div>`)}
+  const open=jobs().filter(jobOpen).sort(ord),done=jobs().filter(j=>!jobOpen(j)).sort(ord);
+  return `${open.length?sec(`En cours (${open.length})`,open.map(jobCell).join('')):sec('',`<div class="cell"><span class="body fn">Aucune candidature en cours. Touche « Candidature » pour en ajouter une, ou importe ton fichier Excel.</span></div>`)}
+   ${done.length?(S.carOld?sec('Terminées',done.map(jobCell).join('')):`<button type="button" class="fin-more-btn" data-act="jobOld">Terminées (${done.length})</button>`):''}`}
 /* Bilan des candidatures : chiffres clés et répartitions (barres horizontales, une seule teinte, valeurs écrites) */
 function carStats(){const all=jobs();
   if(!all.length)return sec('',`<div class="cell"><span class="body fn">Pas encore de candidature. Ajoute-en ou importe ton fichier Excel depuis l’onglet Candidatures.</span></div>`);
@@ -3955,6 +3985,8 @@ function jobAct(act,id,el){const j=jobs().find(x=>x.id===id);
    case 'jobEdit':if(j)jobSheet(j);break;
    case 'jobGoal':jobGoalSheet();break;
    case 'jobOld':S.carOld=!S.carOld;paintCareer();break;
+   case 'jobSt':S.jobSt=S.jobSt===el.dataset.v?'':el.dataset.v;{const r=$('#jobres');if(r){r.innerHTML=jobLists();el.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===(S.jobSt||'')))}}break;
+   case 'jobSort':S.jobSort=el.dataset.v;{const r=$('#jobres');if(r){r.innerHTML=jobLists();el.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el))}}break;
    case 'crLegacyAsk':asheet('Revenir à l’ancien stockage ? La Carrière actuelle est recopiée dans ton journal, comme avant. Ce que l’assistant ajoutera ensuite n’apparaîtra plus tant que tu ne réactives pas le nouveau stockage.',[{label:'Revenir à l’ancien stockage',act:'crLegacyOn',danger:true}]);break;
    case 'crLegacyOn':crToLegacy();break;
    case 'crLegacyOff':crFromLegacy();break;
@@ -4045,6 +4077,7 @@ function paintTodos(){const v=$('#area'),t=TODAY();
    ${!open.length?sec('',`<div class="cell"><span class="body fn">Rien à faire. Ajoute une tâche avec une échéance et une priorité : la liste se range toute seule.</span></div>`):''}
    ${done.length?sec('Faites',S.tdOld?done.map(cell).join('')+`<button class="cell tap danger center" data-act="tdClear">Effacer les tâches faites</button>`:`<button class="cell tap link" data-act="tdOld"><span>Voir les ${done.length} tâche${done.length>1?'s':''} faite${done.length>1?'s':''}</span></button>`):''}
   </div>${bar}`}
+const TD_REM=[[-1,'Aucun'],[0,'À l’heure'],[5,'5 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant'],[120,'2 h avant'],[1440,'La veille, même heure']];
 function tdSheet(x){const isNew=!x;x=x||{title:'',due:'',time:'',prio:'moyenne',cat:'',note:''};
   const cats=[...new Map([...TD_CATS,...todos().map(y=>y.cat).filter(Boolean)].map(c=>[tdCatKey(c),tdCatCanon(c)])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
   sheet(isNew?'Nouvelle tâche':'Tâche',`<form id="sf" data-form="todo" data-id="${x.id||''}">
@@ -4052,7 +4085,8 @@ function tdSheet(x){const isNew=!x;x=x||{title:'',due:'',time:'',prio:'moyenne',
    ${sec('',`<div class="cell block"><span>Priorité</span>${seg('prio',PRIO,x.prio||'moyenne')}</div>
      <div class="cell"><div class="foods">${[[0,'Aujourd’hui'],[1,'Demain'],[7,'Dans 1 semaine'],['','Aucune']].map(([d,l])=>`<button type="button" data-act="tdQuick" data-d="${d}">${l}</button>`).join('')}</div></div>
      <label class="cell field" for="tdd"><span>Échéance</span><input id="tdd" name="due" type="date" value="${x.due||''}"></label>
-     <label class="cell field" for="tdh"><span>Heure</span><input id="tdh" name="time" type="time" value="${x.time||''}"></label>`)}
+     <label class="cell field" for="tdh"><span>Heure</span><input id="tdh" name="time" type="time" value="${x.time||''}"></label>
+     <label class="cell field" for="tdrm"><span>Rappel</span><select id="tdrm" name="rem">${TD_REM.map(([k,l])=>`<option value="${k}" ${(x.rem??15)===k?'selected':''}>${l}</option>`).join('')}</select></label>`,'Le rappel arrive en notification si la tâche a une heure.')}
    ${moreF(sec('',`<label class="cell field" for="tdde"><span>Jusqu’au</span><input id="tdde" name="dueEnd" type="date" value="${x.dueEnd||''}"><span class="l2">plusieurs jours</span></label>
      <label class="cell field" for="tdpl"><span>Lieu</span><input id="tdpl" name="place" value="${esc(x.place||'')}" placeholder="Adresse, salle, café…" autocomplete="off"><button type="button" class="map-go" data-act="mapOpen" data-src="#tdpl" aria-label="Itinéraire">${I.pin}</button></label>
      ${durSelect('tdu','Durée estimée',x)}
@@ -4062,7 +4096,7 @@ function tdSheet(x){const isNew=!x;x=x||{title:'',due:'',time:'',prio:'moyenne',
    ${isNew?'':sec('',`<button type="button" class="cell tap danger center" data-act="tdAskDel" data-id="${x.id}">Supprimer la tâche</button>`)}
   </form>`)}
 function todoSubmit(f,v){let x=todos().find(y=>y.id===f.dataset.id);const isNew=!x;if(isNew){x={id:uid(),created:Date.now(),done:false};todos().push(x)}
-  Object.assign(x,{title:v.title.replace(/\s+/g,' ').trim(),place:String(v.place||'').trim(),due:v.due||'',time:v.dur==='all'?'':v.time||'',...durRead(v),prio:v.prio||'moyenne',rep:v.rep||'',cat:tdCatCanon(v.catSel==='__new'?v.catNew||'':v.catSel||''),note:(v.note||'').trim()});
+  Object.assign(x,{title:v.title.replace(/\s+/g,' ').trim(),place:String(v.place||'').trim(),due:v.due||'',time:v.dur==='all'?'':v.time||'',...durRead(v),prio:v.prio||'moyenne',rem:v.rem==null||v.rem===''?15:+v.rem,rep:v.rep||'',cat:tdCatCanon(v.catSel==='__new'?v.catNew||'':v.catSel||''),note:(v.note||'').trim()});
   x.dueEnd=!x.rep&&x.due&&v.dueEnd>x.due?v.dueEnd:'';
   if(x.rep){if(!x.due)x.due=TODAY();x.dom=+x.due.slice(8)}else delete x.dom;
   if(withRead(f,x))invSync(x)
@@ -4308,7 +4342,7 @@ document.addEventListener('input',ev=>{if(ev.target.id!=='acq')return;const q=ev
   document.querySelectorAll('.sheet .ac-pick').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)});document.querySelectorAll('.sheet .ac-g,.sheet .ac-rec').forEach(g=>{g.hidden=!!q&&(g.classList.contains('ac-rec')||!g.querySelector('.ac-pick:not([hidden])'))})});
 document.addEventListener('input',ev=>{if(ev.target.id!=='spq')return;const q=ev.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   document.querySelectorAll('#sf .sp-pick').forEach(r=>{r.hidden=!!q&&!r.dataset.q.includes(q)})});
-document.addEventListener('input',ev=>{if(ev.target.id!=='brq')return;S.brQ=ev.target.value;const r=$('#brres');if(r)r.innerHTML=brResults()});
+document.addEventListener('input',ev=>{if(ev.target.id==='jobq'){S.jobQ=ev.target.value;const r=$('#jobres');if(r)r.innerHTML=jobLists();return}if(ev.target.id!=='brq')return;S.brQ=ev.target.value;const r=$('#brres');if(r)r.innerHTML=brResults()});
 function brRecordSheet(){sheet('Mémo vocal',`${sec('',`<div class="cell br-rec"><span class="br-rt" id="brrt">0:00</span><button type="button" class="br-rb" data-act="brRecGo" id="brrb" aria-label="Enregistrer"></button><span class="fn" id="brrs">Touche le rond pour enregistrer.</span></div>`,'','notile')}`,{save:''})}
 async function brRecToggle(){const b=$('#brrb');
   if(REC.mr&&REC.mr.state==='recording'){REC.mr.stop();return}
@@ -4802,7 +4836,7 @@ const AREAS=[
  {id:'carriere',name:'Carrière',sub:'Candidatures & entretiens',color:'#3E6FD8',size:112,paint:()=>paintCareer()},
  {id:'taches',name:'Tâches',sub:'To-do, échéances & priorités',color:'#D94F70',size:110,paint:()=>paintTodos()},
  {id:'finances',name:'Finances',sub:'Dépenses, épargne & investissements',color:'#2F9E6E',size:104,paint:()=>paintFinance()},
- {id:'savoir',name:'Apprentissage',short:'Savoir',sub:'Deuxième cerveau',color:'#8E5CC9',size:126,paint:()=>paintBrain()}];
+ {id:'savoir',name:'Savoir',short:'Savoir',sub:'Apprentissage · deuxième cerveau',color:'#8E5CC9',size:126,paint:()=>paintBrain()}];
 const H={angle:0,last:0,raf:0,open:true};
 const AREA_ICONS={"taches": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\"/><path d=\"M8 12.3l2.8 2.7 5.4-5.5\"/>", "forme": "<path d=\"M2.6 12h18.8\"/><rect x=\"4\" y=\"7.5\" width=\"3.6\" height=\"9\" rx=\"1.4\"/><rect x=\"16.4\" y=\"7.5\" width=\"3.6\" height=\"9\" rx=\"1.4\"/>", "carriere": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18\"/>", "finances": "<path d=\"M4 19.5h16\"/><path d=\"M6.5 16v-4M11 16V8M15.5 16v-6M20 5.5l-4.5 3-4-2.5L6 9.5\"/>", "savoir": "<path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5Z\"/><path d=\"M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5Z\"/>"};
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4812,7 +4846,9 @@ function paintHome(){
   $('#hDate').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   const on=AREAS.filter(a=>areaOn(a.id));
   const O=$('#orbit');O.classList.remove('open');
-  O.innerHTML=`<div class="hm-scrim" data-hm="0"></div><div class="hm-list">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.name}</span></button>`).join('')+`</div>
+  const bar=st().homeNav!=='menu';O.classList.toggle('hmenu',!bar);O.classList.toggle('hbar',bar);document.documentElement.classList.toggle('hnav-on',bar);
+  if(bar)O.innerHTML=`<nav class="hnav" style="--n:${on.length+1}">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.short||a.name}</span></button>`).join('')+`<button type="button" class="hn-luck" data-act="openCoach" aria-label="Luck"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.5 6 15a7.5 7.5 0 1 1 3 3Z"/></svg></span><span class="p-name">Luck</span></button></nav>`;
+  else O.innerHTML=`<div class="hm-scrim" data-hm="0"></div><div class="hm-list">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.name}</span></button>`).join('')+`</div>
    <button type="button" class="hm-btn" id="hmBtn" data-hm="1" aria-expanded="false" aria-label="${T('Mes sections','My sections')}"><span class="hm-dots">${on.map(a=>`<i style="background:${a.color}"></i>`).join('')}</span><svg class="hm-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   paintPulse();paintAgenda();
   placePlanets();paintFriends();loadGroup();gcalRefresh(false);
@@ -4830,12 +4866,14 @@ function pulseData(){const t=TODAY(),out=[],A0=Object.fromEntries(AREAS.map(a=>[
   if(areaOn('savoir')){const r=st().reading;if(r?.on){const d=readDone(t);out.push({id:'savoir',p:d?1:0,big:d?'✓':(r.min||10)+' min',lab:d?'lecture faite':esc(r.label||'Lecture')+' à faire'})}
     else{const n=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length;out.push({id:'savoir',p:clamp(n/3),big:String(n),lab:'note'+(n>1?'s':'')+' cette semaine'})}}
   out.forEach(x=>{const a=A0[x.id];x.c=a.color;x.name=a.short||a.name});return out}
+const PULSE_WHY={forme:'part des rituels du jour remplis (réveil, repas, séance, soir…)',taches:'tâches faites aujourd’hui sur celles prévues jusqu’à aujourd’hui',carriere:'candidatures de la semaine sur ton objectif',finances:'part du budget du mois qu’il te reste',savoir:'lecture du jour faite, ou notes de la semaine sur 3'};
+const pulseWhy=(P,avg)=>`C’est la moyenne de tes sections suivies (${avg} %). `+P.map(x=>`${x.name} : ${Math.round(x.p*100)} % (${PULSE_WHY[x.id]||''})`).join(' · ')+'.'+(areaOn('forme')?' La flamme compte les jours de suite où tes rituels Forme sont faits ; un jour manqué par semaine ne casse pas la série.':'');
 function paintPulse(){const el=$('#hPulse');if(!el)return;const P=pulseData();if(!P.length){el.innerHTML='';return}
   const R0=[90,76,62,48,34].slice(0,P.length),avg=Math.round(sum(P.map(x=>x.p))/P.length*100),sw=12;
   const rings=P.map((x,i)=>`<circle cx="100" cy="100" r="${R0[i]}" stroke="${x.c}" stroke-width="${sw}" opacity=".2"/><circle class="fg" cx="100" cy="100" r="${R0[i]}" stroke="${x.c}" stroke-width="${sw}" pathLength="100" style="--v:${(100-Math.max(x.p,.001)*100).toFixed(1)};animation-delay:${i*90}ms"/>`).join('');
   const msg=avg>=100?'Tout est bouclé. Belle journée !':avg>=60?'Belle avancée, continue':avg>0?'C’est parti, un pas après l’autre':'Ta journée t’attend';
   el.innerHTML=`<div class="hz-hero"><div class="dy-rings hz-rings"><svg viewBox="0 0 200 200" aria-hidden="true">${rings}</svg></div>
-    <div class="hz-side"><span class="hz-pct">${avg}<small> %</small></span><p class="dy-msg">${msg}</p>${areaOn('forme')?`<div class="dy-streak ${streak()?'hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1 2.6 2 3 .1-3 .1-5.5.7-8.2Z"/></svg><b>${streak()}</b><span>j de série</span></div>`:''}</div></div>
+    <div class="hz-side"><span class="hz-pct">${avg}<small> %</small>${finInfo('Ton % du jour',pulseWhy(P,avg))}</span><p class="dy-msg">${msg}</p>${areaOn('forme')?`<div class="dy-streak ${streak()?'hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1 2.6 2 3 .1-3 .1-5.5.7-8.2Z"/></svg><b>${streak()}</b><span>j de série</span></div>`:''}</div></div>
    <div class="hz-grid">${P.map((x,i)=>`<button type="button" class="hz-t" data-area="${x.id}" style="--c:${x.c};--p:${Math.round(x.p*100)}%;--i:${i}"><span class="hz-i"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[x.id]}</svg></span><span class="hz-n">${x.name}</span><span class="hz-b">${x.big}</span><span class="hz-l">${x.lab}</span><span class="hz-bar"><i></i></span></button>`).join('')}</div>`}
 function spin(ts){H.raf=0;return;if(!H.open){H.raf=0;return}if(H.last&&!reduce()&&!H.hold)H.angle+=(ts-H.last)/1000*0.09;H.last=ts;placePlanets();H.raf=requestAnimationFrame(spin)}
 function showHome(animate){luckOff();const from=H.cur;document.documentElement.classList.remove('tinted','in-area');H.open=true;const h=$('#home');h.hidden=false;$('#area').hidden=true;paintHome();

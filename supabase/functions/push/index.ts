@@ -78,7 +78,7 @@ type Iv = { date?: string; time?: string; kind?: string };
 type Job = { id: string; company?: string; role?: string; status?: string; interviews?: Iv[] };
 type Ev = { id: string; title?: string; kind?: string; date?: string; time?: string; place?: string; questions?: string };
 type Rem = { key: string; date: string; time?: string; what: string; who: string; how: string; prep: string; luck: string };
-type Todo = { id: string; title?: string; due?: string; dueEnd?: string; time?: string; prio?: string; done?: boolean };
+type Todo = { id: string; title?: string; due?: string; dueEnd?: string; time?: string; prio?: string; done?: boolean; rem?: number };
 type Journal = { jobs?: Job[]; events?: Ev[]; todos?: Todo[]; settings?: { careerV2?: { at?: number }; careerLegacy?: boolean } };
 const dataCache = new Map<string, Journal>();
 async function dataOf(userId: string) {
@@ -134,10 +134,15 @@ function todoMessages(todos: Todo[], now: { day: string; min: number }) {
         body: (late ? `Dont ${late} en retard. ` : "") + names });
     }
   }
+  // rappel choisi dans la fiche (x.rem minutes avant, -1 = aucun ; absent = 15 min), même la veille
+  const dayN = (d: string) => Math.round(Date.parse(d + "T00:00:00Z") / 864e5), nowA = dayN(now.day) * 1440 + now.min;
   for (const x of open) {
-    const at = toMin(x.time);
-    if (at == null || x.due !== now.day || now.min < at - 15 || now.min >= at + 5) continue;
-    out.push({ key: `td:${x.id}:${x.due}:${x.time}`, title: `À ${x.time}`, body: x.title! });
+    const at = toMin(x.time), r = x.rem == null ? 15 : +x.rem;
+    if (at == null || !(r >= 0)) continue;
+    const target = dayN(x.due!) * 1440 + at - r;
+    if (nowA < target || nowA >= target + 20) continue;
+    const title = r >= 1440 ? `Demain à ${x.time}` : r >= 60 ? `Dans ${r / 60} h · à ${x.time}` : r > 0 ? `Dans ${r} min · à ${x.time}` : `Maintenant · ${x.time}`;
+    out.push({ key: `td:${x.id}:${x.due}:${x.time}:${r}`, title, body: x.title! });
   }
   return out;
 }
