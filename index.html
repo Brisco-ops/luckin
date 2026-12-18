@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Luck’In"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<style>:root{color-scheme:light}[hidden]{display:none!important}img{max-width:100%}</style>
+<meta name="color-scheme" content="light dark"><style>:root{color-scheme:light dark}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Luck’In</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
@@ -3756,7 +3756,7 @@ const jobOpen=j=>j.status==='envoyee'||j.status==='entretien';
 const lastContact=j=>[j.date,j.snz,...(j.relances||[])].filter(Boolean).sort().pop()||TODAY();
 const relanceDue=j=>j.status==='envoyee'&&diff(lastContact(j),TODAY())>=car().relance;
 const weekApps=(ref=TODAY())=>{const ws=weekStart(ref);return jobs().filter(j=>j.date>=ws&&j.date<=addDays(ws,6)).length};
-const ivUpcoming=()=>jobs().filter(jobOpen).flatMap(j=>(j.interviews||[]).filter(i=>i.date>=TODAY()).map(i=>({j,i}))).sort((a,b)=>(a.i.date+(a.i.time||'')).localeCompare(b.i.date+(b.i.time||'')));
+const ivUpcoming=()=>jobs().filter(j=>j.status!=='refus').flatMap(j=>(j.interviews||[]).filter(i=>i.date>=TODAY()).map(i=>({j,i}))).sort((a,b)=>(a.i.date+(a.i.time||'')).localeCompare(b.i.date+(b.i.time||'')));
 const jobPill=s=>`<span class="pill ${{entretien:'tint',offre:'ok',refus:'bad'}[s]||''}">${(JOBST.find(x=>x[0]===s)||[])[1]||''}</span>`;
 const whenDay=d=>{const n=diff(TODAY(),d);return n===0?T('Aujourd’hui','Today'):n===1?T('Demain','Tomorrow'):fday(d)};
 const safeUrl=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
@@ -3827,14 +3827,14 @@ function carStats(){const all=jobs();
   const by=f=>{const m=new Map();all.forEach(j=>{const k=f(j);if(k)m.set(k,(m.get(k)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1])};
   const bars=(rows,max)=>{const mx=max||Math.max(...rows.map(r=>r[1]),1);return rows.map(([l,n])=>`<div class="cell st-row"><span class="st-l">${esc(l)}</span><span class="st-bar"><i style="width:${Math.max(3,n/mx*100)}%"></i></span><span class="st-v">${n}</span></div>`).join('')};
   const n=all.length,cnt=st=>all.filter(j=>j.status===st).length;
-  const pending=cnt('envoyee'),answered=cnt('refus')+cnt('entretien')+cnt('offre'),closed=n-pending;
+  const pending=cnt('envoyee'),answered=all.filter(j=>['refus','entretien','offre'].includes(j.status)||(j.interviews||[]).length).length;
   const reachedIv=all.filter(j=>(j.interviews||[]).length||j.status==='entretien'||j.status==='offre'||/entretien/i.test(j.stage||'')).length;
   const pct=(a,b)=>b?Math.round(a/b*100)+' %':'–';
   const months=by(j=>j.date&&j.date.slice(0,7)).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8).map(([m,v])=>[new Date(m+'-15T12:00:00').toLocaleDateString(LOC,{month:'short',year:'2-digit'}),v]);
   const top=by(j=>j.company.trim());
-  return `${areaHero({p:closed?answered/closed:0,center:pct(answered,closed),cu:'réponses',msg:cnt('offre')?`${cnt('offre')} offre${cnt('offre')>1?'s':''} obtenue${cnt('offre')>1?'s':''}, bravo !`:reachedIv?`${reachedIv} entretien${reachedIv>1?'s':''} décroché${reachedIv>1?'s':''}`:'Chaque candidature te rapproche',
+  return `${areaHero({p:n?answered/n:0,center:pct(answered,n),cu:'réponses',msg:cnt('offre')?`${cnt('offre')} offre${cnt('offre')>1?'s':''} obtenue${cnt('offre')>1?'s':''}, bravo !`:reachedIv?`${reachedIv} entretien${reachedIv>1?'s':''} décroché${reachedIv>1?'s':''}`:'Chaque candidature te rapproche',
      chips:[{v:n,k:'envoyée'+(n>1?'s':'')},{v:reachedIv,k:'entretien'+(reachedIv>1?'s':'')},{v:cnt('offre'),k:'offre'+(cnt('offre')>1?'s':'')}]})}
-   ${sec('Par statut'+finInfo('Taux de réponse',`Refus, entretiens et offres sur les candidatures closes ou avancées (${closed}). ${pending} en attente de réponse.`),bars(JOBST.map(([k,l])=>[l,cnt(k)]).filter(r=>r[1]),n),'','notile')}
+   ${sec('Par statut'+finInfo('Taux de réponse',`Candidatures qui ont reçu une réponse (refus, entretien ou offre) sur toutes tes candidatures : ${answered} sur ${n}. ${pending} en attente, ${cnt('silence')} sans réponse.`),bars(JOBST.map(([k,l])=>[l,cnt(k)]).filter(r=>r[1]),n),'','notile')}
    ${by(j=>j.stage).length?sec('Étape atteinte',bars(by(j=>j.stage)),'','notile'):''}
    ${sec('Par mois',bars(months),'','notile')}
    <details class="fin-later"><summary>Plus de détails</summary>
@@ -3993,7 +3993,7 @@ function jobSubmit(f,v){
   let j=jobs().find(x=>x.id===f.dataset.id);const isNew=!j;const before=weekApps();
   if(isNew){j={id:uid(),relances:[]};jobs().push(j)}
   const ivs=[...f.querySelectorAll('[data-ivrow]')].map(r=>({rid:r.dataset.rid||undefined,date:r.querySelector('[name=ivd]').value,time:r.querySelector('[name=ivt]').value,kind:r.querySelector('[name=ivk]').value,note:r.querySelector('[name=ivn]').value.trim()})).filter(i=>i.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  Object.assign(j,{company:v.company.trim(),role:(v.role||'').trim(),contract:v.contract||'',location:(v.location||'').trim(),contact:(v.contact||'').trim(),stage:(v.stage||'').trim(),reason:(v.reason||'').trim(),link:(v.link||'').trim(),date:v.date||TODAY(),status:v.status==='envoyee'&&ivs.length?'entretien':v.status,note:(v.note||'').trim(),interviews:ivs});
+  Object.assign(j,{company:v.company.trim(),role:(v.role||'').trim(),contract:v.contract||'',location:(v.location||'').trim(),contact:(v.contact||'').trim(),stage:(v.stage||'').trim(),reason:(v.reason||'').trim(),link:(v.link||'').trim(),date:v.date||TODAY(),status:v.status==='envoyee'&&ivs.length||v.status==='silence'&&ivs.some(i=>i.date>=TODAY())?'entretien':v.status,note:(v.note||'').trim(),interviews:ivs});
   save();closeSheet();paintCareer();haptic();
   hud(isNew&&before<car().goal&&weekApps()>=car().goal?'Objectif de la semaine atteint !':isNew?'Candidature ajoutée':'Candidature enregistrée')}
 /* ================= section Tâches : to-do avec échéances et priorités ================= */
@@ -4537,7 +4537,7 @@ function finPlans(){const t=TODAY(),eom=addMonths(monthKey(t)+'-01',1).slice(0,8
      :sec('',`<div class="cell"><span class="body fn">Rien de prévu. Touche « Dépense prévue » pour ajouter ton loyer, tes abonnements, tes impôts… et « Revenu prévu » pour ton salaire.</span></div>`,'','notile')}
    ${inst.length||instDone.length?sec('En plusieurs fois'+finInfo('En plusieurs fois','Une échéance = un paiement. Touche-la dans la liste des mois pour la marquer payée (ou laisse le relevé de banque le faire).'),inst.map(p=>{const I=instInfo(p);return `<button class="cell tap fin-goal" data-act="fiEditPlan" data-id="${p.id}"><span class="body"><span>${esc(p.title)}</span><span class="fin-prog"><i style="width:${I.paid/p.count*100}%"></i></span><span class="fn">${I.done?'Tout est payé ✓':`${I.paid}/${p.count} payées · reste ${eur(I.rest)}`}</span></span>${I.done?'':`<span class="fin-amt out">−${eur(p.amount)}</span>`}</button>`}).join('')+(instDone.length?`<button type="button" class="cell tap link" data-act="finDone">${S.finDone?'Masquer les paiements terminés':`Voir ${instDone.length>1?'les '+instDone.length+' paiements terminés':'le paiement terminé'}`}</button>`:''),'','notile'):''}
    ${A.length?sec('À anticiper'+finInfo('À anticiper',`Mets ${eur(Math.ceil(perTot))} de côté chaque mois pour payer ces dépenses (trimestrielles, annuelles, ponctuelles) sans y penser le jour J. « Suivre » crée un objectif d’épargne pour voir où tu en es.`),A.map(acell).join(''),'','notile'):''}
-   ${rec.length?sec('Chaque mois'+finInfo('Reste à vivre',`Revenus récurrents ${eur(recIn)} − charges mensuelles ${eur(recOut)}${recSave?' − épargne programmée '+eur(recSave):''} − à mettre de côté ${eur(Math.ceil(perTot))} = ${eur(rav)} de reste à vivre par mois.`),`<div class="cell fin-rav"><span class="body"><span>Reste à vivre</span></span><b class="${rav>=0?'in':'out'}">${eur(rav)} <small>/ mois</small></b></div>`+rec.slice().sort((a,b)=>pIn(b)-pIn(a)||monthlyEq(b)-monthlyEq(a)).map(p=>`<button class="cell tap" data-act="fiEditPlan" data-id="${p.id}"><span class="body"><span>${esc(p.title)}</span><span class="fn">${p.rep==='month'?'le '+(+p.date.slice(8)):FREP.find(r=>r[0]===p.rep)[1].toLowerCase()}${p.acc?' · '+esc(accName(p.acc)):''}</span></span>${amt(p)}</button>`).join(''),'','notile'):''}`}
+   ${rec.length?sec('Chaque mois'+finInfo('Reste à vivre',`Revenus récurrents ${eur(recIn)} − charges mensuelles ${eur(recOut)}${recSave?' − épargne programmée '+eur(recSave):''} − à mettre de côté ${eur(Math.ceil(perTot))} = ${eur(rav)} de reste à vivre par mois.`),(recIn?`<div class="cell fin-rav"><span class="body"><span>Reste à vivre</span><span class="fn">en moyenne par mois</span></span><b class="${rav>=0?'in':'out'}">${eur(rav)} <small>/ mois</small></b></div>`:`<button type="button" class="cell tap fin-rav" data-act="fiNewPlanIn"><span class="body"><span>Reste à vivre</span><span class="fn">Ajoute ton revenu régulier (salaire, aides…) pour le calculer</span></span><span class="pill tint">Ajouter</span></button>`)+``+rec.slice().sort((a,b)=>pIn(b)-pIn(a)||monthlyEq(b)-monthlyEq(a)).map(p=>`<button class="cell tap" data-act="fiEditPlan" data-id="${p.id}"><span class="body"><span>${esc(p.title)}</span><span class="fn">${p.rep==='month'?'le '+(+p.date.slice(8)):FREP.find(r=>r[0]===p.rep)[1].toLowerCase()}${p.acc?' · '+esc(accName(p.acc)):''}</span></span>${amt(p)}</button>`).join(''),'','notile'):''}`}
 function finSave(){const G=fin().goals,tot=sum(G.map(g=>g.saved||0));
   const cell=g=>{const p=g.target?clamp((g.saved||0)/g.target):0,months=g.due?Math.max(1,Math.round(diff(TODAY(),g.due)/30.4)):null,per=g.due&&g.target>(g.saved||0)?(g.target-(g.saved||0))/months:null;
     return `<button class="cell tap fin-goal" data-act="fiEditGoal" data-id="${g.id}"><span class="body"><span>${esc(g.name)}</span><span class="fin-prog"><i style="width:${p*100}%"></i></span><span class="fn">${g.tontine?'Cotisé ':''}${eur(g.saved||0)} sur ${eur(g.target)}${g.due?' · '+(per?eur(Math.ceil(per))+' / mois':'atteint'):''}</span></span><b class="fin-pc">${Math.round(p*100)} %</b></button>`};
