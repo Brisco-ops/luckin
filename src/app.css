@@ -1158,3 +1158,7 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 #area.luck-pop .lk-x{width:32px;height:32px;margin-bottom:-32px}
 #area.luck-pop .lk-x{align-self:flex-end;float:none;flex:none}
 #area.luck-pop .a-head h1::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z'/%3E%3C/svg%3E") center/17px no-repeat,linear-gradient(135deg,#2B3FC4,#5A6CF0)}
+/* séance : conseil de charge, démo vidéo */
+.gy-hint{margin:6px auto 0;max-width:330px;font-size:14px;line-height:1.35;color:var(--label2);text-align:center}
+.gy-demo{text-decoration:none;display:inline-block}
+.gy-pick{padding-inline:6px}.gy-pr{gap:2px}.gy-pr button{width:36px;height:36px}

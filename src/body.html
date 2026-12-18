@@ -355,7 +355,23 @@ function movAvg(series,n=7){return series.map(p=>{const from=addDays(p.d,-(n-1))
 function lastWeightAvg(ref=TODAY()){const s=weightSeries().filter(p=>p.d<=ref&&p.d>addDays(ref,-7));return avg(s.map(p=>p.v))}
 function lastPerf(name,excludeId){for(let i=db.workouts.length-1;i>=0;i--){const w=db.workouts[i];if(w.id===excludeId||!w.end||w.kind!=='muscu')continue;const e=w.exercises.find(x=>x.name.toLowerCase()===name.toLowerCase());if(e&&e.logged.length)return {date:w.date,sets:e.logged}}return null}
 function timedSecs(e){const m=String(e?.reps||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*(s|sec|secondes?|min|mn)\b/i);if(!m)return null;const n=num(m[1]);return /^m/i.test(m[2])?Math.round(n*60):Math.round(n)}
-const setTxt=s=>s.secs!=null?`${s.secs} s${s.load?' · '+fmt(s.load)+' kg':''}`:`${s.load!=null?fmt(s.load):'PDC'}×${s.reps}`;
+/* types d'exercices : mobilité (ni charge, ni RIR : juste « Fait »), échauffement (charge conseillée), démo vidéo */
+const MOB_RX=/rotation|cercle|mobilit|[ée]tirement|activation|passages? (de )?b[âa]ton|balancier|chat[- ]vache|ouverture|respiration/i,WARM_RX=/approche|[ée]chauffement|mont[ée]e en charge/i;
+const exMob=e=>!!e&&(e.type==='mob'||(e.type==null&&timedSecs(e)==null&&MOB_RX.test(e.name||'')));
+const exWarm=e=>!!e&&!exMob(e)&&timedSecs(e)==null&&WARM_RX.test(e.name||'');
+const repsGoal=e=>{const m=String(e?.reps||'').match(/\d+/);return m?+m[0]:null};
+const demoUrl=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(String(n||'').replace(/\(.*?\)/g,'').trim()+' exercice bonne technique');
+const r25=x=>Math.max(0,Math.round(x/2.5)*2.5);
+/* conseil de charge et de répétitions : échauffement = % de la charge de travail du même mouvement ; première fois = repère RIR */
+function setHint(w,i){const e=w.exercises[i],k=e.logged.length,g=repsGoal(e);if(exMob(e)||timedSecs(e)!=null)return null;
+  if(exWarm(e)){const word=(e.name.match(/[A-Za-zÀ-ÿ]+/)||[''])[0].toLowerCase();const tgt=w.exercises.slice(i+1).find(x=>!exWarm(x)&&!exMob(x)&&x.name.toLowerCase().startsWith(word));
+    const lp=tgt&&(tgt.logged.length?{sets:tgt.logged}:lastPerf(tgt.name,w.id));const work=lp?Math.max(0,...lp.sets.map(x=>+x.load||0)):0;
+    const pc=[.5,.7,.85][Math.min(k,2)],reps=k===0?(g||8):Math.max(3,Math.round((g||8)*.6));
+    return work?{load:r25(work*pc),reps,txt:`Échauffement : ${reps} répétitions à ${Math.round(pc*100)} % de ta charge de travail (${fmt(work)} kg) → ${fmt(r25(work*pc))} kg. Sans forcer, garde au moins 4 répétitions en réserve.`}
+      :{load:null,reps,txt:`Échauffement : ${reps} répétitions avec la barre à vide ou un poids très léger. Le but est de préparer le mouvement, pas de te fatiguer (4+ en réserve).`}}
+  if(!lastPerf(e.name,w.id)&&!k)return {load:null,reps:g,txt:`Première fois : choisis une charge que tu peux soulever ${g||'les'} fois en gardant 2 à 3 répétitions en réserve (RIR 2-3). Trop facile ? Ajoute 2,5 kg à la série suivante.`};
+  return null}
+const setTxt=s=>s.mob?`fait${s.reps?' · '+s.reps:''}`:s.secs!=null?`${s.secs} s${s.load?' · '+fmt(s.load)+' kg':''}`:`${s.load!=null?fmt(s.load):'PDC'}×${s.reps}`;
 const e1rm=(l,r)=>l&&r?l*(1+r/30):null;
 const hasSugar=d=>{const D=peekDay(d);return D.meals.some(m=>m.sugar)||!!D.evening?.sugarExtra};
 const sugarFree=d=>eveningDone(d)&&!hasSugar(d);
@@ -579,21 +595,26 @@ function vActive(w){
   const blocks=w.exercises.map((e,i)=>{
     const lp=lastPerf(e.name,w.id);const isOpen=i===open;const st=exState(e)||(isOpen?'cur':'');
     const ts=timedSecs(e);const nextIdx=e.logged.length;const prev=e.logged[nextIdx-1]||lp?.sets[Math.min(nextIdx,(lp?.sets.length||1)-1)];
+    const mob=exMob(e),hint=isOpen?setHint(w,i):null,useH=hint&&(exWarm(e)||!prev),ldv=useH&&hint.load!=null?String(hint.load).replace('.',','):prev?.load!=null?String(prev.load).replace('.',','):'',rpv=useH?hint.reps??'':prev?.reps??repsGoal(e)??'';
+    const demo=`<a class="rest-btn" href="${demoUrl(e.name)}" target="_blank" rel="noopener">▶ Voir la démo</a>`;
     const head=`<button class="exh ${st}" data-act="openEx" data-i="${i}"><span class="n">${exState(e)?'✓':i+1}</span><span class="body" style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600">${esc(e.name)}</span><span class="fn">${e.sets} × ${esc(e.reps)} · repos ${mmss(e.rest)} · ${e.logged.length}/${e.sets} séries</span></span>${isOpen?'':I.chev}</button>`;
     if(!isOpen)return `<div class="group">${head}</div>`;
     return `<div class="group">${head}
-     ${e.logged.length?`<div class="sets">${e.logged.map((s,k)=>`<button class="setrow" data-act="setMenu" data-i="${i}" data-k="${k}"><span class="i">${k+1}</span><span>${s.secs!=null?setTxt(s):(s.load!=null?fmt(s.load)+' kg':'PDC')+' × '+(s.reps??'–')}</span><span class="l2">${s.secs!=null?'tenu':'RIR '+(s.rir===4?'4+':s.rir??'–')}</span></button>`).join('')}</div>`:''}
+     ${e.logged.length?`<div class="sets">${e.logged.map((s,k)=>`<button class="setrow" data-act="setMenu" data-i="${i}" data-k="${k}"><span class="i">${k+1}</span><span>${s.mob||s.secs!=null?setTxt(s):(s.load!=null?fmt(s.load)+' kg':'PDC')+' × '+(s.reps??'–')}</span><span class="l2">${s.mob?'':s.secs!=null?'tenu':'RIR '+(s.rir===4?'4+':s.rir??'–')}</span></button>`).join('')}</div>`:''}
      <form class="logger" data-form="set" data-i="${i}">
-      ${lp?`<div class="last">Dernière fois (${fdate(lp.date)}) : ${lp.sets.map(setTxt).join(' · ')}</div>`:''}
-${ts!=null?`      <div class="inrow"><div><div class="lbl">Durée (s)</div><div class="numbox"><button type="button" data-step="du-${i}" data-d="-5" aria-label="Moins 5 secondes">−</button><input id="du-${i}" name="secs" inputmode="numeric" value="${prev?.secs??ts}" placeholder="${ts}"><button type="button" data-step="du-${i}" data-d="5" aria-label="Plus 5 secondes">+</button></div></div>
+      ${lp&&!mob?`<div class="last">Dernière fois (${fdate(lp.date)}) : ${lp.sets.map(setTxt).join(' · ')}</div>`:''}
+      ${hint?`<div class="last">${esc(hint.txt)}</div>`:''}
+${mob?`      <div class="last">Mobilité : à ton rythme, sans charge, mouvements amples et contrôlés. Rien à compter.</div>
+      <button class="btn-fill">Fait</button>
+`:ts!=null?`      <div class="inrow"><div><div class="lbl">Durée (s)</div><div class="numbox"><button type="button" data-step="du-${i}" data-d="-5" aria-label="Moins 5 secondes">−</button><input id="du-${i}" name="secs" inputmode="numeric" value="${prev?.secs??ts}" placeholder="${ts}"><button type="button" data-step="du-${i}" data-d="5" aria-label="Plus 5 secondes">+</button></div></div>
       <div><div class="lbl">Charge (kg, facultatif)</div><div class="numbox"><button type="button" data-step="ld-${i}" data-d="-2.5" aria-label="Moins 2,5 kg">−</button><input id="ld-${i}" name="load" inputmode="decimal" value="${prev?.load!=null?String(prev.load).replace('.',','):''}" placeholder="—"><button type="button" data-step="ld-${i}" data-d="2.5" aria-label="Plus 2,5 kg">+</button></div></div></div>
       <button type="button" class="btn-fill" data-act="workStart" data-i="${i}">Démarrer le chrono · série ${nextIdx+1}</button>
       <button class="rest-btn" style="align-self:center">Valider sans chrono</button>
-`:`      <div class="inrow"><div><div class="lbl">Charge (kg)</div><div class="numbox"><button type="button" data-step="ld-${i}" data-d="-2.5" aria-label="Moins 2,5 kg">−</button><input id="ld-${i}" name="load" inputmode="decimal" value="${prev?.load!=null?String(prev.load).replace('.',','):''}" placeholder="0"><button type="button" data-step="ld-${i}" data-d="2.5" aria-label="Plus 2,5 kg">+</button></div></div>
-      <div><div class="lbl">Répétitions</div><div class="numbox"><button type="button" data-step="rp-${i}" data-d="-1" aria-label="Moins une">−</button><input id="rp-${i}" name="reps" inputmode="numeric" value="${prev?.reps??''}" placeholder="0"><button type="button" data-step="rp-${i}" data-d="1" aria-label="Plus une">+</button></div></div></div>
-      <div><div class="lbl">RIR · répétitions en réserve</div>${seg('rir-'+i,[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4+']],prev?.rir??2)}</div>
+`:`      <div class="inrow"><div><div class="lbl">Charge (kg)</div><div class="numbox"><button type="button" data-step="ld-${i}" data-d="-2.5" aria-label="Moins 2,5 kg">−</button><input id="ld-${i}" name="load" inputmode="decimal" value="${ldv}" placeholder="0"><button type="button" data-step="ld-${i}" data-d="2.5" aria-label="Plus 2,5 kg">+</button></div></div>
+      <div><div class="lbl">Répétitions</div><div class="numbox"><button type="button" data-step="rp-${i}" data-d="-1" aria-label="Moins une">−</button><input id="rp-${i}" name="reps" inputmode="numeric" value="${rpv}" placeholder="0"><button type="button" data-step="rp-${i}" data-d="1" aria-label="Plus une">+</button></div></div></div>
+      <div><div class="lbl">RIR · répétitions en réserve</div>${seg('rir-'+i,[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4+']],exWarm(e)?4:prev?.rir??2)}</div>
       <button class="btn-fill">Valider la série ${nextIdx+1}</button>
-`}      <div style="display:flex;justify-content:space-between;align-items:center">${db.settings.autoTimer?'<span></span>':`<button type="button" class="rest-btn" data-act="restNow" data-i="${i}">Lancer le repos (${mmss(e.rest)})</button>`}<button type="button" class="rest-btn" data-act="techNote" data-i="${i}">${e.tech?'Note : '+esc(e.tech.slice(0,18))+(e.tech.length>18?'…':''):'Note technique'}</button></div>
+`}      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">${demo}${db.settings.autoTimer?'':`<button type="button" class="rest-btn" data-act="restNow" data-i="${i}">Lancer le repos (${mmss(e.rest)})</button>`}<button type="button" class="rest-btn" data-act="techNote" data-i="${i}">${e.tech?'Note : '+esc(e.tech.slice(0,18))+(e.tech.length>18?'…':''):'Note technique'}</button></div>
      </form></div>`});
   return `<div class="lt wk-head"><div><span class="eyebrow">Séance en cours</span><h1 class="sm">${esc(w.name)}</h1></div><span class="elapsed" id="elapsed">${mmss((Date.now()-w.start)/1000)}</span></div>
    <button class="gy-enter" data-act="gymOn">${I.dumb}<span>Mode séance plein écran</span></button>
@@ -614,8 +635,19 @@ const gymShown=()=>!!(gymW()&&S.gym&&S.tab==='workout'&&$('#area').hidden&&$('#h
 function gymMode(T){if(!T)return '';const now=Date.now(),work=T.kind==='work',prep=work&&now<T.go,over=!prep&&now>=T.end;return (work?'w':'r')+(prep?'p':over?'o':'')}
 function gymFlash(title,sub,cls){GYM.flash=`<div class="gy-flash ${cls||''}"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div>`;clearTimeout(GYM.ft);GYM.ft=setTimeout(()=>{GYM.flash=null;$('#gym .gy-flash')?.remove()},2200)}
 function gymSet(w,i){const e=w.exercises[i],k=e.logged.length,ts=timedSecs(e),lp=lastPerf(e.name,w.id),prev=e.logged[k-1]||lp?.sets[Math.min(k,(lp?.sets.length||1)-1)];
-  const best=ts==null?bestE1(e.name,w.id):null,extra=k>=e.sets;
-  const ld=prev?.load!=null?String(prev.load).replace('.',','):'';
+  const mob=exMob(e),hint=setHint(w,i),best=ts==null&&!mob&&!exWarm(e)?bestE1(e.name,w.id):null,extra=k>=e.sets;
+  const ld=hint&&hint.load!=null&&(exWarm(e)||!prev)?String(hint.load).replace('.',','):prev?.load!=null?String(prev.load).replace('.',','):'';
+  const rpv=hint&&(exWarm(e)||!prev)?hint.reps??'':prev?.reps??repsGoal(e)??'';
+  const demo=`<a class="gy-link gy-demo" href="${demoUrl(e.name)}" target="_blank" rel="noopener">▶ Voir la démo</a>`;
+  if(mob)return `<form class="gy-set" data-form="set" data-i="${i}">
+   <span class="gy-ex">Exercice ${i+1} sur ${w.exercises.length} · mobilité</span>
+   <h2 class="gy-name">${esc(e.name)}</h2>
+   <p class="gy-goal">${e.sets>1?e.sets+' tours · ':''}${esc(e.reps||'')}${repsGoal(e)?' par côté ou aller-retour':''}</p>
+   <p class="gy-hint">À ton rythme, sans charge : des mouvements amples et contrôlés. Rien à compter, touche « Fait » quand c’est terminé.</p>
+   <div class="gy-act"><button class="gy-go" aria-label="Fait">${I.check}</button><span class="gy-gol">Fait</span></div>
+   ${demo}
+   <button type="button" class="gy-link" data-act="techNote" data-i="${i}">${e.tech?'Note : '+esc(e.tech.slice(0,24))+(e.tech.length>24?'…':''):'Note technique'}</button>
+  </form>`;
   const dots=Array.from({length:Math.max(e.sets,k+1)},(_,j)=>`<i class="${j<k?'on':j===k?'cur':''}${j>=e.sets?' plus':''}"></i>`).join('');
   const pick=(id,name,lab,val,d,unit,mode)=>`<div class="gy-pick"><span class="gy-pl">${lab}</span><div class="gy-pr"><button type="button" data-step="${id}" data-d="-${d}" aria-label="Moins">−</button><input id="${id}" name="${name}" inputmode="${mode}" value="${val}" placeholder="0" autocomplete="off"><button type="button" data-step="${id}" data-d="${d}" aria-label="Plus">+</button></div><span class="gy-pu">${unit}</span></div>`;
   return `<form class="gy-set" data-form="set" data-i="${i}">
@@ -625,11 +657,13 @@ function gymSet(w,i){const e=w.exercises[i],k=e.logged.length,ts=timedSecs(e),lp
    <p class="gy-goal">Série <b>${k+1}</b>${extra?' · en plus':' sur '+e.sets} · objectif ${esc(e.reps||'–')}</p>
    ${lp?`<p class="gy-last">Dernière fois : ${lp.sets.map(setTxt).join(' · ')}</p>`:''}
    ${best?`<p class="gy-best">${I.spark}<span>Record à battre : ${setTxt(best.s)}</span></p>`:''}
+   ${hint?`<p class="gy-hint">${esc(hint.txt)}</p>`:''}
    <div class="gy-picks">${ts!=null?pick('du-'+i,'secs','Durée',prev?.secs??ts,5,'s','numeric')+pick('ld-'+i,'load','Charge',ld,2.5,'kg','decimal')
-     :pick('ld-'+i,'load','Charge',ld,2.5,'kg','decimal')+pick('rp-'+i,'reps','Répétitions',prev?.reps??'',1,'reps','numeric')}</div>
-   ${ts==null?`<div class="gy-rir"><span>Répétitions en réserve</span>${seg('rir-'+i,[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4+']],prev?.rir??2)}</div>`:''}
+     :pick('ld-'+i,'load','Charge',ld,2.5,'kg','decimal')+pick('rp-'+i,'reps','Répétitions',rpv,1,'reps','numeric')}</div>
+   ${ts==null?`<div class="gy-rir"><span>Répétitions en réserve</span>${seg('rir-'+i,[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4+']],exWarm(e)?4:prev?.rir??2)}</div>`:''}
    <div class="gy-act">${ts!=null?`<button type="button" class="gy-go" data-act="workStart" data-i="${i}"><span>Go</span></button><button class="gy-link">Valider sans chrono</button>`
      :`<button class="gy-go" aria-label="Série faite">${I.check}</button><span class="gy-gol">Série faite</span>`}</div>
+   ${demo}
    <button type="button" class="gy-link" data-act="techNote" data-i="${i}">${e.tech?'Note : '+esc(e.tech.slice(0,24))+(e.tech.length>24?'…':''):'Note technique'}</button>
   </form>`}
 function gymTimer(w,T){const work=T.kind==='work',m=gymMode(T),prep=m==='wp',over=m.endsWith('o');
@@ -663,7 +697,10 @@ function paintGym(){const g=$('#gym');const on=gymShown();document.documentEleme
    <div class="gy-stage" data-k="${T?GYM.mode:'s'+ci}">${stage}</div>
    <div class="gy-nav">${w.exercises.map((e,i)=>`<button data-act="gymGo" data-i="${i}" class="${i===ci?'cur':''} ${exState(e)?'done':''}">${exState(e)?I.check:`<em>${i+1}</em>`}<span>${esc(e.name)}</span></button>`).join('')}<button data-act="addEx" class="add" aria-label="Ajouter un exercice">${I.plus}</button></div></div>${GYM.flash||''}`;
   {const c=g.querySelector('.gy-nav .cur'),n=c?.parentElement;if(c&&n)n.scrollLeft=c.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
-  gymTick()}
+  gyFit();gymTick()}
+/* grands compteurs : la police rétrécit pour que « 27,5 » ou « 102,5 » tiennent dans la case */
+function gyFit(){document.querySelectorAll('.gy-pr input').forEach(x=>{const n=x.value.length;x.style.fontSize=n>=5?'23px':n===4?'28px':n===3?'36px':''})}
+document.addEventListener('input',e=>{if(e.target.closest?.('.gy-pr'))gyFit()});
 function gymTick(){if($('#gym').hidden)return;const w=gymW();if(!w){paintGym();return}const T=db.active.timer;
   if(gymMode(T)!==GYM.mode){paintGym();return}
   const el=$('#gyEl');if(el)el.textContent=mmss((Date.now()-w.start)/1000);
@@ -1839,7 +1876,7 @@ document.addEventListener('click',ev=>{
   const food=ev.target.closest('[data-food]');if(food){const ta=$('#foods');ta.value=(ta.value.trim()?ta.value.trim().replace(/,\s*$/,'')+', ':'')+food.dataset.food;return}
   const hs=ev.target.closest('[data-hstep]');if(hs){const k=hs.dataset.hstep,h=$('#hi-'+k);const v=clamp((num(h.value)||0)+ +hs.dataset.d,0,6);h.value=v;$('#h-'+k).textContent=fmt(v);return}
   const is=ev.target.closest('[data-istep]');if(is){const h=$('#'+is.dataset.istep);const v=clamp((+h.value||0)+ +is.dataset.d,0,30);h.value=v;$('#o-'+is.dataset.istep).textContent=v;return}
-  const sp=ev.target.closest('[data-step]');if(sp){const inp=$('#'+sp.dataset.step);const v=Math.max(0,(num(inp.value)||0)+ +sp.dataset.d);inp.value=String(Math.round(v*100)/100).replace('.',',');fillMark();return}
+  const sp=ev.target.closest('[data-step]');if(sp){const inp=$('#'+sp.dataset.step);const v=Math.max(0,(num(inp.value)||0)+ +sp.dataset.d);inp.value=String(Math.round(v*100)/100).replace('.',',');fillMark();gyFit();return}
   const el=ev.target.closest('[data-act]');if(!el)return;const act=el.dataset.act,id=el.dataset.id;
   if(act==='closeSheet'){if(el.classList.contains('scrim')&&ev.target!==el)return;if(REC.mr&&REC.mr.state==='recording'){REC.cancel=true;REC.mr.stop()}if(S.brPend?.length&&$('#sf[data-form=brNote]')){const ps=S.brPend.map(m=>m.path);S.brPend=[];if(sb&&A.user)sb.storage.from(BRAIN_BUCKET).remove(ps).catch(()=>{})}closeSheet();return}
   if(el.closest('.asheet'))closeSheet(true);
@@ -2050,6 +2087,7 @@ document.addEventListener('submit',ev=>{
      db.workouts.push({id:uid(),date:v.date||t,kind:'cardio',name:lab,start:Date.now(),end:Date.now(),duration:dur,cardio:{type:lab,distance:dist,pace,feel:+v.cfeel},feel:+v.cfeel,note:(v.note||'').trim(),exercises:[]});
      db.workouts.sort((a,b)=>a.date.localeCompare(b.date));save();closeSheet();render();hud(pace?'Cardio enregistré · '+pace:'Cardio enregistré');break}
    case 'set':{const w=db.workouts.find(x=>x.id===db.active.id);const i=+f.dataset.i;const e=w.exercises[i];
+     if(exMob(e)){const s={mob:1,reps:repsGoal(e),load:null,t:Date.now()};while(e.logged.length<e.sets-1)e.logged.push({...s});logSet(i,s);break}
      const ts=timedSecs(e);const s=ts!=null?{load:num(v.load),secs:num(v.secs)??ts,t:Date.now()}:{load:num(v.load),reps:num(v.reps),rir:v['rir-'+i]!=null?+v['rir-'+i]:null,t:Date.now()};if(ts==null&&s.reps==null){hud('Indique le nombre de répétitions');break}
      logSet(i,s);break}
    case 'tech':{const w=db.workouts.find(x=>x.id===db.active.id);w.exercises[+f.dataset.i].tech=(v.t||'').trim();save();closeSheet();render();break}
