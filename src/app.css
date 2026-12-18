@@ -1214,3 +1214,13 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 .sec-h:has(.fin-edit){display:flex;align-items:center}
 .cap-f.main span:first-child{font-weight:600}.cap-f.sub,.cell.sub{padding-left:28px}
 .cap-d>summary{list-style:none;font-size:15px}.cap-d>summary::-webkit-details-marker{display:none}
+/* Activités (Strava) */
+.ac-pick[hidden],.ac-g[hidden],.ac-rec[hidden]{display:none!important}
+/* Barre d'onglets fixe en bas et opaque (demande de Fabrice) : plus de transparence au défilement */
+.tabs{left:0!important;right:0!important;transform:none!important;width:auto!important;max-width:none!important;bottom:0!important;border-radius:22px 22px 0 0!important;border:0!important;
+  padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px)!important;background:var(--tabbg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 -1px 0 var(--sep),0 -8px 24px rgba(0,0,0,.08)!important}
+.tabs .in{max-width:520px;margin:0 auto}
+:root{--tabbg:color-mix(in srgb,var(--area,#8E8E93) 10%,#F7F7F9)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tabbg:color-mix(in srgb,var(--area,#8E8E93) 16%,#17181C)}}
+:root[data-theme="dark"]{--tabbg:color-mix(in srgb,var(--area,#8E8E93) 16%,#17181C)}
+:root[data-theme="light"]{--tabbg:color-mix(in srgb,var(--area,#8E8E93) 10%,#F7F7F9)}
