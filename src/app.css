@@ -1129,3 +1129,32 @@ html,body,*{scrollbar-width:none}
 ::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 /* le menu des sections ne doit pas capter les touchers du bouton Luck (il prenait toute la largeur) */
 .hmenu{width:58px;pointer-events:none}.hmenu .hm-btn{pointer-events:auto}
+/* Luck en assistant virtuel : fenêtre flottante en bas à droite, l'accueil reste derrière */
+.lk-scrim{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lk-scrim[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.lk-scrim{animation:lkFade .25s ease both}}
+@keyframes lkFade{from{opacity:0}}
+@keyframes lkPop{from{opacity:0;transform:translateY(24px) scale(.6)}}
+html:root #area.luck-pop{z-index:42;inset:auto;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 70px);width:min(440px,calc(100vw - 24px));max-height:680px;margin-top:auto;
+  border-radius:28px;padding:14px 14px 0;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--label);
+  box-shadow:0 24px 60px rgba(20,22,28,.35),0 0 0 1px var(--glass-line);transform-origin:100% 100%}
+@media (prefers-reduced-motion:no-preference){html:root #area.luck-pop{animation:lkPop .32s cubic-bezier(.2,1.2,.4,1) both}}
+#area.luck-pop .a-head{padding-right:44px;margin:0 0 8px}
+html:root #area.luck-pop .a-head h1{font-size:26px}
+#area.luck-pop .cc-prof{padding:9px 12px;font-size:14px}
+#area.luck-pop .cc-msgs{padding-bottom:12px}
+#area.luck-pop .cc-comp{position:sticky;bottom:0;left:auto;right:auto;transform:none;width:auto;max-width:none;margin:0 -14px;padding:8px 10px calc(10px);background:var(--bg);z-index:2}
+.lk-x{position:sticky;top:0;float:right;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;color:var(--label);cursor:pointer;margin:0 0 -36px}
+.lk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#home.lk-on .h-coach{opacity:0;pointer-events:none}
+html:root #area.luck-pop{display:flex;flex-direction:column;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 82px);max-height:640px;top:auto}
+#area.luck-pop>.a-in.cc{flex:1 0 auto;display:flex;flex-direction:column}
+#area.luck-pop .cc-msgs{flex:1 0 auto}
+#area.luck-pop .cc-comp{margin-top:auto}
+#area.luck-pop .a-head{display:flex;flex-direction:column-reverse;gap:0;margin:2px 0 10px}
+#area.luck-pop .a-head .l2{font-size:12.5px;margin:0}
+html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:center;gap:8px;margin:0}
+#area.luck-pop .a-head h1::before{content:"";width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(135deg,#2B3FC4,#5A6CF0) center/cover;box-shadow:0 4px 12px rgba(43,63,196,.35)}
+#area.luck-pop .lk-x{width:32px;height:32px;margin-bottom:-32px}
+#area.luck-pop .lk-x{align-self:flex-end;float:none;flex:none}
+#area.luck-pop .a-head h1::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z'/%3E%3C/svg%3E") center/17px no-repeat,linear-gradient(135deg,#2B3FC4,#5A6CF0)}

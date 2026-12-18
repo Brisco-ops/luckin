@@ -1342,6 +1342,35 @@ html,body,*{scrollbar-width:none}
 ::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 /* le menu des sections ne doit pas capter les touchers du bouton Luck (il prenait toute la largeur) */
 .hmenu{width:58px;pointer-events:none}.hmenu .hm-btn{pointer-events:auto}
+/* Luck en assistant virtuel : fenêtre flottante en bas à droite, l'accueil reste derrière */
+.lk-scrim{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lk-scrim[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.lk-scrim{animation:lkFade .25s ease both}}
+@keyframes lkFade{from{opacity:0}}
+@keyframes lkPop{from{opacity:0;transform:translateY(24px) scale(.6)}}
+html:root #area.luck-pop{z-index:42;inset:auto;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 70px);width:min(440px,calc(100vw - 24px));max-height:680px;margin-top:auto;
+  border-radius:28px;padding:14px 14px 0;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--label);
+  box-shadow:0 24px 60px rgba(20,22,28,.35),0 0 0 1px var(--glass-line);transform-origin:100% 100%}
+@media (prefers-reduced-motion:no-preference){html:root #area.luck-pop{animation:lkPop .32s cubic-bezier(.2,1.2,.4,1) both}}
+#area.luck-pop .a-head{padding-right:44px;margin:0 0 8px}
+html:root #area.luck-pop .a-head h1{font-size:26px}
+#area.luck-pop .cc-prof{padding:9px 12px;font-size:14px}
+#area.luck-pop .cc-msgs{padding-bottom:12px}
+#area.luck-pop .cc-comp{position:sticky;bottom:0;left:auto;right:auto;transform:none;width:auto;max-width:none;margin:0 -14px;padding:8px 10px calc(10px);background:var(--bg);z-index:2}
+.lk-x{position:sticky;top:0;float:right;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;color:var(--label);cursor:pointer;margin:0 0 -36px}
+.lk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#home.lk-on .h-coach{opacity:0;pointer-events:none}
+html:root #area.luck-pop{display:flex;flex-direction:column;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 82px);max-height:640px;top:auto}
+#area.luck-pop>.a-in.cc{flex:1 0 auto;display:flex;flex-direction:column}
+#area.luck-pop .cc-msgs{flex:1 0 auto}
+#area.luck-pop .cc-comp{margin-top:auto}
+#area.luck-pop .a-head{display:flex;flex-direction:column-reverse;gap:0;margin:2px 0 10px}
+#area.luck-pop .a-head .l2{font-size:12.5px;margin:0}
+html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:center;gap:8px;margin:0}
+#area.luck-pop .a-head h1::before{content:"";width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(135deg,#2B3FC4,#5A6CF0) center/cover;box-shadow:0 4px 12px rgba(43,63,196,.35)}
+#area.luck-pop .lk-x{width:32px;height:32px;margin-bottom:-32px}
+#area.luck-pop .lk-x{align-self:flex-end;float:none;flex:none}
+#area.luck-pop .a-head h1::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z'/%3E%3C/svg%3E") center/17px no-repeat,linear-gradient(135deg,#2B3FC4,#5A6CF0)}
 </style>
 
 </head><body>
@@ -1362,7 +1391,7 @@ html,body,*{scrollbar-width:none}
 </div></nav>
 <div id="layer"></div>
 <section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><div id="hPulse"></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
-<section id="area" hidden></section>
+<div id="lkScrim" class="lk-scrim" data-act="goHome" hidden></div><section id="area" hidden></section>
 <div id="bloom" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
@@ -2105,7 +2134,7 @@ function crPrefs(){const v=st().careerV2;if(!A.user||(!CR.done&&!st().careerLega
   if(st().careerLegacy)return `<div class="cell"><span class="body fn">Carrière : ancien stockage actif (dans ton journal). Les ajouts faits par l’assistant ne s’y affichent pas.</span></div><button type="button" class="cell tap link" data-act="crLegacyOff">Utiliser le nouveau stockage de la Carrière</button>`;
   return `<div class="cell"><span class="body fn">Carrière : stockée dans des tables dédiées${v&&v.jobs!=null?` (${v.jobs} candidature${v.jobs>1?'s':''} et ${v.contacts} contact${v.contacts>1?'s':''} migrés le ${fdate(new Date(v.at).toLocaleDateString('sv'))})`:''}. Une copie de l’ancien journal reste en lecture seule.</span></div><button type="button" class="cell tap link" data-act="crLegacyAsk">Revenir à l’ancien stockage de la Carrière</button>`}
 function refreshView(){if(prefsOn())paintPrefs();else render()}
-function openPrefs(from){const go=()=>{H.cur='reglages';const r=document.documentElement;r.style.setProperty('--area',PREFS_C);r.classList.add('in-area');H.open=false;$('#home').hidden=true;
+function openPrefs(from){luckOff();const go=()=>{H.cur='reglages';const r=document.documentElement;r.style.setProperty('--area',PREFS_C);r.classList.add('in-area');H.open=false;$('#home').hidden=true;
   const v=$('#area');v.hidden=false;v.style.setProperty('--c',PREFS_C);v.scrollTop=0;paintPrefs()};
   if(from)bloomFrom(from,PREFS_C,go);else go()}
 function paintPrefs(){const s=st();
@@ -2884,9 +2913,11 @@ function coachRepaint(){const d=CC.dom;if($('#area').hidden)return;
   if(H.cur==='coach'&&d==='central')paintCentral();else if(H.cur==='carriere')paintCareer();else if(H.cur==='finances')paintFinance();else if(H.cur==='taches')paintTodos();else if(H.cur==='savoir')paintBrain();
   const a=$('#area');a.scrollTop=a.scrollHeight}
 const CENTRAL_C='#2B3FC4';
-function openCentral(from){const go=()=>{H.cur='coach';const r=document.documentElement;r.style.setProperty('--area',CENTRAL_C);r.classList.add('in-area');H.open=false;$('#home').hidden=true;
-  const v=$('#area');v.hidden=false;v.style.setProperty('--c',CENTRAL_C);paintCentral();v.scrollTop=v.scrollHeight};if(from)bloomFrom(from,CENTRAL_C,go);else go()}
-function paintCentral(){$('#area').innerHTML=`<div class="a-in cc">${HOMEBTN}${coachPage('central')}</div>`}
+/* Luck = assistant en fenêtre flottante au-dessus de l'accueil (pas en plein écran) */
+function openCentral(){H.cur='coach';const v=$('#area');v.classList.add('luck-pop');v.hidden=false;v.style.setProperty('--c',CENTRAL_C);v.style.setProperty('--area',CENTRAL_C);$('#lkScrim').hidden=false;$('#home').classList.add('lk-on');paintCentral();v.scrollTop=v.scrollHeight;haptic()}
+function luckOff(){const v=$('#area');v.classList.remove('luck-pop');v.style.removeProperty('--area');$('#lkScrim').hidden=true;$('#home').classList.remove('lk-on')}
+const LKCLOSE='<button type="button" class="lk-x" data-act="goHome" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+function paintCentral(){$('#area').innerHTML=`<div class="a-in cc">${LKCLOSE}${coachPage('central')}</div>`}
 function coachAct(act,id,el){const d=el.dataset.dom;
   switch(act){
    case 'openCoach':openCentral(el.querySelector('.hc-ico')||el);break;
@@ -4439,7 +4470,7 @@ function paintPulse(){const el=$('#hPulse');if(!el)return;const P=pulseData();if
     <div class="hz-side"><span class="hz-pct">${avg}<small> %</small></span><p class="dy-msg">${msg}</p>${areaOn('forme')?`<div class="dy-streak ${streak()?'hot':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1 2.6 2 3 .1-3 .1-5.5.7-8.2Z"/></svg><b>${streak()}</b><span>j de série</span></div>`:''}</div></div>
    <div class="hz-grid">${P.map((x,i)=>`<button type="button" class="hz-t" data-area="${x.id}" style="--c:${x.c};--p:${Math.round(x.p*100)}%;--i:${i}"><span class="hz-i"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[x.id]}</svg></span><span class="hz-n">${x.name}</span><span class="hz-b">${x.big}</span><span class="hz-l">${x.lab}</span><span class="hz-bar"><i></i></span></button>`).join('')}</div>`}
 function spin(ts){H.raf=0;return;if(!H.open){H.raf=0;return}if(H.last&&!reduce()&&!H.hold)H.angle+=(ts-H.last)/1000*0.09;H.last=ts;placePlanets();H.raf=requestAnimationFrame(spin)}
-function showHome(animate){const from=H.cur;document.documentElement.classList.remove('tinted','in-area');H.open=true;const h=$('#home');h.hidden=false;$('#area').hidden=true;paintHome();
+function showHome(animate){luckOff();const from=H.cur;document.documentElement.classList.remove('tinted','in-area');H.open=true;const h=$('#home');h.hidden=false;$('#area').hidden=true;paintHome();
   H.last=0;if(!H.raf)H.raf=requestAnimationFrame(spin);
   if(animate&&from&&!reduce()&&document.querySelector(`.planet[data-area="${from}"]`)){H.hold=true;const a=AREAS.find(x=>x.id===from);const el=document.querySelector(`.hz-t[data-area="${from}"] .hz-i`)||$('#hmBtn')||document.querySelector(`.planet[data-area="${from}"] .p-ring`);
     const b=$('#bloom');const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
@@ -4455,7 +4486,7 @@ function bloomFrom(el,color,done){
   b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${color};transform:scale(1);opacity:1;transition:none`;
   void b.offsetWidth;b.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';b.style.transform=`scale(${(far/rad*1.05).toFixed(2)})`;
   setTimeout(()=>{done();b.style.transition='opacity .35s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true},360)},560)}
-function openArea(id,src){const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src||document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
+function openArea(id,src){luckOff();const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src||document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
   bloomFrom(el.querySelector('.p-ring,.hz-i')||el,a.color,()=>{document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;H.hold=false;setTimeout(paintReading,50);$('#home').hidden=true;
     if(a.ready){$('#area').hidden=true;render({top:true});if(id==='forme'&&!st().formeSetup&&!st().fgoal&&(st().height==null||st().startWeight==null))setTimeout(()=>showFormeSetup(),350)}
     else{const v=$('#area');v.hidden=false;v.style.setProperty('--c',a.color);v.scrollTop=0;if(a.paint){a.paint();return}
