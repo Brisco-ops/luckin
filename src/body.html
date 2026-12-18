@@ -2217,15 +2217,14 @@ function carJobs(){const c=car(),t=TODAY();
   const n=weekApps(),due=jobs().filter(relanceDue),ivs=ivUpcoming(),open=jobs().filter(jobOpen),done=jobs().filter(j=>!jobOpen(j));
   const recent=(x,y)=>lastContact(y).localeCompare(lastContact(x));
   const todo=[...ivs.map(({j,i})=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>Entretien · ${esc(j.company)}</span><span class="fn">${[whenDay(i.date)+(i.time?' à '+esc(i.time):''),(IVKIND.find(k=>k[0]===i.kind)||[])[1],j.role&&esc(j.role)].filter(Boolean).join(' · ')}</span></span>${i.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`),
-    ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours${(j.relances||[]).length?' · déjà relancée '+j.relances.length+' fois':''}</span></span><span class="pill late">À relancer</span></button>`)];
-  const cell=j=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>${esc(j.company)}</span><span class="fn">${[j.role&&esc(j.role),j.contract&&esc(j.contract),j.location&&esc(j.location),'envoyée le '+fdate(j.date),(j.relances||[]).length?'relancée '+j.relances.length+' fois':null].filter(Boolean).join(' · ')}</span></span>${jobPill(j.status)}${I.chev}</button>`;
+    ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours</span></span><span class="pill late">Relancer</span></button>`)];
+  const cell=j=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>${esc(j.company)}</span><span class="fn">${[j.role&&esc(j.role),fdate(j.date)].filter(Boolean).join(' · ')}</span></span>${jobPill(j.status)}</button>`;
   return `${areaHero({p:n/c.goal,center:n+'/'+c.goal,cu:'semaine',act:'jobGoal',msg:n>=c.goal?'Objectif de la semaine atteint !':`Encore ${c.goal-n} candidature${c.goal-n>1?'s':''} cette semaine`,
      chips:[{v:open.length,k:'en cours'},{v:ivs.length,k:'entretien'+(ivs.length>1?'s':'')},{v:due.length,k:'à relancer',warn:due.length>0}]})}
-   ${todo.length?sec('À faire',todo.join('')):''}
-   ${sec('En cours',open.sort(recent).map(cell).join('')+addCell('Nouvelle candidature','jobNew'))}
-   ${done.length?sec('Terminées',S.carOld?done.sort(recent).map(cell).join(''):`<button class="cell tap link" data-act="jobOld"><span>Voir les ${done.length} candidature${done.length>1?'s':''} terminée${done.length>1?'s':''}</span></button>`):''}
-   ${sec('',`<label class="cell tap link"><input type="file" accept=".xlsx,.xlsm,.xls,.csv" data-change="jobImport" hidden>Importer un fichier Excel</label>`,'Colonnes reconnues : Structure ou Entreprise, Poste, Date, Contrat, Statut, Étape, Raison, Contact, Localisation, Lien. Les candidatures déjà présentes ne sont pas ajoutées deux fois.')}
-   ${sec('',`<button class="cell tap" data-act="jobGoal"><span class="body"><span>Objectif</span><span class="fn">${c.goal} candidature${c.goal>1?'s':''} par semaine · relance après ${c.relance} jours</span></span>${I.chev}</button>`)}`}
+   ${finBtns([{act:'jobNew',ic:'in',l:'Candidature'},{file:'jobImport',accept:'.xlsx,.xlsm,.xls,.csv',ic:'imp',l:'Importer'},{act:'jobGoal',ic:'goal',l:'Objectif'}])}
+   ${todo.length?sec('À faire'+finInfo('À faire',`Tes entretiens à venir et les candidatures sans nouvelles depuis ${c.relance} jours (réglable dans « Objectif »). Touche « Relancer » pour noter ta relance.`),todo.join('')):''}
+   ${open.length?sec('En cours',open.sort(recent).map(cell).join('')):sec('',`<div class="cell"><span class="body fn">Aucune candidature en cours. Touche « Candidature » pour en ajouter une, ou importe ton fichier Excel.</span></div>`)}
+   ${done.length?(S.carOld?sec('Terminées',done.sort(recent).map(cell).join('')):`<button type="button" class="fin-more-btn" data-act="jobOld">Terminées (${done.length})</button>`):''}`}
 /* Bilan des candidatures : chiffres clés et répartitions (barres horizontales, une seule teinte, valeurs écrites) */
 function carStats(){const all=jobs();
   if(!all.length)return sec('',`<div class="cell"><span class="body fn">Pas encore de candidature. Ajoute-en ou importe ton fichier Excel depuis l’onglet Candidatures.</span></div>`);
@@ -2239,13 +2238,14 @@ function carStats(){const all=jobs();
   const top=by(j=>j.company.trim());
   return `${areaHero({p:closed?answered/closed:0,center:pct(answered,closed),cu:'réponses',msg:cnt('offre')?`${cnt('offre')} offre${cnt('offre')>1?'s':''} obtenue${cnt('offre')>1?'s':''}, bravo !`:reachedIv?`${reachedIv} entretien${reachedIv>1?'s':''} décroché${reachedIv>1?'s':''}`:'Chaque candidature te rapproche',
      chips:[{v:n,k:'envoyée'+(n>1?'s':'')},{v:reachedIv,k:'entretien'+(reachedIv>1?'s':'')},{v:cnt('offre'),k:'offre'+(cnt('offre')>1?'s':'')}]})}
-   ${sec('Par statut',bars(JOBST.map(([k,l])=>[l,cnt(k)]).filter(r=>r[1]),n),`Taux de réponse : refus, entretiens et offres sur les candidatures closes ou avancées (${closed}). ${pending} en attente.`,'notile')}
+   ${sec('Par statut'+finInfo('Taux de réponse',`Refus, entretiens et offres sur les candidatures closes ou avancées (${closed}). ${pending} en attente de réponse.`),bars(JOBST.map(([k,l])=>[l,cnt(k)]).filter(r=>r[1]),n),'','notile')}
    ${by(j=>j.stage).length?sec('Étape atteinte',bars(by(j=>j.stage)),'','notile'):''}
-   ${by(j=>j.reason).length?sec('Raison',bars(by(j=>j.reason)),'','notile'):''}
    ${sec('Par mois',bars(months),'','notile')}
+   <details class="fin-later"><summary>Plus de détails</summary>
+   ${by(j=>j.reason).length?sec('Raison',bars(by(j=>j.reason)),'','notile'):''}
    ${by(j=>j.contract).length?sec('Par contrat',bars(by(j=>j.contract)),'','notile'):''}
    ${by(j=>j.location).length?sec('Par lieu',bars(by(j=>j.location).slice(0,8)),'','notile'):''}
-   ${sec('Par entreprise',bars(top.slice(0,8)),top.length>8?`Et ${top.length-8} autre${top.length>8+1?'s':''}.`:'','notile')}`}
+   ${sec('Par entreprise',bars(top.slice(0,8)),top.length>8?`Et ${top.length-8} autre${top.length>8+1?'s':''}.`:'','notile')}</details>`}
 function carEvents(){const t=TODAY();
   const up=events().filter(e=>(e.dateEnd||e.date)>=t).sort((x,y)=>evWhen(x).localeCompare(evWhen(y))),past=events().filter(e=>(e.dateEnd||e.date)<t).sort((x,y)=>evWhen(y).localeCompare(evWhen(x)));
   const cell=e=>`<button class="cell tap" data-act="evEdit" data-id="${e.id}"><span class="body"><span>${esc(e.title)}</span><span class="fn">${[(spanTxt(e.date,e.dateEnd)||whenDay(e.date))+(e.allDay?' · toute la journée':e.time?' à '+esc(e.time):''),(EVKIND.find(k=>k[0]===e.kind)||[])[1],e.place&&esc(e.place),...withTxt(e),nQ(e)?nQ(e)+' question'+(nQ(e)>1?'s':''):null].filter(Boolean).join(' · ')}</span></span>${e.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`;
@@ -2258,12 +2258,13 @@ function carEvents(){const t=TODAY();
 function carContacts(){const t=TODAY();
   const due=contacts().filter(x=>x.next).sort((a,b)=>a.next.localeCompare(b.next));
   const rest=contacts().filter(x=>!x.next).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
-  const cell=x=>`<button class="cell tap" data-act="ctEdit" data-id="${x.id}"><span class="ct-av" style="--h:${hueOf(x.id)}">${esc(x.name.trim().charAt(0).toUpperCase()||'?')}</span><span class="body"><span>${esc(x.name)}</span><span class="fn">${[x.role&&esc(x.role),x.company&&esc(x.company)].filter(Boolean).join(' · ')||esc(x.met||'')}</span></span>${x.next?`<span class="pill ${x.next<=t?'late':''}">${x.next<t?'En retard':x.next===t?'Aujourd’hui':fdate(x.next)}</span>`:''}${I.chev}</button>`;
+  const cell=x=>`<button class="cell tap" data-act="ctEdit" data-id="${x.id}"><span class="ct-av" style="--h:${hueOf(x.id)}">${esc(x.name.trim().charAt(0).toUpperCase()||'?')}</span><span class="body"><span>${esc(x.name)}</span><span class="fn">${[x.role&&esc(x.role),x.company&&esc(x.company)].filter(Boolean).join(' · ')||esc(x.met||'')}</span></span>${x.next?`<span class="pill ${x.next<=t?'late':''}">${x.next<t?'En retard':x.next===t?'Aujourd’hui':fdate(x.next)}</span>`:''}</button>`;
   const all=contacts(),mk=monthKey(t),warm=all.filter(x=>x.last&&diff(x.last,t)<=30).length,late=due.filter(x=>x.next<=t).length,sent=sum(all.map(x=>(x.msgs||[]).filter(m=>monthKey(m.d||'')===mk).length));
   return `${areaHero({p:all.length?warm/all.length:0,center:all.length?Math.round(warm/all.length*100)+'%':'0',cu:'réseau actif',warn:late>0,msg:late?`${late} contact${late>1?'s':''} à relancer aujourd’hui`:all.length?(warm?'Ton réseau est entretenu':'Reprends contact avec quelqu’un'):'Ajoute ton premier contact',
      chips:[{v:all.length,k:'contact'+(all.length>1?'s':'')},{v:due.length,k:'à recontacter',warn:late>0},{v:sent,k:'message'+(sent>1?'s':'')+' ce mois'}]})}
-   ${due.length?sec('À contacter',due.map(cell).join('')):''}
-   ${sec(due.length?'Autres contacts':'',rest.map(cell).join('')+addCell('Nouveau contact','ctNew'),'Recruteurs, personnes rencontrées, anciens collègues… Donne une date « À recontacter » pour qu’ils apparaissent en haut.')}`}
+   ${finBtns([{act:'ctNew',ic:'person',l:'Nouveau contact'}])}
+   ${due.length?sec('À contacter'+finInfo('À contacter','Les contacts avec une date « À recontacter ». Ouvre un contact pour lui écrire (Mail, Messages ou WhatsApp, message déjà rédigé) : la date est remise à zéro.'),due.map(cell).join('')):''}
+   ${rest.length?sec(due.length?'Autres contacts':'Mes contacts',rest.map(cell).join('')):due.length?'':sec('',`<div class="cell"><span class="body fn">Recruteurs, personnes rencontrées, anciens collègues… Touche « Nouveau contact » et donne une date « À recontacter » pour qu’ils apparaissent en haut.</span></div>`)}`}
 /* ---------- écrire à un contact : message préparé dans l'app, envoyé par Mail ou Messages ---------- */
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
 function ctTemplates(x){const p=firstName(x.name),me=st().name&&st().name!=='toi'?st().name:'',sig=`\n\nBien cordialement,${me?'\n'+me:''}`,
@@ -2848,7 +2849,7 @@ function paintFinance(o={}){const v=$('#area'),tab=FTABS.find(x=>x[0]===S.fin)||
 const fbars=(rows,max)=>{const mx=max||Math.max(...rows.map(r=>r[1]),1);return rows.map(([l,n,sub])=>`<div class="cell st-row"><span class="st-l">${esc(l)}</span><span class="st-bar"><i style="width:${Math.max(3,Math.min(100,n/mx*100))}%"></i></span><span class="st-v fin-v">${eur(n)}</span></div>`).join('')};
 /* dépenses par catégorie, chaque catégorie se déplie en sous-catégories (avec le total voiture) */
 /* refonte Finances (déc. 2026, retour de Fabrice « trop de petites écritures ») : grands boutons d'action, comptes en cartes, explications derrière un bouton « i » */
-const FIC={out:'<path d="M6 12h12"/>',in:'<path d="M12 6v12M6 12h12"/>',imp:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',more:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',cal:'<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>',goal:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>'};
+const FIC={out:'<path d="M6 12h12"/>',in:'<path d="M12 6v12M6 12h12"/>',imp:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',more:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',cal:'<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>',goal:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/>',job:'<rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/>',person:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>'};
 const finBtns=bs=>`<div class="fin-btns" style="--n:${bs.length}">${bs.map(b=>b.file?`<label class="fin-btn"><span class="fb-i"><svg viewBox="0 0 24 24" aria-hidden="true">${FIC[b.ic]}</svg></span><span class="fb-l">${b.l}</span><input type="file" accept="${b.accept}" data-change="${b.file}" hidden></label>`
   :`<button type="button" class="fin-btn${b.cls?' '+b.cls:''}" data-act="${b.act}"><span class="fb-i"><svg viewBox="0 0 24 24" aria-hidden="true">${FIC[b.ic]}</svg></span><span class="fb-l">${b.l}</span></button>`).join('')}</div>`;
 const finInfo=(t,x)=>` <button type="button" class="fin-info" data-act="finInfo" data-t="${esc(t)}" data-x="${esc(x)}" aria-label="Comment c’est calculé">i</button>`;

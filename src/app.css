@@ -1200,3 +1200,4 @@ html:root #area.luck-pop .a-head h1{font-size:22px;display:flex;align-items:cent
 #area .fin .fin-cards{margin-inline:-16px!important;padding-inline:16px!important}
 .fin-btns[style*="--n:1"] .fin-btn{flex-direction:row;justify-content:center;gap:12px;padding:10px 16px;font-size:17px}
 .fin-btns[style*="--n:1"] .fb-i{width:40px;height:40px}
+.fin-more-btn{display:block;width:100%;margin:8px 0 14px;padding:14px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);font:600 16px var(--font);color:var(--area);text-align:center;cursor:pointer}
