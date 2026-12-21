@@ -852,6 +852,7 @@ function paintPrefs(){const s=st();
   ${sec('Coach IA',`<label class="cell field" for="ak"><span>Clé API</span><input id="ak" data-change="apikey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(s.apiKey||'')}"></label>
      <div class="cell block"><span>Coachs</span>${seg('coachMode',COACH_MODES.map(m=>[m[0],m[1]]),s.coachMode||'eq')}</div><div class="cell"><span class="body fn">${esc((COACH_MODES.find(m=>m[0]===(s.coachMode||'eq'))||COACH_MODES[1])[2])}</span></div><label class="cell" for="sw-ca"><span class="body"><span>Les coachs font les modifications eux-mêmes</span><span class="fn">Ce que tu leur demandes est appliqué tout de suite ; un bouton « Annuler » permet de revenir en arrière</span></span><input id="sw-ca" type="checkbox" class="switch" data-setting="coachAuto" ${s.coachAuto!==false?'checked':''}></label>`,
      C.sample?'Dans l’aperçu Claude, le coach passe par ton compte Claude : la clé n’est pas nécessaire ici.':'Clé Anthropic (console.anthropic.com › API Keys), stockée uniquement sur ce téléphone. Fixe une limite de dépense mensuelle sur la console.')}
+  ${areaOn('savoir')?sec('Capturer dans Savoir',`<button class="cell tap link" data-act="capHelp">Envoyer vers Savoir depuis une autre app</button>`,'Instagram, LinkedIn, Safari… : depuis le menu Partager, le lien arrive dans Savoir, étiquette « à trier ».'):''}
   ${sec('Données',`<button class="cell tap link" data-act="backupFull">Sauvegarde complète${st().lastBackup?` · dernière le ${fdate(st().lastBackup)}`:''}</button>
      <button class="cell tap link" data-act="histOpen">Versions précédentes (historique en ligne)</button>
      <button class="cell tap link" data-act="export">Exporter le journal seul (.json)</button>
@@ -1333,7 +1334,7 @@ const GUIDE={
    ['Relier deux notes avec [[Titre]]',()=>notes().some(n=>/\[\[[^\]]+\]\]/.test(n.body||'')),'brNew'],
    ['Voir la carte des connexions',()=>gSeen('brMap'),'brTab','map'],
    ['Activer la lecture chronométrée',()=>!!st().reading?.on,'readSet']],
-  tips:['Appui long dans le texte : titre, gras, liste, lien, image ou fichier.','Le coach Savoir peut réécrire, résumer ou relier tes notes (tu valides avant).','« Exporter mes notes » crée un dossier lisible partout (Obsidian).']}};
+  tips:['Appui long dans le texte : titre, gras, liste, lien, image ou fichier.','Le coach Savoir peut réécrire, résumer ou relier tes notes (tu valides avant).','« Exporter mes notes » crée un dossier lisible partout (Obsidian).','Depuis une autre app (Instagram, LinkedIn…), le menu Partager envoie un lien dans Savoir, étiquette « à trier » : mode d’emploi dans Réglages › Capturer dans Savoir.']}};
 const gSteps=G=>G.steps.filter(x=>{try{return !x[4]||x[4]()}catch(e){return true}});
 function guideCard(a){const G0=GUIDE[a],g=st().guide||{};if(!G0||g.hide?.[a])return '';const G={...G0,steps:gSteps(G0)};if(!G.steps.length)return '';const done=G.steps.map(x=>{try{return !!x[1]()}catch(e){return false}}),n=done.filter(Boolean).length;if(n===G.steps.length)return '';
   return `<div class="guide-card" style="--gc:${G.color}"><div class="gc-h"><b>Bien démarrer${a==='home'?'':' · '+G.name}</b><span class="l2">${n}/${G.steps.length}</span><button type="button" class="gc-x" data-act="guideHide" data-v="${a}" aria-label="Masquer">✕</button></div>
@@ -1989,6 +1990,8 @@ document.addEventListener('click',ev=>{
    case 'gcalOffGo':st().gcal='';GCAL=null;try{localStorage.removeItem(GK)}catch(e){}save();if(prefsOn())paintPrefs();if(!$('#home').hidden)paintAgenda();hud(T('Agenda déconnecté','Calendar disconnected'));break;
    case 'gcalShow':{const [d,tm,...r]=String(id).split('|'),x=(GCAL?.items||[]).find(y=>y.d===d&&(y.time||'')===tm&&y.title===r.join('|'));if(x)asheet(`${x.title} · ${whenDay(x.d)}${x.time?' '+x.time+(x.end?'–'+x.end:''):''}${x.loc?' · '+x.loc:''} · ${T('Agenda Google','Google Calendar')}`,x.loc?[{label:'Itinéraire',act:'mapOpen',data:{v:x.loc}}]:[]);break}
    case 'stepsHelp':stepsHelp();break;
+   case 'capHelp':capHelp();break;
+   case 'capPaste':capPaste();break;
    case 'suppNew':suppSheet();break;
    case 'suppList':suppListSheet();break;
    case 'suppPick':suppPickSheet();break;
@@ -3629,11 +3632,11 @@ async function cloudStart(user){try{localStorage.setItem(K+':had','1')}catch(e){
   hideGate();refreshAll();cloudQueue();loadGroup(true);notifRefresh();payPull();crTick();
   if(!st().onboarded)showWelcome()}
 async function cloudBoot(){
-  if(!sb){if(!st().onboarded)showWelcome();return}
+  if(!sb){if(!st().onboarded)showWelcome();capReady=true;return}
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
-  if(session?.user){await cloudStart(session.user);return}
+  if(session?.user){await cloudStart(session.user);capReady=true;return}
   let skip=null;try{skip=localStorage.getItem(AK)}catch(e){}
-  if(skip==='local'){if(!st().onboarded)showWelcome()}else showGate(localStorage.getItem(K+':had')?'login':'signup')}
+  if(skip==='local'){if(!st().onboarded)showWelcome()}else showGate(localStorage.getItem(K+':had')?'login':'signup');capReady=true}
 
 /* ---------- écran de connexion ---------- */
 function showGate(mode='signup',msg=''){const g=$('#gate');g.hidden=false;g.dataset.mode=mode;const up=mode==='signup';
@@ -3828,6 +3831,45 @@ async function sleepFill(d){if(d!==TODAY()||!notif().sleep)return;const r=await 
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type!=='notif')return;const u=e.data.url||'';if(/sleep=1/.test(u))sleepTapped();const m=u.match(/invite=([^&]+)/);if(m)invPull().then(()=>invOpen(decodeURIComponent(m[1])))});
 {const m=location.search.match(/[?&]invite=([^&]+)/);if(m){try{history.replaceState(null,'',location.pathname)}catch(e){}const id=decodeURIComponent(m[1]);let k=0;const go=()=>(A.invIn||[]).some(r=>r.id===id)?invOpen(id):++k<15&&setTimeout(go,800);setTimeout(go,1500)}}
 if(/[?&]sleep=1/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}sleepTapped()}
+/* ---------- capture depuis une autre app (menu Partager) ----------
+   iPhone : un raccourci ouvre ./?capture=<url>&title=…&text=… ; Android : share_target du manifest (mêmes paramètres, `url` → `capture`).
+   La capture attend dans localStorage (jamais perdue) tant que l'app n'est pas prête (bienvenue, connexion, synchro) ; puis une note « à trier » est créée dans Savoir, sans doublon. */
+const CAPK=K+':capture';let capReady=false;
+const capQ=()=>{try{const q=JSON.parse(localStorage.getItem(CAPK)||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}};
+const capSet=q=>{try{q.length?localStorage.setItem(CAPK,JSON.stringify(q.slice(-50))):localStorage.removeItem(CAPK)}catch(e){}};
+const capUrlIn=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"')]+/i);return m?m[0].replace(/[.,;:!?]+$/,''):''};
+function capNorm(u){u=String(u||'').trim();if(!u)return '';try{const x=new URL(/^https?:\/\//i.test(u)?u:'https://'+u);[...x.searchParams.keys()].filter(k=>/^(utm_.*|igsh|igshid|fbclid|si|ref|ref_src)$/i.test(k)).forEach(k=>x.searchParams.delete(k));x.hash='';return (x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')+x.search).toLowerCase()}catch(e){return u.toLowerCase()}}
+function capAdd(c){const url=safeUrl(String(c.url||capUrlIn(c.text)||'').trim()||'').replace(/^https:\/\/$/,''),title=String(c.title||'').trim().slice(0,300),text=String(c.text||'').trim().slice(0,8000);
+  if(!url&&!title&&!text)return false;const q=capQ();q.push({url,title,text,at:Date.now()});capSet(q);return true}
+{const sp=new URLSearchParams(location.search);if(sp.has('capture')||sp.has('url')||sp.has('title')&&sp.has('text')){
+  capAdd({url:sp.get('capture')||sp.get('url')||'',title:sp.get('title')||'',text:sp.get('text')||''});try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+function capFlush(){const q=capQ();if(!q.length||!capReady||!$('#gate').hidden||!st().onboarded)return;
+  let added=0,dup=0;const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+  q.forEach(c=>{const key=capNorm(c.url)||('t:'+brNorm((c.text||c.title).slice(0,200)));
+    if(notes().some(n=>n.cap===key||(c.url&&(n.links||[]).some(l=>capNorm(l.url)===key)))){dup++;return}
+    let base=(c.title||'').replace(/\s+/g,' ').trim()||(c.text||'').split('\n').map(x=>x.trim()).find(Boolean)?.slice(0,80)||host(c.url)||T('Capture','Capture'),t=base,k=2;
+    while(notes().some(n=>brNorm(n.title)===brNorm(t)))t=base+' ('+k++ +')';
+    const d=new Date(c.at||Date.now()),body=[c.text&&c.text!==c.title?c.text:'',c.url?T('Source : ','Source: ')+c.url:'',T('Capturé le ','Captured on ')+d.toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join('\n\n');
+    notes().push({id:uid(),created:Date.now(),updated:Date.now(),title:t,body,tags:['à trier'],media:[],links:c.url?[{url:c.url,title:host(c.url)}]:[],cap:key,capAt:c.at||Date.now()});added++});
+  capSet([]);if(added)save();
+  hud(added?(added>1?T(added+' captures enregistrées dans Savoir · À trier',added+' captures saved in Savoir · To sort'):T('Enregistré dans Savoir · À trier','Saved in Savoir · To sort'))+(areaOn('savoir')?'':T(' (section désactivée dans Réglages)',' (area turned off in Settings)')):dup?T('Déjà dans Savoir','Already in Savoir'):'');
+  if(added){try{refreshAll()}catch(e){}}}
+setInterval(capFlush,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')capFlush()});
+async function capPaste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){hud(T('Autorise le collage, ou copie d’abord un lien','Allow pasting, or copy a link first'));return}
+  if(!capAdd({text:t})){hud(T('Rien à capturer dans le presse-papiers','Nothing to capture in the clipboard'));return}capFlush();if(capQ().length)hud(T('Capture gardée : elle sera enregistrée dès que l’app est prête','Capture kept: it will be saved as soon as the app is ready'))}
+function capHelp(){sheet(T('Envoyer vers Savoir depuis une autre app','Send to Savoir from another app'),sec('',`<div class="cell"><span class="body fin-info-t">${T(`Android : une fois Luck’In installée, elle apparaît dans le menu Partager. Choisis-la, la note arrive dans Savoir, étiquette « à trier ».
+
+iPhone : crée une fois un raccourci (app Raccourcis) nommé « Envoyer à Luck’In », affiché dans la feuille de partage (liens et texte acceptés). Ajoute l’action « Ouvrir les URL » avec l’adresse ${location.origin}${location.pathname}?capture= suivie de l’entrée du raccourci, puis &title= et le titre si tu veux.
+
+Si le raccourci s’ouvre dans Safari et non dans l’app installée, utilise la variante : ajoute « Copier dans le presse-papiers » à la place, puis ouvre Luck’In et touche « Capturer le presse-papiers » ci-dessous.
+
+Un même lien n’est jamais enregistré deux fois, et une capture faite sans être connecté attend ta connexion.`,`Android: once Luck’In is installed, it appears in the Share menu. Pick it and the note lands in Savoir, tagged “à trier”.
+
+iPhone: create a shortcut once (Shortcuts app) named “Send to Luck’In”, shown in the share sheet (links and text accepted). Add the “Open URLs” action with the address ${location.origin}${location.pathname}?capture= followed by the shortcut input, then &title= and the title if you like.
+
+If the shortcut opens in Safari instead of the installed app, use the variant: add “Copy to Clipboard” instead, then open Luck’In and tap “Capture the clipboard” below.
+
+The same link is never saved twice, and a capture made while signed out waits for your sign-in.`)}</span></div><button type="button" class="cell tap link" data-act="capPaste">${T('Capturer le presse-papiers','Capture the clipboard')}</button>`,'','notile'),{save:''})}
 /* ---------- partage de l'agenda avec des amis du groupe (table agenda_share) ----------
    niveau « busy » : on n'envoie que les heures (aucun titre) ; « full » : heures et titres. 14 jours, renvoyé à chaque synchro si ça a changé. */
 const AGL=[['','Non'],['busy','Occupé'],['full','Tout']];
