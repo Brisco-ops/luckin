@@ -1427,3 +1427,6 @@ html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,
 #navL .homecirc{display:none}
 #gbar .gb{font-size:10.5px}
 #app::before{height:42px}
+.pf-grp{font:800 22px/1.2 var(--display);margin:30px 6px 2px;color:var(--label)}
+.pf-grp:first-of-type{margin-top:6px}
+.pf-grp{font:800 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.09em;color:var(--tint);margin:30px 8px 0}
