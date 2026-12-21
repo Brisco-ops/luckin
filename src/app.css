@@ -1430,3 +1430,4 @@ html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,
 .pf-grp{font:800 22px/1.2 var(--display);margin:30px 6px 2px;color:var(--label)}
 .pf-grp:first-of-type{margin-top:6px}
 .pf-grp{font:800 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.09em;color:var(--tint);margin:30px 8px 0}
+.gc-x{width:auto!important;min-width:26px;padding:0 10px!important;white-space:nowrap;font-size:12px!important;border-radius:13px!important;height:26px}
