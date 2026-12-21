@@ -1381,3 +1381,10 @@ html:root .asheet .cell.danger{color:var(--red)}
 
 /* Brief 5 : espaces entre les mots un peu plus généreuses (retour : « Monday21 December » trop serré) */
 html:root body,html:root body *{word-spacing:.16em}
+
+/* barre des zones : changer de section en un toucher, repère constant */
+.zbar{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.zbar .homecirc{flex:none;margin:0!important}
+.zbar .zc{flex:none;padding:8px 13px;border-radius:99px;font:700 13px var(--font);border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);color:var(--c);background:transparent;white-space:nowrap}
+.zbar .zc.on{background:var(--c);border-color:var(--c);color:#fff}
+.zbar .zc:active{transform:scale(.95)}
