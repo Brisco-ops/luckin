@@ -1414,7 +1414,7 @@ html:has(#gate:not([hidden])) #gbar,html:has(#reader:not([hidden])) #gbar,html:h
 #luckFab{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:40;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border:0;border-radius:999px;background:linear-gradient(135deg,#2B3FC4,#5A6CF0);color:#fff;font:700 14px var(--font);box-shadow:0 8px 20px rgba(43,63,196,.4)}
 #luckFab svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 #luckFab:active{transform:scale(.95)}
-html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,html:has(#gym:not([hidden])) #luckFab,html:has(#splash:not([hidden])) #luckFab,html:has(#area.luck-pop) #luckFab,html:has(.scrim) #luckFab,html:has(#area.prefs) #luckFab{display:none}
+html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,html:has(#gym:not([hidden])) #luckFab,html:has(#splash:not([hidden])) #luckFab,html:has(#area.luck-pop) #luckFab,html:has(.scrim) #luckFab{display:none}
 /* sous-navigation de la zone : en haut */
 .tabs{top:calc(env(safe-area-inset-top,0px) + 44px)!important;bottom:auto!important;border-radius:0 0 20px 20px!important;padding:4px 12px 6px!important;box-shadow:0 1px 0 var(--sep),0 8px 22px rgba(0,0,0,.08)!important}
 #area .tabs{top:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important}
