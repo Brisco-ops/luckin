@@ -1612,6 +1612,34 @@ b.req{color:#E5484D}
 #home>#hZbar{margin-top:26px}
 #home .h-me{z-index:8}
 .zbar.zhome{background:linear-gradient(var(--h-bg,#F6F5F2) 72%,transparent)}
+
+/* ===== barre globale en bas (Accueil + zones), sous-navigation de zone en haut, Luck partout ===== */
+#orbit,.hnav,.hbar,.zbar{display:none!important}
+:root.hnav-on #home{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
+#gbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:2px;padding:7px 8px calc(env(safe-area-inset-bottom,0px) + 6px);background:var(--tabbg,#F7F7F9);color:var(--label,#1D1D1F);box-shadow:0 -1px 0 var(--sep,rgba(0,0,0,.1)),0 -10px 28px rgba(0,0,0,.06)}
+#gbar .gb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;border:0;background:none;color:var(--label2,#5E5E63);font:700 11px var(--font);min-width:0;cursor:pointer}
+#gbar .gb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;padding:7px;box-sizing:content-box;border-radius:13px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+#gbar .gb.on svg{background:var(--c);color:#fff;stroke:#fff}
+#gbar .gb.on{color:var(--label,#1D1D1F)}
+#gbar .gb span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gbar .gb:active svg{transform:scale(.9)}
+html:has(#gate:not([hidden])) #gbar,html:has(#reader:not([hidden])) #gbar,html:has(#gym:not([hidden])) #gbar,html:has(#splash:not([hidden])) #gbar,html:has(#area.luck-pop) #gbar{display:none}
+#luckFab{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:40;display:flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border:0;border-radius:999px;background:linear-gradient(135deg,#2B3FC4,#5A6CF0);color:#fff;font:700 14px var(--font);box-shadow:0 8px 20px rgba(43,63,196,.4)}
+#luckFab svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+#luckFab:active{transform:scale(.95)}
+html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,html:has(#gym:not([hidden])) #luckFab,html:has(#splash:not([hidden])) #luckFab,html:has(#area.luck-pop) #luckFab,html:has(.scrim) #luckFab,html:has(#area.prefs) #luckFab{display:none}
+/* sous-navigation de la zone : en haut */
+.tabs{top:calc(env(safe-area-inset-top,0px) + 44px)!important;bottom:auto!important;border-radius:0 0 20px 20px!important;padding:4px 12px 6px!important;box-shadow:0 1px 0 var(--sep),0 8px 22px rgba(0,0,0,.08)!important}
+#area .tabs{top:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important}
+#app::before{content:"";display:block;height:70px}
+#area:has(.ctabs){padding-top:calc(env(safe-area-inset-top,0px) + 78px)}
+#area.luck-pop,#area.prefs{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+#area{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
+
+#app::before{height:30px}
+#navL .homecirc{display:none}
+#gbar .gb{font-size:10.5px}
+#app::before{height:42px}
 </style>
 
 </head><body>
@@ -1632,9 +1660,10 @@ b.req{color:#E5484D}
   <button data-view="coach" aria-label="Luck" title="Luck"><svg class="o" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg><svg class="f" viewBox="0 0 24 24"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z" class="fill"/></svg></button>
 </div></nav>
 <div id="layer"></div>
-<section id="home" aria-label="Accueil"><div id="hZbar"></div><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><div id="hPulse"></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="hZones"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
+<section id="home" aria-label="Accueil"><button type="button" class="h-me" data-act="openPrefs" aria-label="Réglages" id="hMe"></button><div class="h-top"><span class="h-date" id="hDate"></span><span class="h-name" id="hName"></span><blockquote class="h-quote" id="hQuote" hidden></blockquote></div><div id="hPulse"></div><button type="button" class="h-coach" data-act="openCoach"><span class="hc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg></span><span class="hc-txt"><b>Luck</b><span id="hcSub">Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés</span></span></button><div id="agenda"></div><div id="hZones"></div><div id="hGuide"></div><div id="friends"></div><nav class="hmenu" id="orbit" aria-label="Sections"></nav></section>
 <div id="lkScrim" class="lk-scrim" data-act="goHome" hidden></div><section id="area" hidden></section>
 <div id="bloom" hidden></div>
+<nav id="gbar" aria-label="Zones"></nav><button type="button" id="luckFab" data-act="openCoach" aria-label="Luck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/></svg><b>Luck</b></button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
 <script>
@@ -1672,7 +1701,7 @@ const EN=new Map(Object.entries({
  'Ton objectif du moment':'Your current goal','Ce qui compte le plus pour toi en ce moment. Ton coach s’en sert pour t’aider à prioriser. Facultatif.':'What matters most to you right now. Your coach uses it to help you prioritise. Optional.','Ton coach s’en sert pour t’aider à prioriser.':'Your coach uses it to help you prioritise.',
  'Trouver un nouveau poste d’ici 3 mois, perdre 5 kg, épargner pour un voyage…':'Land a new job within 3 months, lose 5 kg, save for a trip…','Trouver un nouveau poste d’ici 3 mois, perdre 5 kg, épargner pour un voyage… (facultatif)':'Land a new job within 3 months, lose 5 kg, save for a trip… (optional)',
  'Ton app en 4 points :':'Your app in 4 points:','L’accueil':'Home','Ce que tu as à faire aujourd’hui et les jours suivants, toutes sections confondues.':'What you have to do today and in the coming days, across all areas.',
- 'Il voit tout, anticipe et peut réorganiser tes tâches. Chaque section a aussi son coach spécialisé. Il fonctionne avec ta propre clé Anthropic (payante, environ 1 centime par question), à ajouter dans Réglages › Luck IA.':'Sees everything, plans ahead and can reorganise your tasks. Each area also has its own specialist coach. It works with your own Anthropic key (paid, about 1 cent per question), to add in Settings › Luck AI.','La barre des zones':'The zone bar','En haut de chaque écran : tes sections, en un toucher.':'At the top of every screen: your sections, one tap away.','Tes sections. Le rond à ton initiale, en haut à droite, ouvre tes réglages.':'Your areas. The circle with your initial, top right, opens your settings.',
+ 'Il voit tout, anticipe et peut réorganiser tes tâches. Le bouton Luck, présent sur chaque écran, connaît la section où tu es. Il fonctionne avec ta propre clé Anthropic (payante, environ 1 centime par question), à ajouter dans Réglages › Luck IA.':'Sees everything, plans ahead and can reorganise your tasks. The Luck button, on every screen, knows which area you are in. It works with your own Anthropic key (paid, about 1 cent per question), to add in Settings › Luck AI.','La barre du bas':'The bottom bar','Accueil et tes sections, toujours à portée de pouce ; les onglets de la section sont en haut. Le rond à ton initiale, en haut à droite de l’accueil, ouvre tes réglages.':'Home and your sections, always within thumb’s reach; the section’s tabs are at the top. The circle with your initial, top right of the home screen, opens your settings.',
  'Toi':'You','Mon profil':'My profile','Modifie ce que tu veux : identité, phrase, sections suivies, objectif.':'Change whatever you want: identity, motto, tracked areas, goal.','Luck’In t’aide à piloter ta vie, domaine par domaine. Choisis ce que tu veux suivre : tu pourras changer à tout moment dans Réglages.':'Luck’In helps you run your life, area by area. Choose what you want to track: you can change it at any time in Settings.','Profil enregistré':'Profile saved',
  'Ton profil Forme':'Your fitness profile','Quelques infos pour suivre ta progression. Tout est facultatif et modifiable ensuite.':'A few details to track your progress. Everything is optional and can be changed later.','Complète ou corrige ce que tu veux.':'Complete or correct whatever you want.','Plus tard':'Later','Profil Forme enregistré':'Fitness profile saved',
  // connexion
@@ -2712,7 +2741,7 @@ Notes (récentes d’abord, texte complet pour les plus récentes) :
 ${(()=>{let budget=60000;return N.slice(0,80).map(n=>{const full=String(n.body||''),txt=budget>0?full.slice(0,4000):cut(full,200);budget-=txt.length;return `--- « ${n.title} » [id ${n.id}${(n.tags||[]).length?' ; #'+n.tags.join(' #'):''} ; liens vers : ${brOut(n).join(', ')||'-'} ; citée par : ${brBack(n).map(x=>x.title).join(', ')||'-'}${(n.media||[]).length?' ; '+n.media.length+' média(s)':''}]\n${txt}${txt.length<full.length?' […]':''}`}).join('\n')})()||'aucune'}`},
  central(){const vacs=(st().vac||[]).slice(-3).map(v=>v.from+' → '+v.to).join(', ');const t=TODAY(),{today,soon}=agendaItems(),strip=x=>String(x).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
   const F=fin(),m=monthKey(t),out=sum(F.tx.filter(x=>monthKey(x.date)===m&&spend(x)).map(x=>x.amount)),a7=lastWeightAvg(),s=st();
-  const txt=`${vacs?'Vacances récentes (jours sans suivi, normal) : '+vacs+'.\n':''}Domaines suivis : ${AREA_PICK.filter(a=>areaOn(a[0])).map(a=>a[1]).join(', ')}.
+  const txt=`${S.luckFrom?'Section ouverte : '+((AREAS.find(a=>a.id===S.luckFrom)||{}).name||'')+'. L’utilisateur t’appelle depuis cette section : privilégie son contexte (consulte son spécialiste si besoin).\n':''}${vacs?'Vacances récentes (jours sans suivi, normal) : '+vacs+'.\n':''}Domaines suivis : ${AREA_PICK.filter(a=>areaOn(a[0])).map(a=>a[1]).join(', ')}.
 Agenda d’aujourd’hui : ${today.map(o=>strip(o.title)+(o.time?' à '+o.time:'')+' ('+(COACH_DOMS[o.area]||'agenda')+(o.late?', en retard':'')+')').join(' ; ')||'rien'}
 Prochains jours : ${soon.map(o=>o.day+' '+strip(o.title)+(o.time?' '+o.time:'')+' ('+(COACH_DOMS[o.area]||'agenda')+')').join(' ; ')||'rien'}
 Agenda Google (rendez-vous fixes, 14 jours) : ${gcalItems(t,addDays(t,14)).map(x=>`${x.d} ${x.allDay?'journée':x.time+(x.end?'-'+x.end:'')} ${x.title}${x.loc?' ('+x.loc+')':''}`).join(' ; ')||'aucun ou non connecté'}
@@ -2936,13 +2965,13 @@ const GUIDE={
   steps:[['Remplir ton profil carrière (poste visé, CV)',()=>profFilled('carriere')>=2,'ccProfile','carriere'],
    ['Ajouter une candidature (ou importer ton tableau Excel)',()=>jobs().length>0,'jobNew'],
    ['Enregistrer un contact rencontré',()=>contacts().length>0,'ctNew'],
-   ['Demander conseil au coach Carrière',()=>chatOf('carriere').length>0,'carTab','coach',()=>!!st().apiKey]],
+   ['Demander conseil au coach Carrière',()=>chatOf('carriere').length>0,'openCoach','',()=>!!st().apiKey]],
   tips:['Une relance est proposée après 7 jours sans nouvelles (réglable).','Rappels d’entretien 2 jours avant, la veille et le matin même.','Depuis un contact : « Écrire un message » prépare un mail ou un SMS.','Les événements (salons, masterclass) sont dans Tâches › Événements.']},
  taches:{name:'Tâches',color:'#D94F70',intro:'Tes tâches avec échéance, priorité, durée et lieu, tes événements, et un calendrier pour organiser ta semaine.',
   steps:[['Créer une tâche avec une échéance',()=>todos().length>0,'tdNew'],
    ['Lui donner une heure et une durée',()=>todos().some(x=>x.time&&x.dur),'tdNew'],
    ['Voir ta semaine en calendrier',()=>gSeen('tdCal'),'tdTab','week'],
-   ['Demander au coach « organise ma semaine »',()=>chatOf('taches').length>0,'tdTab','coach',()=>!!st().apiKey]],
+   ['Demander au coach « organise ma semaine »',()=>chatOf('taches').length>0,'openCoach','',()=>!!st().apiKey]],
   tips:['« Avec » : invite un ami (il répond) ou montre-lui seulement que tu es occupé.','Un lieu donne l’itinéraire (Citymapper, Waze, Google Maps).','« Jusqu’au » pour plusieurs jours, « Toute la journée » dans la durée.','Une tâche répétée se décale toute seule quand tu la coches.']},
  finances:{name:'Finances',color:'#2F9E6E',intro:'Ton budget du mois, tes échéances et revenus à venir, ton épargne et tes placements.',
   steps:[['Ajouter une dépense',()=>fin().tx.some(x=>x.kind==='out'),'fiNewOut'],
@@ -3243,7 +3272,7 @@ function coachRepaint(){const d=CC.dom;if($('#area').hidden)return;
   const a=$('#area');a.scrollTop=a.scrollHeight}
 const CENTRAL_C='#2B3FC4';
 /* Luck = assistant en fenêtre flottante au-dessus de l'accueil (pas en plein écran) */
-function openCentral(){H.cur='coach';const v=$('#area');v.classList.add('luck-pop');v.hidden=false;v.style.setProperty('--c',CENTRAL_C);v.style.setProperty('--area',CENTRAL_C);$('#lkScrim').hidden=false;$('#home').classList.add('lk-on');paintCentral();v.scrollTop=v.scrollHeight;haptic()}
+function openCentral(){const from=AREAS.some(a=>a.id===H.cur)?H.cur:null;if(H.cur!=='coach')S.luckFrom=from;H.cur='coach';const v=$('#area');if(from&&$('#home').hidden){$('#home').hidden=false;document.documentElement.classList.remove('in-area');paintHome()}v.classList.add('luck-pop');v.hidden=false;v.style.setProperty('--c',CENTRAL_C);v.style.setProperty('--area',CENTRAL_C);$('#lkScrim').hidden=false;$('#home').classList.add('lk-on');paintCentral();syncGbar();v.scrollTop=v.scrollHeight;haptic()}
 function luckOff(){const v=$('#area');v.classList.remove('luck-pop','prefs');v.style.removeProperty('--area');$('#lkScrim').hidden=true;$('#home').classList.remove('lk-on')}
 const LKCLOSE='<button type="button" class="lk-x" data-act="goHome" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
 function paintCentral(){$('#area').innerHTML=`<div class="a-in cc">${LKCLOSE}${coachPage('central')}</div>`}
@@ -3322,18 +3351,19 @@ async function keepAwake(){try{if(db.active&&document.visibilityState==='visible
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();unlockAudio();paintTimer();const T=db.active?.timer;if(T&&!T.fired)schedBeep(T)}});
 
 /* ================= render ================= */
-const tabsGap=()=>Math.max(0,Math.round(innerHeight-$('.tabs').getBoundingClientRect().top+8));
+const tabsGap=()=>{const g=$('#gbar');return g&&!g.hidden?Math.max(0,Math.round(innerHeight-g.getBoundingClientRect().top+8)):0};
 
 function render(o={}){
   if(S.tab==='workout'&&!workoutVisible())S.tab='today';
+  if(S.tab==='coach')S.tab='today';
   const html=S.goal&&S.tab==='today'?vGoal(S.goal):({today:vToday,workout:vWorkout,stats:vStats,coach:vCoach,settings:vSettings}[S.tab]||vToday)();
-  const main=$('#app');const draft=$('#cin')?.value||'';main.innerHTML=zoneBar(true)+html;main.dataset.tab=S.tab;if(o.anim){main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(o.anim)}main.classList.toggle('chat',S.tab==='coach');
+  const main=$('#app');const draft=$('#cin')?.value||'';main.innerHTML=html;main.dataset.tab=S.tab;if(o.anim){main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(o.anim)}main.classList.toggle('chat',S.tab==='coach');
   const cp=$('#composer');if(cp){cp.style.bottom=tabsGap()+'px';const ta=$('#cin');ta.value=draft;const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};fit();ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();send(ta.value)}})}
   $('#navT').textContent=S.goal&&S.tab==='today'?'Objectif':{today:'Aujourd’hui',workout:'Séance',stats:'Suivi',coach:'Luck',settings:'Réglages Forme'}[S.tab];
   $('#navR').dataset.k='';
   $('#navL').innerHTML=`<button class="homecirc" data-act="goHome" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.6 12 4.5l7.5 6.1V19a1.5 1.5 0 0 1-1.5 1.5h-3.6v-5.2a.9.9 0 0 0-.9-.9h-3a.9.9 0 0 0-.9.9v5.2H6A1.5 1.5 0 0 1 4.5 19Z"/></svg></button>`;$('#navR').innerHTML=S.tab==='today'&&st().sugarTrack?(()=>{const n=sugarStreak();return `<button class="sflame ${n?'on':''}" data-act="sugarInfo" aria-label="Série sans sucre ajouté : ${n} jours">${FLAME}<span class="num">${n}</span></button>`})():'';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===S.tab?'page':'false'));const ini=$('#tabs .ini');if(ini)ini.textContent=(st().name||'?').trim().charAt(0).toUpperCase();
-  const showW=workoutVisible();const wb=$('#tabs [data-view=workout]');wb.hidden=!showW;$('#tabs').style.gridTemplateColumns=`repeat(${showW?5:4},1fr)`;
+  const showW=workoutVisible();const wb=$('#tabs [data-view=workout]');wb.hidden=!showW;{const cb=$('#tabs [data-view=coach]');if(cb)cb.hidden=true}$('#tabs').style.gridTemplateColumns=`repeat(${showW?4:3},1fr)`;
   paintTimer();paintReading();paintGym();if(o.top)window.scrollTo(0,S.tab==='coach'?document.body.scrollHeight:0);onScroll();
 }
 function onScroll(){$('#bar').classList.toggle('scrolled',window.scrollY>36)}
@@ -3811,13 +3841,18 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySel
 
 /* ================= section Carrière : candidatures, relances, entretiens ================= */
 const HOMEBTN='<button class="homecirc" data-act="goHome" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.6 12 4.5l7.5 6.1V19a1.5 1.5 0 0 1-1.5 1.5h-3.6v-5.2a.9.9 0 0 0-.9-.9h-3a.9.9 0 0 0-.9.9v5.2H6A1.5 1.5 0 0 1 4.5 19Z"/></svg></button>';
-function zoneBar(noHome,home){const cur=H.cur;return `<div class="zbar${home?' zhome':''}" data-no-swipe>${noHome?'':home?HOMEBTN.replace('class="homecirc"','class="homecirc on" aria-current="page"'):HOMEBTN}`+AREAS.filter(a=>areaOn(a.id)).map(a=>`<button type="button" class="zc${a.id===cur?' on':''}" data-zone="${a.id}" style="--c:${a.color}"${a.id===cur?' aria-current="page"':''}>${a.short||a.name}</button>`).join('')+`</div>`}
-function goZone(id){if(H.cur===id){window.scrollTo(0,0);const v=$('#area');if(v)v.scrollTop=0;return}
-  const a=AREAS.find(x=>x.id===id);if(!a)return;luckOff();unlockAudio();areaHomeTab(id);H.cur=id;
+function zoneBar(){return ''}
+function zoneBarOld(noHome,home){const cur=H.cur;return `<div class="zbar${home?' zhome':''}" data-no-swipe>${noHome?'':home?HOMEBTN.replace('class="homecirc"','class="homecirc on" aria-current="page"'):HOMEBTN}`+AREAS.filter(a=>areaOn(a.id)).map(a=>`<button type="button" class="zc${a.id===cur?' on':''}" data-zone="${a.id}" style="--c:${a.color}"${a.id===cur?' aria-current="page"':''}>${a.short||a.name}</button>`).join('')+`</div>`}
+function syncGbar(){const g=$('#gbar');if(!g)return;const cur=H.cur==='coach'?(S.luckFrom||null):H.cur;const on=AREAS.filter(a=>areaOn(a.id));
+  const item=(id,c,ic,name)=>`<button type="button" class="gb${(cur||null)===id||(!cur&&id==='home')?' on':''}" data-gz="${id}" style="--c:${c}"${(cur||null)===id||(!cur&&id==='home')?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${name}</span></button>`;
+  g.style.setProperty('--n',on.length+1);
+  g.innerHTML=item('home','var(--tint,#2B3FC4)','<path d="M4.5 10.6 12 4.5l7.5 6.1V19a1.5 1.5 0 0 1-1.5 1.5h-3.6v-5.2a.9.9 0 0 0-.9-.9h-3a.9.9 0 0 0-.9.9v5.2H6A1.5 1.5 0 0 1 4.5 19Z"/>','Accueil')+on.map(a=>item(a.id,a.color,AREA_ICONS[a.id],a.short||a.name)).join('')}
+function goZone(id,keep){if(H.cur===id&&!keep){window.scrollTo(0,0);const v=$('#area');if(v)v.scrollTop=0;return}
+  const a=AREAS.find(x=>x.id===id);if(!a)return;luckOff();unlockAudio();if(!keep)areaHomeTab(id);H.cur=id;
   document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;$('#home').hidden=true;
   if(a.ready){$('#area').hidden=true;render({top:true});if(id==='forme'&&!st().formeSetup&&!st().fgoal&&(st().height==null||st().startWeight==null))setTimeout(()=>showFormeSetup(),350)}
   else{const v=$('#area');v.hidden=false;v.style.setProperty('--c',a.color);v.scrollTop=0;a.paint&&a.paint()}
-  setTimeout(paintReading,50)}
+  syncGbar();setTimeout(paintReading,50)}
 const JOBST=[['envoyee','Envoyée'],['entretien','Entretien'],['offre','Offre'],['refus','Refus'],['silence','Sans réponse']];
 const IVKIND=[['tel','Téléphone'],['visio','Visio'],['place','Sur place']];
 /* ---------- Carrière dans de vraies tables (career_*) : cache local + file d'envoi ----------
@@ -3901,12 +3936,11 @@ async function jobImport(file){if(!file)return;hud('Lecture du fichier…');
   catch(e){hud('Import impossible : '+(e?.message||e))}}
 const CTABS=[['jobs','Candidatures','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/>'],
  ['contacts','Contacts','<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>'],
- ['stats','Bilan','<rect x="3" y="3" width="18" height="18" rx="5.6"/><path d="M7.6 15.2l3-3.6 2.6 2.1 3.4-4.5"/>'],
- ['coach','Luck','<path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/>']];
+ ['stats','Bilan','<rect x="3" y="3" width="18" height="18" rx="5.6"/><path d="M7.6 15.2l3-3.6 2.6 2.1 3.4-4.5"/>']];
 try{S.car=localStorage.getItem(K+':car')||'jobs'}catch(e){S.car='jobs'}
 const IC_LIST='<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.2"/><circle cx="4.6" cy="12" r="1.2"/><circle cx="4.6" cy="17.5" r="1.2"/>';
-const TTABS=()=>[['list','Liste',IC_LIST],['week','Calendrier','<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.2h3"/>'],['events','Événements','<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4Z"/><path d="M14.5 6.5v2M14.5 11v2M14.5 15.5v2"/>'],['coach','Luck',CTABS.find(x=>x[0]==='coach')[2]]];
-const BTABS=()=>[['list','Notes',IC_LIST],['map','Carte des connexions','<circle cx="6" cy="7" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="17.5" r="2.4"/><path d="M8.2 7.9l7.5-1.4M7.2 9.1l3.7 6.3M16.9 8.1l-3.7 7.3"/>'],['coach','Luck',CTABS.find(x=>x[0]==='coach')[2]]];
+const TTABS=()=>[['list','Liste',IC_LIST],['week','Calendrier','<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.2h3"/>'],['events','Événements','<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4Z"/><path d="M14.5 6.5v2M14.5 11v2M14.5 15.5v2"/>']];
+const BTABS=()=>[['list','Notes',IC_LIST],['map','Carte des connexions','<circle cx="6" cy="7" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="17.5" r="2.4"/><path d="M8.2 7.9l7.5-1.4M7.2 9.1l3.7 6.3M16.9 8.1l-3.7 7.3"/>']];
 const tdCur=()=>S.tdCoach?'coach':['week','events'].includes(S.tdView)?S.tdView:'list',brCur=()=>S.brCoach?'coach':S.brView==='map'?'map':'list';
 const ctabsHTML=(T,act,cur,label)=>`<nav class="tabs ctabs" aria-label="${label}"><div class="in" style="grid-template-columns:repeat(${T.length},1fr)!important">${T.map(([k,l,ic])=>`<button data-act="${act}" data-v="${k}" aria-label="${l}" title="${l}" aria-current="${k===cur?'page':'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></button>`).join('')}</div></nav>`;
 const repaintArea=()=>{const a=AREAS.find(x=>x.id===H.cur);if(a?.paint&&!$('#area').hidden)a.paint()};
@@ -4540,8 +4574,7 @@ const INVT=['PEA','Assurance-vie','Compte-titres','PER','Crypto','Immobilier','A
 const FTABS=[['budget','Budget','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'],
  ['plans','À venir','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
  ['save','Épargne','<path d="M5 11a7 6 0 0 1 13-2l2-1v4l-1.5 1a7 6 0 0 1-2.5 3.5V19h-3v-1.5h-3V19H7v-2.5A6 6 0 0 1 5 11Z"/><circle cx="15" cy="10.5" r=".6" fill="currentColor"/>'],
- ['inv','Placements','<path d="M4 19.5h16"/><path d="M6.5 16v-4M11 16V8M15.5 16v-6M20 5.5l-4.5 3-4-2.5L6 9.5"/>'],
- ['coach','Luck','<path d="M12 3.8c4.8 0 8.6 3.2 8.6 7.2s-3.8 7.2-8.6 7.2c-1 0-2-.1-2.9-.4L4.6 19.6l1.3-3.7C4.3 14.6 3.4 12.9 3.4 11c0-4 3.8-7.2 8.6-7.2Z"/>']];
+ ['inv','Placements','<path d="M4 19.5h16"/><path d="M6.5 16v-4M11 16V8M15.5 16v-6M20 5.5l-4.5 3-4-2.5L6 9.5"/>']];
 try{S.fin=localStorage.getItem(K+':fin')||'budget'}catch(e){S.fin='budget'}
 const monthKey=d=>d.slice(0,7);
 const monthName=m=>new Date(m+'-15T12:00:00').toLocaleDateString(LOC,{month:'long',year:'numeric'});
@@ -4910,14 +4943,14 @@ function agendaItems(){const t=TODAY(),end=addDays(t,AG_SOON),C=Object.fromEntri
   out.forEach(o=>o.c=C[o.area]||o.c);
   out.forEach(o=>{if(o.area==='gcal')o.c='#4285F4';if(o.area==='backup')o.c='#8E8E93'});const kept=out.filter(o=>o.area==='gcal'||o.area==='backup'||o.area==='invite'||areaOn(o.area));out.length=0;out.push(...kept);
   return {today:out.filter(o=>o.day===t).sort((a,b)=>rank(a).localeCompare(rank(b))),soon:out.filter(o=>o.day>t).sort((a,b)=>(a.day+(a.time||'99')).localeCompare(b.day+(b.time||'99')))}}
-function paintAgenda(){const el=$('#agenda');if(!el)return;
+function paintAgenda(){const el=$('#agenda');if(!el)return;{const gg=$('#hGuide');if(gg)gg.innerHTML=guideCard('home')}
   const sw=`<div class="cal-sw">${[['list',T('Liste','List')],['cal',T('Calendrier','Calendar')]].map(([k,l])=>`<button type="button" data-act="homeView" data-v="${k}" aria-pressed="${(S.homeView==='cal')===(k==='cal')}">${l}</button>`).join('')}</div>`;
-  if(S.homeView==='cal'){const ds=calDays();el.innerHTML=sw+calView(calItems(ds[0],ds[ds.length-1]),{where:'home'})+guideCard('home');return}
+  if(S.homeView==='cal'){const ds=calDays();el.innerHTML=sw+calView(calItems(ds[0],ds[ds.length-1]),{where:'home'});return}
   const {today,soon}=agendaItems(),t=TODAY();
   const row=o=>`<div class="cell ag" style="--c:${o.c};--pc:${o.todo?PRIO_C[o.todo.prio]||PRIO_C.moyenne:o.c}">${o.todo?`<button type="button" class="td-check" data-act="tdToggle" data-id="${o.id}" aria-label="Marquer comme faite"></button>`:'<span class="ag-dot"></span>'}
     <button type="button" class="ag-body" data-act="${o.act}" ${o.id?`data-id="${o.id}"`:''}><span class="ag-t${o.todo||o.user?' no-tr':''}">${o.title}</span><span class="fn">${[o.time?esc(o.time):null,o.meta||null].filter(Boolean).join(' · ')}</span></button>${o.late?'<span class="pill late">En retard</span>':''}</div>`;
   el.innerHTML=sw+`<section class="sec"><div class="sec-h">Aujourd’hui${today.length?` · ${today.length}`:''}</div><div class="group">${today.length?today.map(row).join(''):`<div class="cell"><span class="body fn">Rien de prévu aujourd’hui. Profite !</span></div>`}</div></section>
-   ${[...new Set(soon.map(o=>o.day))].map(d=>{const xs=soon.filter(o=>o.day===d);return `<section class="sec"><div class="sec-h">${esc(whenDay(d))} · ${xs.length}</div><div class="group">${xs.map(row).join('')}</div></section>`}).join('')}`+guideCard('home')}
+   ${[...new Set(soon.map(o=>o.day))].map(d=>{const xs=soon.filter(o=>o.day===d);return `<section class="sec"><div class="sec-h">${esc(whenDay(d))} · ${xs.length}</div><div class="group">${xs.map(row).join('')}</div></section>`}).join('')}`}
 /* ================= accueil : cercles des aspects de vie ================= */
 const AREAS=[
  {id:'forme',name:'Forme',sub:'Sport & nutrition',color:'#F2994A',size:128,ready:true},
@@ -4938,9 +4971,8 @@ function paintHome(){
   if(bar)O.innerHTML=`<nav class="hnav" style="--n:${on.length+1}">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.short||a.name}</span></button>`).join('')+`<button type="button" class="hn-luck" data-act="openCoach" aria-label="Luck"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.5 6 15a7.5 7.5 0 1 1 3 3Z"/></svg></span><span class="p-name">Luck</span></button></nav>`;
   else O.innerHTML=`<div class="hm-scrim" data-hm="0"></div><div class="hm-list">`+on.map((a,i)=>`<button class="planet${a.ready||a.paint?'':' soon'}" data-area="${a.id}" style="--c:${a.color};--i:${i}" aria-label="${a.name}"><span class="p-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${AREA_ICONS[a.id]}</svg></span><span class="p-name">${a.name}</span></button>`).join('')+`</div>
    <button type="button" class="hm-btn" id="hmBtn" data-hm="1" aria-expanded="false" aria-label="${T('Mes sections','My sections')}"><span class="hm-dots">${on.map(a=>`<i style="background:${a.color}"></i>`).join('')}</span><svg class="hm-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
-  {const zb=$('#hZbar');if(zb)zb.innerHTML=zoneBar(false,true)}
   paintPulse();paintAgenda();
-  placePlanets();paintFriends();loadGroup();gcalRefresh(false);
+  placePlanets();paintFriends();loadGroup();gcalRefresh(false);syncGbar();
 }
 function placePlanets(){}
 /* accueil : un anneau et une tuile par section suivie, avec le chiffre du jour */
@@ -4973,7 +5005,7 @@ function showHome(animate){luckOff();const from=H.cur;document.documentElement.c
     b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${a.color};opacity:1;transition:none;transform:scale(${(far/rad*1.05).toFixed(2)})`;
     void b.offsetWidth;b.style.transition='transform .28s cubic-bezier(.65,0,.35,1)';b.style.transform='scale(1)';
     setTimeout(()=>{b.style.transition='opacity .12s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true;H.hold=false},120)},280)}
-  H.cur=null}
+  H.cur=null;syncGbar()}
 function bloomFrom(el,color,done){
   const b=$('#bloom');if(reduce()){done();return}
   const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
@@ -4984,7 +5016,7 @@ function bloomFrom(el,color,done){
 /* depuis l'accueil, une section s'ouvre toujours sur son premier onglet (sauf séance en cours) */
 function areaHomeTab(id){if(id==='forme'){S.goal=null;if(!db.active)S.tab='today'}else if(id==='carriere')S.car='jobs';else if(id==='finances')S.fin='budget';else if(id==='taches'){S.tdView='list';S.tdCoach=false}else if(id==='savoir'){S.brView='list';S.brCoach=false;S.note=null}}
 function openArea(id,src){luckOff();const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src||document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
-  bloomFrom(el.querySelector('.p-ring,.hz-i')||el,a.color,()=>{document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;H.hold=false;setTimeout(paintReading,50);$('#home').hidden=true;
+  bloomFrom(el.querySelector('.p-ring,.hz-i')||el,a.color,()=>{document.documentElement.style.setProperty('--area',a.color);document.documentElement.classList.add('in-area');H.open=false;H.hold=false;syncGbar();setTimeout(paintReading,50);$('#home').hidden=true;
     if(a.ready){$('#area').hidden=true;render({top:true});if(id==='forme'&&!st().formeSetup&&!st().fgoal&&(st().height==null||st().startWeight==null))setTimeout(()=>showFormeSetup(),350)}
     else{const v=$('#area');v.hidden=false;v.style.setProperty('--c',a.color);v.scrollTop=0;if(a.paint){a.paint();return}
       v.innerHTML=`<div class="a-in">${zoneBar()}
@@ -4994,12 +5026,12 @@ function openArea(id,src){luckOff();const a=AREAS.find(x=>x.id===id);H.cur=id;co
 const hmSet=on=>{const O=$('#orbit'),b=$('#hmBtn');if(!O||!b)return;O.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');haptic(6)};
 document.addEventListener('click',ev=>{const h=ev.target.closest('[data-hm]');if(h){ev.stopPropagation();hmSet(h.dataset.hm==='1'&&!$('#orbit').classList.contains('open'));return}
   const p=ev.target.closest('.planet,.hz-t');if(p){unlockAudio();areaHomeTab(p.dataset.area);openArea(p.dataset.area,p);return}
-  const z=ev.target.closest('[data-zone]');if(z){ev.stopPropagation();goZone(z.dataset.zone);return}
-  const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();S.goal=null;showHome(true)}},true);
+  const z=ev.target.closest('[data-gz]');if(z){ev.stopPropagation();haptic(6);const id=z.dataset.gz;if(id==='home'){if(H.cur==='coach'&&S.luckFrom){S.luckFrom=null;luckOff()}S.goal=null;if(H.cur===null){const h=$('#home');h.scrollTop=0}else showHome(true)}else{if(H.cur==='coach'){S.luckFrom=null;luckOff()}goZone(id)}return}
+  const g=ev.target.closest('[data-act=goHome]');if(g){ev.stopPropagation();const lf=S.luckFrom;if(lf&&$('#area').classList.contains('luck-pop')){S.luckFrom=null;luckOff();goZone(lf,true);return}S.goal=null;showHome(true)}},true);
 window.addEventListener('resize',placePlanets);
 /* balayage horizontal entre onglets : Forme (#tabs) et sections en page (#area, barre .ctabs), même ordre que la barre */
 (function(){let x0=0,y0=0,t0=0,on=false,lock=null,where='';
-  const order=()=>['today','workout','stats','settings','coach'].filter(v=>v!=='workout'||workoutVisible());
+  const order=()=>['today','workout','stats','settings'].filter(v=>v!=='workout'||workoutVisible());
   const blocked=el=>el.closest('.fg-strip,.fin-cards,.fin-btns,.fin-accs,.hscroll,input,textarea,select,.seg,.numbox,.toggles,.foods,svg.chart,[data-no-swipe],#gate,#gym,.cal-grid,.cal-head,.cal-adrow,.br-graph,.ctabs,.tabs');
   const areaBtns=()=>[...$('#area').querySelectorAll('.ctabs button')];
   const areaIdx=b=>b.findIndex(x=>x.getAttribute('aria-current')==='page');
@@ -5329,8 +5361,8 @@ function paintWelcome(dir){const g=$('#gate'),{step,d}=S.ob;try{localStorage.set
    ()=>`<h1 class="g-h">C’est prêt${d.name?', '+esc(d.name):''} !</h1><p class="g-sub left">Ton app en 4 points :</p>
      <div class="ob-tour">
       <div><span class="ob-n">1</span><span><b>L’accueil</b>Ce que tu as à faire aujourd’hui et les jours suivants, toutes sections confondues.</span></div>
-      <div><span class="ob-n">2</span><span><b>Luck, ton coach</b>Il voit tout, anticipe et peut réorganiser tes tâches. Chaque section a aussi son coach spécialisé. Il fonctionne avec ta propre clé Anthropic (payante, environ 1 centime par question), à ajouter dans Réglages › Luck IA.</span></div>
-      <div><span class="ob-n">3</span><span><b>La barre des zones</b>En haut de chaque écran : tes sections, en un toucher. Le rond à ton initiale, en haut à droite, ouvre tes réglages.</span></div>
+      <div><span class="ob-n">2</span><span><b>Luck, ton coach</b>Il voit tout, anticipe et peut réorganiser tes tâches. Le bouton Luck, présent sur chaque écran, connaît la section où tu es. Il fonctionne avec ta propre clé Anthropic (payante, environ 1 centime par question), à ajouter dans Réglages › Luck IA.</span></div>
+      <div><span class="ob-n">3</span><span><b>La barre du bas</b>Accueil et tes sections, toujours à portée de pouce ; les onglets de la section sont en haut. Le rond à ton initiale, en haut à droite de l’accueil, ouvre tes réglages.</span></div>
       <div><span class="ob-n">4</span><span><b>Bien démarrer</b>Chaque section a une petite liste d’étapes qui se cochent toutes seules. Le guide complet est dans Réglages › Guide de prise en main.</span></div></div>${nav('C’est parti')}`][step];
   g.innerHTML=`<div class="g-in ob ${dir?'ob-'+dir:''}">${dots}${body()}</div>`;g.scrollTop=0}
 function obCollect(){const d=S.ob.d,v=id=>$('#'+id)?.value;
