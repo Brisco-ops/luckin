@@ -12,6 +12,10 @@ head = (src / "head.html").read_text()
 base = (src / "base.css").read_text()
 app = (src / "app.css").read_text()
 body = (src / "body.html").read_text()
+# Dictionnaire anglais (étape 2 de la traduction) : du JSON, lu seulement quand l’app est en anglais.
+import json
+en = json.dumps(json.loads((src / "en.json").read_text()), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+body = '<script type="application/json" id="en-dict">' + en + "</script>\n" + body
 
 FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">\n')

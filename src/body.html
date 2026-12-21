@@ -36,7 +36,7 @@ const EN=new Map(Object.entries({
  'Accueil':'Home','Bonjour':'Hello','Ton coach':'Your coach','Il voit tout, anticipe et s’appuie sur tes coachs spécialisés':'Sees everything, plans ahead and relies on your specialist coaches','Ton coach : il voit tout, anticipe et s’appuie sur tes coachs spécialisés':'Your coach: sees everything, plans ahead and relies on your specialist coaches','Luck, ton coach':'Luck, your coach','Dans la journée':'During the day','nouveau':'new','déplacé':'moved','Liste':'List','Semaine':'Week','Durée estimée':'Estimated time','Livre, méditation, prière…':'Book, meditation, prayer…','Développeur web, infirmière, chef de projet…':'Web developer, nurse, project manager…','Tech, santé, commerce, industrie…':'Tech, healthcare, retail, industry…','Langues, histoire, cuisine, développement personnel…':'Languages, history, cooking, personal growth…','J’ai déjà un compte · Me connecter':'I already have an account · Sign in','Notes du réveil':'Morning notes','Rêves, humeur, idées, intentions pour la journée…':'Dreams, mood, ideas, intentions for the day…','Se déconnecter de cet appareil ? Les données le quittent mais restent dans ton compte. Tes autres appareils restent connectés.':'Sign out of this device? Your data leaves it but stays in your account. Your other devices stay signed in.','journée suivie':'tracked day','Ton objectif':'Your goal','Suivis en plus':'Extra tracking','Série sans sucre ajouté':'No-added-sugar streak','Case « sucre ajouté » dans les repas et le soir, flamme en haut':'“Added sugar” box in meals and evening, flame at the top','Ballonnements':'Bloating','Note de 0 à 3 par repas dans la fiche du soir':'0–3 score per meal in the evening form','Facultatif : active seulement ce que tu veux suivre.':'Optional: turn on only what you want to track.','Calendrier':'Calendar','Carte des connexions':'Connection map','Heure habituelle de séance':'Usual workout time','Heure de séance enregistrée':'Workout time saved','Heure de séance retirée':'Workout time removed','Aperçu de ta semaine':'Your week at a glance',
  'Aujourd’hui':'Today','Demain':'Tomorrow','Rien de prévu aujourd’hui. Profite !':'Nothing planned today. Enjoy!','En retard':'Overdue','Marquer comme faite':'Mark as done',
  'Forme':'Fitness','Carrière':'Career','Tâches':'Tasks','Finances':'Finances','Savoir':'Knowledge','Apprentissage':'Learning',
- 'Sport, nutrition, sommeil':'Sport, nutrition, sleep','Candidatures, entretiens, réseau':'Applications, interviews, network','To-do, échéances, priorités':'To-dos, deadlines, priorities','Budget, épargne, placements':'Budget, savings, investments','Notes, apprentissage, deuxième cerveau':'Notes, learning, second brain',
+ 'Sport, nutrition, sommeil':'Sport, nutrition, sleep','Candidatures, entretiens, réseau':'Applications, interviews, network','À faire, échéances, priorités':'To-dos, deadlines, priorities','Budget, épargne, placements':'Budget, savings, investments','Notes, apprentissage, deuxième cerveau':'Notes, learning, second brain',
  'Réveil':'Wake-up','Soir':'Evening','Séance':'Workout','Séance en cours':'Workout in progress','Jour d’entraînement':'Training day','Bilan du dimanche':'Sunday review','Poids et sommeil':'Weight and sleep','Clôturer la journée':'Wrap up the day','Mensurations et bilan':'Measurements and review',
  'Compléter mon profil Forme':'Complete my fitness profile','Taille, poids, objectif : pour suivre ta progression':'Height, weight, goal: to track your progress','Rattraper hier':'Catch up yesterday','Rattraper avant-hier':'Catch up the day before',
  'réveil et soir à compléter':'wake-up and evening to complete','réveil, soir à compléter':'wake-up, evening to complete','réveil à compléter':'wake-up to complete','soir à compléter':'evening to complete',
@@ -51,7 +51,7 @@ const EN=new Map(Object.entries({
  '« Le succès, c’est d’aller d’échec en échec sans perdre son enthousiasme. »':'“Success is going from failure to failure without losing enthusiasm.”',
  'Ton objectif du moment':'Your current goal','Ce qui compte le plus pour toi en ce moment. Ton coach s’en sert pour t’aider à prioriser. Facultatif.':'What matters most to you right now. Your coach uses it to help you prioritise. Optional.','Ton coach s’en sert pour t’aider à prioriser.':'Your coach uses it to help you prioritise.',
  'Trouver un nouveau poste d’ici 3 mois, perdre 5 kg, épargner pour un voyage…':'Land a new job within 3 months, lose 5 kg, save for a trip…','Trouver un nouveau poste d’ici 3 mois, perdre 5 kg, épargner pour un voyage… (facultatif)':'Land a new job within 3 months, lose 5 kg, save for a trip… (optional)',
- 'Ton app en 3 points :':'Your app in 3 points:','L’accueil':'Home','Ce que tu as à faire aujourd’hui et les jours suivants, toutes sections confondues.':'What you have to do today and in the coming days, across all areas.',
+ 'Ton app en 4 points :':'Your app in 4 points:','L’accueil':'Home','Ce que tu as à faire aujourd’hui et les jours suivants, toutes sections confondues.':'What you have to do today and in the coming days, across all areas.',
  'Il voit tout, anticipe et peut réorganiser tes tâches. Chaque section a aussi son coach spécialisé.':'Sees everything, plans ahead and can reorganise your tasks. Each area also has its own specialist coach.','La barre du bas':'The bottom bar','Tes sections. Le rond à ton initiale, en haut à droite, ouvre tes réglages.':'Your areas. The circle with your initial, top right, opens your settings.',
  'Toi':'You','Mon profil':'My profile','Modifie ce que tu veux : identité, phrase, sections suivies, objectif.':'Change whatever you want: identity, motto, tracked areas, goal.','Luck’In t’aide à piloter ta vie, domaine par domaine. Choisis ce que tu veux suivre : tu pourras changer à tout moment dans Réglages.':'Luck’In helps you run your life, area by area. Choose what you want to track: you can change it at any time in Settings.','Profil enregistré':'Profile saved',
  'Ton profil Forme':'Your fitness profile','Quelques infos pour suivre ta progression. Tout est facultatif et modifiable ensuite.':'A few details to track your progress. Everything is optional and can be changed later.','Complète ou corrige ce que tu veux.':'Complete or correct whatever you want.','Plus tard':'Later','Profil Forme enregistré':'Fitness profile saved',
@@ -87,6 +87,7 @@ const EN=new Map(Object.entries({
  'Réglages Forme':'Fitness settings','Ma journée':'My day','Repas':'Meals','Tendance':'Trend','Poids moyen sur 7 jours':'7-day average weight','série':'streak','eau':'water','prot.':'protein','Suivi':'Progress','Bilan':'Stats','Candidatures':'Applications','Événements':'Events','Contacts':'Contacts','Budget':'Budget','À venir':'Upcoming','Épargne':'Savings','Placements':'Investments',
  'Poids, composition, sommeil · 1 min':'Weight, body composition, sleep · 1 min','20 s par repas':'20 s per meal','Ballonnements, eau, pas, ressentis · 1 min':'Bloating, water, steps, how you feel · 1 min','Mensurations et bilan de la semaine':'Measurements and weekly review','Pas de connexion':'No connection','Rien à rattraper':'Nothing to catch up','Importer mes pas (Raccourci Santé)':'Import my steps (Health shortcut)','Comment créer le raccourci ?':'How to create the shortcut?',
 }));
+if(LANG==='en'){try{for(const [k,v] of Object.entries(JSON.parse(document.getElementById('en-dict')?.textContent||'{}')))if(!EN.has(k))EN.set(k,v)}catch(e){}}
 const EN_PART=new Map(Object.entries({'poids':'weight','masse grasse':'body fat','muscle':'muscle','graisse viscérale':'visceral fat','durée du sommeil':'sleep duration','qualité du sommeil':'sleep quality','lecture de la bible':'Bible reading','lecture':'reading','eau':'water','pas':'steps','énergie':'energy','faim':'hunger','stress':'stress','tour de taille':'waist','trou de ceinture':'belt notch','victoires':'wins','difficultés':'struggles','réveil':'wake-up','soir':'evening','fiche du soir':'evening log'}));
 const trList=x=>x.split(', ').map(p=>EN_PART.get(p)||p).join(', ');
 const EN_RX=[
@@ -96,11 +97,24 @@ const EN_RX=[
  [/^À compléter : (.+)$/,(m,a)=>'To complete: '+trList(a)],[/^(\d+) j$/,(m,a)=>a+' d'],[/^↻ (.+)$/,(m,a)=>'↻ '+tr(a)],[/^Coachs : (.+)$/,(m,a)=>'Coaches: '+tr(a)],
  [/^(.+) · (\d+)\/(\d+) renseignés?$/,(m,a,b,c)=>`${tr(a)} · ${b}/${c} filled in`],[/^A consulté : (.+)$/,(m,a)=>'Consulted: '+a.split(', ').map(tr).join(', ')],[/^Je consulte (?:le coach|les coachs) (.+)…$/,(m,a)=>'Consulting the '+a.replace(' et ',' and ').split(', ').map(x=>x.split(' and ').map(tr).join(' and ')).join(', ')+' coach…'],
  [/^(\d+) changements? appliqués? à tes tâches$/,(m,a)=>`${a} change${a>1?'s':''} applied to your tasks`],[/^Écris à (.+)…$/,(m,a)=>'Write to '+a.replace('ton coach','your coach')+'…'],[/^(\d+) modif\. · (\d+) ajouts? ?(.*)$/,(m,a,b,c)=>`${a} change${a>1?'s':''} · ${b} new${c?' '+c.replace(/retraits?/,'removed'):''}`],
- [/^Erreur : (.+)$/,(m,a)=>'Error: '+a]];
-function tr(t){const k=t.trim();if(!k)return t;let v=EN.get(k);
-  if(v==null)for(const [rx,f] of EN_RX){const m=k.match(rx);if(m){v=f(...m);break}}
-  if(v==null&&k.includes(' · ')){const parts=k.split(' · '),o=parts.map(p=>EN.get(p)??p);if(o.some((p,i)=>p!==parts[i]))v=o.join(' · ')}
-  return v==null?t:t.replace(k,v)}
+ [/^Erreur : (.+)$/,(m,a)=>'Error: '+a],
+ [/^Ouvrir (.+)$/,(m,a)=>{const x=trK(a);return x==null?null:'Open '+x}],[/^Favori : (.+)$/,(m,a)=>'Favourite: '+(trK(a)??a)],[/^(.+) \(général\)$/,(m,a)=>(trK(a)??a)+' (general)'],[/^(.+) à compléter$/,(m,a)=>(trK(a)??a)+' to complete'],
+ [/^Série sans sucre ajouté : (\d+) jours?$/,(m,a)=>`No-added-sugar streak: ${a} day${a>1?'s':''}`],[/^Dernière : (.+) · moyenne 7 j : (.+)$/,(m,a,b)=>`Last: ${a} · 7-day avg: ${b}`],
+ [/^Journal complet \((\d+) éléments?\) · (\d+) notes?$/,(m,a,b)=>`Full journal (${a} items) · ${b} note${b>1?'s':''}`],[/^(.+) (\d+) jours?$/,(m,a,b)=>{const x=trK(a);return x==null?null:`${x} ${b} day${b>1?'s':''}`}]].filter(Boolean);
+/* trK : traduit un texte exact, puis par motif (EN_RX), puis avec des nombres variables (clé avec # : « Terminées (#) »),
+   puis morceau par morceau (« · » : chaque morceau traduisible ; « , » et « et » : seulement si tous les morceaux le sont) */
+const NUM_RX=/\d+(?:[.,   ]\d+)*/g;
+function trK(k,dp=0){let v=EN.get(k);if(v!=null)return v;
+  for(const [rx,f] of EN_RX){const m=k.match(rx);if(m){const r=f(...m);if(r!=null)return r}}
+  if(/\d/.test(k)){const nums=[],kk=k.replace(NUM_RX,m=>{nums.push(m);return '#'}),t=EN.get(kk);if(t!=null){let i=0;return t.replace(/#/g,()=>nums[i++]??'')}}
+  if(dp>3)return null;
+  {const m=k.match(/^([−+-]?\d[\d.,\u202f\u00a0 ]*(?: ?(?:%|€|kg|km|min|h|g|mg|L|j))?) (.+)$/);if(m){const x=trK(m[2],dp+1);if(x!=null)return m[1].replace(/ j$/,' d')+' '+x}}
+  let m=k.match(/^(.*\S) ›$/);if(m){const x=trK(m[1],dp+1);if(x!=null)return x+' ›'}
+  m=k.match(/^(.*\S) ?:$/);if(m){const x=trK(m[1],dp+1);if(x!=null)return x+':'}
+  if(k.includes(' · ')){const parts=k.split(' · '),o=parts.map(p=>trK(p,dp+1)??p);if(o.some((p,i)=>p!==parts[i]))return o.join(' · ')}
+  for(const [sep,to] of [[', ',', '],[' et ',' and ']])if(k.includes(sep)){const o=k.split(sep).map(p=>trK(p,dp+1)??EN.get(p.charAt(0).toUpperCase()+p.slice(1))?.toLowerCase());if(o.every(x=>x!=null))return o.join(to)}
+  return null}
+function tr(t){const k=t.trim();if(!k)return t;const v=trK(k);return v==null?t:t.replace(k,v)}
 const NO_TR='textarea,script,style,.msg,.br-text,.td-t,.no-tr,[contenteditable]';
 function translateDOM(root){if(LANG!=='en'||!root)return;
   if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest(NO_TR)){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
@@ -588,7 +602,7 @@ function sessionsAhead(from,to){const out=[],done=db.workouts.filter(w=>w.end&&w
   for(let d=from;d<=to;d=addDays(d,1)){if(!isTrainingDay(d))continue;const w=workoutsOn(d);
     if(w.length){out.push({d,name:w.map(x=>x.name).join(' + '),done:!!w.every(x=>x.end),time:st().trainTime||'',dur:w[0].duration||avg});continue}
     if(d<TODAY())continue;const tp=i>=0?db.templates[i%db.templates.length]:null;if(i>=0)i++;
-    out.push({d,name:tp?tp.name:'Séance',time:st().trainTime||'',dur:Math.min(180,Math.max(20,avg))})}
+    out.push({d,name:tp?tp.name:'Séance',time:st().trainTime||'',dur:Math.min(180,Math.max(20,avg)),sugg:!db.workouts.some(w=>w.end)})}
   return out}
 const sessTxt=(from,to)=>sessionsAhead(from,to).map(x=>`${x.d} (${['lun','mar','mer','jeu','ven','sam','dim'][dow(x.d)]}) ${x.name}${x.time?' à '+x.time:', heure libre'}, ~${x.dur} min${x.done?', faite':''}`).join(' ; ')||'aucune';
 function lastFormeAdvice(){const m=chat.filter(x=>x.role==='assistant'&&typeof x.content==='string').pop();return m?cut(m.content.replace(/<programme>[\s\S]*?<\/programme>/g,''),600):''}
@@ -831,7 +845,7 @@ function paintPrefs(){const s=st();
   ${sec(T('Langue','Language'),`<label class="cell field" for="lng"><span>${T('Langue','Language')}</span><select id="lng" data-change="lang">${[['auto',T('Automatique (langue du téléphone)','Automatic (phone language)')],['fr','Français'],['en','English']].map(([k,l])=>`<option value="${k}" ${k===(s.lang||'auto')?'selected':''}>${l}</option>`).join('')}</select></label>`)}
   ${sec(T('Agenda Google','Google Calendar'),gcalUrls().length?`<div class="cell"><span class="body"><span>${T('Agenda connecté','Calendar connected')}</span><span class="fn">${GCAL?T(`${GCAL.items.length} rendez-vous sur 30 jours · mis à jour à ${hm(new Date(GCAL.at))}`,`${GCAL.items.length} events over 30 days · updated at ${hm(new Date(GCAL.at))}`):T('Pas encore lu : touche Actualiser','Not read yet: tap Refresh')}</span></span></div><button class="cell tap link" data-act="gcalRefresh">${T('Actualiser','Refresh')}</button><button class="cell tap link" data-act="gcalSetup">${T('Modifier l’adresse','Change address')}</button><button class="cell tap danger" data-act="gcalOff">${T('Déconnecter','Disconnect')}</button>`
      :`<button class="cell tap link" data-act="gcalSetup">${T('Connecter mon agenda Google','Connect my Google Calendar')}</button>`,T('Tes rendez-vous apparaissent sur l’accueil et ton coach en tient compte. Lecture seule. Nécessite un compte connecté.','Your events appear on the home screen and your coach takes them into account. Read only. Requires a signed-in account.'))}
-  ${sec('',`<button type="button" class="cell tap" data-act="guideOpen"><span class="body"><span>Guide de prise en main</span><span class="fn">Chaque section expliquée, étapes pour bien démarrer</span></span>${I.chev}</button>`)}
+  ${sec('',`<button type="button" class="cell tap" data-act="guideOpen"><span class="body"><span>Guide de prise en main</span><span class="fn">Chaque section expliquée, étapes pour bien démarrer</span></span>${I.chev}</button>`+`<a class="cell tap" href="confidentialite.html${LANG==='en'?'?lang=en':''}" target="_blank" rel="noopener"><span class="body"><span>Conditions et confidentialité</span><span class="fn">Ce qui est enregistré, qui le voit, tes droits</span></span>${I.chev}</a>`)}
   ${accountSec()}
   ${sec('Coach IA',`<label class="cell field" for="ak"><span>Clé API</span><input id="ak" data-change="apikey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(s.apiKey||'')}"></label>
      <div class="cell block"><span>Coachs</span>${seg('coachMode',COACH_MODES.map(m=>[m[0],m[1]]),s.coachMode||'eq')}</div><div class="cell"><span class="body fn">${esc((COACH_MODES.find(m=>m[0]===(s.coachMode||'eq'))||COACH_MODES[1])[2])}</span></div><label class="cell" for="sw-ca"><span class="body"><span>Les coachs font les modifications eux-mêmes</span><span class="fn">Ce que tu leur demandes est appliqué tout de suite ; un bouton « Annuler » permet de revenir en arrière</span></span><input id="sw-ca" type="checkbox" class="switch" data-setting="coachAuto" ${s.coachAuto!==false?'checked':''}></label>`,
@@ -1288,22 +1302,22 @@ const GUIDE={
   tips:['L’accueil se lit en liste ou en calendrier (bouton Liste | Calendrier) ; touche un créneau vide du calendrier pour y créer une tâche.','Luck (carte bleue) voit tout et demande l’avis des coachs spécialisés ; dis-lui « organise ma semaine ».','La barre du bas ouvre chaque section ; dans une section, glisse à gauche ou à droite pour changer d’onglet.','Réglages : le rond à ton initiale, en haut à droite.']},
  forme:{name:'Forme',color:'#F2994A',intro:'Ton objectif (course, poids, muscle, sommeil, stress…) et les indicateurs que tu choisis : tes fiches du réveil et du soir ne montrent que ce que tu suis.',
   steps:[['Choisir ton objectif et ce que tu veux suivre',()=>fgList().length>0||!!st().formeGoal,'fgNew'],
-   ['Faire ton premier réveil',()=>!ritOn('m')||anyDay(D=>D.morning),'morning'],
-   ['Noter un repas (ou l’analyser en photo)',()=>!fOn('meals')||anyDay(D=>(D.meals||[]).length),'newMeal'],
-   ['Clôturer une journée avec le soir',()=>!ritOn('s')||anyDay(D=>D.evening),'evening'],
+   ['Faire ton premier réveil',()=>anyDay(D=>D.morning),'morning',,()=>ritOn('m')],
+   ['Noter un repas (ou l’analyser en photo)',()=>anyDay(D=>(D.meals||[]).length),'newMeal',,()=>fOn('meals')],
+   ['Clôturer une journée avec le soir',()=>anyDay(D=>D.evening),'evening',,()=>ritOn('s')],
    ['Faire une séance ou une sortie',()=>db.workouts.some(w=>w.end),'guideTab','workout']],
   tips:['La coche devient verte quand un rituel est rempli en entier.','Le chrono de repos se lance seul après chaque série.','« Tu dors ? » (Réglages › Notifications) calcule ta durée de sommeil.','Le coach Forme est le dernier onglet de la barre.']},
  carriere:{name:'Carrière',color:'#3E6FD8',intro:'Ta recherche d’emploi ou ton évolution : candidatures, relances, entretiens, contacts et bilan.',
   steps:[['Remplir ton profil carrière (poste visé, CV)',()=>profFilled('carriere')>=2,'ccProfile','carriere'],
    ['Ajouter une candidature (ou importer ton tableau Excel)',()=>jobs().length>0,'jobNew'],
    ['Enregistrer un contact rencontré',()=>contacts().length>0,'ctNew'],
-   ['Demander conseil au coach Carrière',()=>chatOf('carriere').length>0,'carTab','coach']],
+   ['Demander conseil au coach Carrière',()=>chatOf('carriere').length>0,'carTab','coach',()=>!!st().apiKey]],
   tips:['Une relance est proposée après 7 jours sans nouvelles (réglable).','Rappels d’entretien 2 jours avant, la veille et le matin même.','Depuis un contact : « Écrire un message » prépare un mail ou un SMS.','Les événements (salons, masterclass) sont dans Tâches › Événements.']},
  taches:{name:'Tâches',color:'#D94F70',intro:'Tes tâches avec échéance, priorité, durée et lieu, tes événements, et un calendrier pour organiser ta semaine.',
   steps:[['Créer une tâche avec une échéance',()=>todos().length>0,'tdNew'],
    ['Lui donner une heure et une durée',()=>todos().some(x=>x.time&&x.dur),'tdNew'],
    ['Voir ta semaine en calendrier',()=>gSeen('tdCal'),'tdTab','week'],
-   ['Demander au coach « organise ma semaine »',()=>chatOf('taches').length>0,'tdTab','coach']],
+   ['Demander au coach « organise ma semaine »',()=>chatOf('taches').length>0,'tdTab','coach',()=>!!st().apiKey]],
   tips:['« Avec » : invite un ami (il répond) ou montre-lui seulement que tu es occupé.','Un lieu donne l’itinéraire (Citymapper, Waze, Google Maps).','« Jusqu’au » pour plusieurs jours, « Toute la journée » dans la durée.','Une tâche répétée se décale toute seule quand tu la coches.']},
  finances:{name:'Finances',color:'#2F9E6E',intro:'Ton budget du mois, tes échéances et revenus à venir, ton épargne et tes placements.',
   steps:[['Ajouter une dépense',()=>fin().tx.some(x=>x.kind==='out'),'fiNewOut'],
@@ -1318,13 +1332,14 @@ const GUIDE={
    ['Voir la carte des connexions',()=>gSeen('brMap'),'brTab','map'],
    ['Activer la lecture chronométrée',()=>!!st().reading?.on,'readSet']],
   tips:['Appui long dans le texte : titre, gras, liste, lien, image ou fichier.','Le coach Savoir peut réécrire, résumer ou relier tes notes (tu valides avant).','« Exporter mes notes » crée un dossier lisible partout (Obsidian).']}};
-function guideCard(a){const G=GUIDE[a],g=st().guide||{};if(!G||g.hide?.[a])return '';const done=G.steps.map(x=>{try{return !!x[1]()}catch(e){return false}}),n=done.filter(Boolean).length;if(n===G.steps.length)return '';
+const gSteps=G=>G.steps.filter(x=>{try{return !x[4]||x[4]()}catch(e){return true}});
+function guideCard(a){const G0=GUIDE[a],g=st().guide||{};if(!G0||g.hide?.[a])return '';const G={...G0,steps:gSteps(G0)};if(!G.steps.length)return '';const done=G.steps.map(x=>{try{return !!x[1]()}catch(e){return false}}),n=done.filter(Boolean).length;if(n===G.steps.length)return '';
   return `<div class="guide-card" style="--gc:${G.color}"><div class="gc-h"><b>Bien démarrer${a==='home'?'':' · '+G.name}</b><span class="l2">${n}/${G.steps.length}</span><button type="button" class="gc-x" data-act="guideHide" data-v="${a}" aria-label="Masquer">✕</button></div>
    <div class="gc-bar"><i style="width:${n/G.steps.length*100}%"></i></div>
    ${G.steps.map(([l,,act,v],k)=>`<button type="button" class="gc-step${done[k]?' done':''}" data-act="${act}" ${v?`data-v="${v}" data-dom="${v}"`:''}><span class="gc-c">${done[k]?'✓':''}</span><span>${esc(l)}</span></button>`).join('')}
    <button type="button" class="gc-more" data-act="guideOpen" data-v="${a}">Guide complet</button></div>`}
 function guidePage(focus){const sects=['home',...AREA_PICK.map(x=>x[0]).filter(areaOn)];
-  sheet('Guide de prise en main',sects.map(a=>{const G=GUIDE[a];if(!G)return '';const done=G.steps.map(x=>{try{return !!x[1]()}catch(e){return false}});
+  sheet('Guide de prise en main',sects.map(a=>{const G0=GUIDE[a];if(!G0)return '';const G={...G0,steps:gSteps(G0)};const done=G.steps.map(x=>{try{return !!x[1]()}catch(e){return false}});
     return `<section class="sec guide-sec" id="gd-${a}" style="--gc:${G.color}"><div class="sec-h">${esc(G.name)}</div><div class="group"><div class="cell"><span class="body fn">${esc(G.intro)}</span></div>
       ${G.steps.map(([l],k)=>`<div class="cell gc-row"><span class="gc-c${done[k]?' on':''}">${done[k]?'✓':k+1}</span><span class="body">${esc(l)}</span></div>`).join('')}
       ${a!=='home'?`<button type="button" class="cell tap link" data-act="guideGo" data-v="${a}">Ouvrir ${esc(G.name)}</button>`:''}</div>
@@ -1367,7 +1382,7 @@ function calItems(from,to,focus,noFriend){const t=TODAY(),out=[],push=o=>out.pus
   gcalItems(from,to).forEach(x=>{const s=x.allDay?null:toMinS(x.time);push({d:x.d,s,e:toMinS(x.end)||(s!=null?s+60:null),title:x.title,c:'#4285F4',act:'gcalShow',id:x.d+'|'+(x.time||'')+'|'+x.title,fixed:1,allDay:!!x.allDay})});
   if(areaOn('carriere')){jobs().filter(jobOpen).forEach(j=>(j.interviews||[]).forEach(i=>{if(i.date<from||i.date>to)return;const s=toMinS(i.time);push({d:i.date,s,e:s!=null?s+60:null,title:T('Entretien · ','Interview · ')+j.company,c:'#3E6FD8',act:'jobEdit',id:j.id,fixed:1})}));
     events().forEach(e=>{const n=e.dateEnd>e.date?diff(e.date,e.dateEnd)+1:1;spanIn(e.date,e.dateEnd,from,to).forEach(d=>{const s=e.allDay||n>1?null:toMinS(e.time);push({d,s,e:s!=null?s+(e.dur||120):null,title:e.title+(n>1?` (${diff(e.date,d)+1}/${n})`:''),c:'#3E6FD8',act:'evEdit',id:e.id,fixed:1,allDay:!!e.allDay||n>1})})})}
-  if(areaOn('forme'))sessionsAhead(from,to).forEach(x=>{const s=toMinS(x.time);push({d:x.d,s,e:s!=null?s+x.dur:null,title:T('Séance','Workout')+(x.name!=='Séance'?' · '+x.name:''),c:'#F2994A',act:x.d===t&&!x.done?'agWorkout':'',fixed:1,done:x.done})});
+  if(areaOn('forme'))sessionsAhead(from,to).forEach(x=>{const s=toMinS(x.time);push({d:x.d,s,e:s!=null?s+x.dur:null,title:(x.sugg?T('Proposée : séance','Suggested: workout'):T('Séance','Workout'))+(x.name!=='Séance'?' · '+x.name:''),c:'#F2994A',act:x.d===t&&!x.done?'agWorkout':'',fixed:1,done:x.done,sugg:x.sugg})});
   if(!focus){const {today,soon}=agendaItems();[...today,...soon].filter(o=>o.day>=from&&o.day<=to&&!['tdEdit','gcalShow','jobEdit','evEdit','agWorkout'].includes(o.act))
     .forEach(o=>push({d:o.day,s:null,title:o.title,html:1,c:o.c,act:o.act,id:o.id,late:o.late}))}
   return out}
@@ -1386,12 +1401,12 @@ function calView(items,opt={}){const days=calDays(),n=days.length,t=TODAY(),by=d
    <div class="cal-modes">${[[1,T('Jour','Day')],[3,T('3 jours','3 days')],[7,T('Semaine','Week')]].map(([k,l])=>`<button type="button" data-act="calMode" data-n="${k}" aria-pressed="${CAL.n===k}">${l}</button>`).join('')}</div>`;
   const head=`<div class="cal-head" style="--n:${n}"><span></span>${days.map(d=>`<span class="${d===t?'is-today':''}"><small>${esc(wd(d))}</small><b>${+d.slice(8)}</b></span>`).join('')}</div>`;
   const allDay=days.map(d=>{const xs=by(d).filter(o=>o.s==null).sort((a,b)=>(b.allDay?2:b.fixed?1:0)-(a.allDay?2:a.fixed?1:0));if(n===7)return `<div class="cal-ad">${xs.slice(0,4).map(o=>`<button type="button" class="cal-dot${o.late?' late':''}" style="--c:${o.c}" ${o.act?`data-act="${o.act}"`:''} ${o.id?`data-id="${esc(o.id)}"`:''} aria-label="${esc(String(o.title).replace(/<[^>]+>/g,''))}"></button>`).join('')}${xs.length>4?`<small>+${xs.length-4}</small>`:''}</div>`;
-    const max=n===1?8:3;return `<div class="cal-ad">${xs.slice(0,max).map(o=>`<button type="button" class="cal-chip${o.friend?' friend':''}${o.allDay?' allday':''}${o.late?' late':''}${o.fixed&&opt.focus?' dim':''}" style="--c:${o.c}" ${o.act?`data-act="${o.act}"`:''} ${o.id?`data-id="${esc(o.id)}"`:''}><span class="no-tr">${ttl(o)}</span></button>`).join('')}${xs.length>max?`<button type="button" class="cal-more" data-act="calMode" data-n="1" data-d0="${d}">+${xs.length-max}</button>`:''}</div>`}).join('');
+    const max=n===1?8:3;return `<div class="cal-ad">${xs.slice(0,max).map(o=>`<button type="button" class="cal-chip${o.sugg?' sugg':''}${o.friend?' friend':''}${o.allDay?' allday':''}${o.late?' late':''}${o.fixed&&opt.focus?' dim':''}" style="--c:${o.c}" ${o.act?`data-act="${o.act}"`:''} ${o.id?`data-id="${esc(o.id)}"`:''}><span class="no-tr">${ttl(o)}</span></button>`).join('')}${xs.length>max?`<button type="button" class="cal-more" data-act="calMode" data-n="1" data-d0="${d}">+${xs.length-max}</button>`:''}</div>`}).join('');
   const hours=Array.from({length:h1-h0},(_,k)=>`<span style="top:${k*HP}px">${String(h0+k).padStart(2,'0')}h</span>`).join('');
   const now=new Date(),nm=now.getHours()*60+now.getMinutes();
   const cols=days.map(d=>{const xs=calLanes(by(d).filter(o=>o.s!=null));
     return `<div class="cal-col${d===t?' is-today':''}" style="--hp:${HP}px" data-act="calNew" data-d="${d}" data-h0="${h0}" data-hp="${HP}">${xs.map(o=>{const h=+y(o.e)-+y(o.s),w=100/o.lanes;
-      return `<button type="button" class="cal-ev${o.friend?' friend':''}${o.fixed?' fixed':''}${o.fixed&&opt.focus?' dim':''}${o.done?' done':''}" style="--c:${o.c};top:${y(o.s)}px;height:${Math.max(18,h-2).toFixed(0)}px;left:calc(${(o.lane*w).toFixed(2)}% + 1px);width:calc(${w.toFixed(2)}% - 3px)" ${o.act?`data-act="${o.act}"`:'data-act="calNone"'} ${o.id?`data-id="${esc(o.id)}"`:''}><span class="no-tr">${ttl(o)}</span>${h>=34&&n<7?`<small>${minHM(o.s)}–${minHM(o.e)}</small>`:''}</button>`}).join('')}
+      return `<button type="button" class="cal-ev${o.sugg?' sugg':''}${o.friend?' friend':''}${o.fixed?' fixed':''}${o.fixed&&opt.focus?' dim':''}${o.done?' done':''}" style="--c:${o.c};top:${y(o.s)}px;height:${Math.max(18,h-2).toFixed(0)}px;left:calc(${(o.lane*w).toFixed(2)}% + 1px);width:calc(${w.toFixed(2)}% - 3px)" ${o.act?`data-act="${o.act}"`:'data-act="calNone"'} ${o.id?`data-id="${esc(o.id)}"`:''}><span class="no-tr">${ttl(o)}</span>${h>=34&&n<7?`<small>${minHM(o.s)}–${minHM(o.e)}</small>`:''}</button>`}).join('')}
       ${d===t&&nm>=h0*60&&nm<=h1*60?`<i class="cal-now" style="top:${y(nm)}px"></i>`:''}</div>`}).join('');
   return `<div class="cal" data-cal="${opt.where||''}">${bar}${head}<div class="cal-adrow" style="--n:${n}"><span class="cal-adl">${T('Journée','All day')}</span>${allDay}</div>
    <div class="cal-grid" style="--n:${n};height:${(h1-h0)*HP}px"><div class="cal-hours">${hours}</div>${cols}</div>
@@ -1440,12 +1455,12 @@ function actsOps(d,A){const ops=[],add=(t,f)=>ops.push({t,f});if(!A||A==='bad'||
       if(PTIME.test(o.time||'')&&(!x||x.time!==o.time))c.time=o.time;if(EVKIND.some(k=>k[0]===o.kind)&&(!x||x.kind!==o.kind))c.kind=o.kind;
       const ks=Object.keys(c);if(!ks.length)return;
       if(x)add(`<b>${esc(x.title)}</b> : ${ks.map(k=>k==='date'?'le '+fdate(c.date):k+' → '+esc(String(c[k]).slice(0,60))).join(', ')}`,()=>Object.assign(x,c));
-      else if(c.title&&c.date)add(`<b>+ Événement ${esc(c.title)}</b> · ${fdate(c.date)}${c.time?' à '+c.time:''}`,()=>events().push(Object.assign({id:uid(),kind:'autre',time:'',place:'',questions:'',notes:''},c)))});
+      else if(c.title&&c.date)add(`<b>+ Événement ${esc(c.title)}</b> · ${fdate(c.date)}${c.time?T(' à ',' at ')+c.time:''}`,()=>events().push(Object.assign({id:uid(),kind:'autre',time:'',place:'',questions:'',notes:''},c)))});
     {const g=Math.round(aNum(A.goal)||0);if(g>=1&&g<=50&&g!==car().goal)add(`<b>Objectif</b> : ${g} candidature${g>1?'s':''} par semaine`,()=>{car().goal=g})}
     {const r=Math.round(aNum(A.relanceDays)||0);if(r>=1&&r<=60&&r!==car().relance)add(`<b>Relance</b> après ${r} jours sans réponse`,()=>{car().relance=r})}
     (A.interviews||[]).forEach(o=>{const x=o&&jobs().find(y=>y.id===o.job);if(!x||!PDATE.test(o.date||''))return;const iv={date:o.date,time:PTIME.test(o.time||'')?o.time:'',kind:IVKIND.some(k=>k[0]===o.kind)?o.kind:'visio'};
       if((x.interviews||[]).some(i=>i.date===iv.date&&(i.time||'')===iv.time))return;
-      add(`<b>Entretien ${esc(x.company)}</b> · ${fdate(iv.date)}${iv.time?' à '+iv.time:''} (${IVKIND.find(k=>k[0]===iv.kind)[1].toLowerCase()})`,()=>{(x.interviews||(x.interviews=[])).push(iv);if(x.status==='envoyee')x.status='entretien'})});
+      add(`<b>Entretien ${esc(x.company)}</b> · ${fdate(iv.date)}${iv.time?T(' à ',' at ')+iv.time:''} (${IVKIND.find(k=>k[0]===iv.kind)[1].toLowerCase()})`,()=>{(x.interviews||(x.interviews=[])).push(iv);if(x.status==='envoyee')x.status='entretien'})});
     {const rm=A.remove||{};
       (rm.jobs||[]).forEach(id=>{const x=jobs().find(y=>y.id===id);if(x)add(`<b>− Candidature ${esc(x.company)}</b>${x.role?' – '+esc(x.role):''} supprimée`,()=>jobsSet(jobs().filter(y=>y.id!==id)))});
       (rm.contacts||[]).forEach(id=>{const x=contacts().find(y=>y.id===id);if(x)add(`<b>− Contact ${esc(x.name)}</b> supprimé`,()=>contactsSet(contacts().filter(y=>y.id!==id)))});
@@ -2270,7 +2285,7 @@ function paintCareer(o={}){const v=$('#area'),tab=CTABS.find(x=>x[0]===S.car)||C
 function carJobs(){const c=car(),t=TODAY();
   const n=weekApps(),due=jobs().filter(relanceDue),ivs=ivUpcoming(),open=jobs().filter(jobOpen),done=jobs().filter(j=>!jobOpen(j));
   const recent=(x,y)=>lastContact(y).localeCompare(lastContact(x));
-  const todo=[...ivs.map(({j,i})=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>Entretien · ${esc(j.company)}</span><span class="fn">${[whenDay(i.date)+(i.time?' à '+esc(i.time):''),(IVKIND.find(k=>k[0]===i.kind)||[])[1],j.role&&esc(j.role)].filter(Boolean).join(' · ')}</span></span>${i.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`),
+  const todo=[...ivs.map(({j,i})=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>Entretien · ${esc(j.company)}</span><span class="fn">${[whenDay(i.date)+(i.time?T(' à ',' at ')+esc(i.time):''),(IVKIND.find(k=>k[0]===i.kind)||[])[1],j.role&&esc(j.role)].filter(Boolean).join(' · ')}</span></span>${i.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`),
     ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours</span></span><span class="pill late">Relancer</span></button>`)];
   const all=jobs(),stc=JOBST.map(([k,l])=>[k,l,all.filter(j=>j.status===k).length]).filter(x=>x[2]);
   return `${areaHero({p:n/c.goal,center:n+'/'+c.goal,cu:'semaine',act:'jobGoal',msg:n>=c.goal?'Objectif de la semaine atteint !':`Encore ${c.goal-n} candidature${c.goal-n>1?'s':''} cette semaine`,
@@ -2313,7 +2328,7 @@ function carStats(){const all=jobs();
    ${sec('Par entreprise',bars(top.slice(0,8)),top.length>8?`Et ${top.length-8} autre${top.length>8+1?'s':''}.`:'','notile')}</details>`}
 function carEvents(){const t=TODAY();
   const up=events().filter(e=>(e.dateEnd||e.date)>=t).sort((x,y)=>evWhen(x).localeCompare(evWhen(y))),past=events().filter(e=>(e.dateEnd||e.date)<t).sort((x,y)=>evWhen(y).localeCompare(evWhen(x)));
-  const cell=e=>`<button class="cell tap" data-act="evEdit" data-id="${e.id}"><span class="body"><span>${esc(e.title)}</span><span class="fn">${[(spanTxt(e.date,e.dateEnd)||whenDay(e.date))+(e.allDay?' · toute la journée':e.time?' à '+esc(e.time):''),(EVKIND.find(k=>k[0]===e.kind)||[])[1],e.place&&esc(e.place),...withTxt(e),nQ(e)?nQ(e)+' question'+(nQ(e)>1?'s':''):null].filter(Boolean).join(' · ')}</span></span>${e.date===t?'<span class="pill tint">Aujourd’hui</span>':''}</button>`;
+  const cell=e=>`<button class="cell tap" data-act="evEdit" data-id="${e.id}"><span class="body"><span>${esc(e.title)}</span><span class="fn">${[(spanTxt(e.date,e.dateEnd)||whenDay(e.date))+(e.allDay?' · toute la journée':e.time?T(' à ',' at ')+esc(e.time):''),(EVKIND.find(k=>k[0]===e.kind)||[])[1],e.place&&esc(e.place),...withTxt(e),nQ(e)?nQ(e)+' question'+(nQ(e)>1?'s':''):null].filter(Boolean).join(' · ')}</span></span>${e.date===t?'<span class="pill tint">Aujourd’hui</span>':''}</button>`;
   const v=S.evView==='past'?'past':'up',nx=up[0],nq=sum(up.map(e=>nQ(e)));
   return `${areaHero({p:nx?clamp(1-diff(t,nx.date)/14):0,center:nx?(nx.date===t?'Auj.':'J-'+diff(t,nx.date)):'–',cu:nx?'prochain':'à venir',msg:nx?esc(nx.title):'Aucun événement prévu',
      chips:[{v:up.length,k:'à venir'},{v:past.length,k:'passé'+(past.length>1?'s':'')},{v:nq,k:'question'+(nq>1?'s':'')+' prêtes'}]})}
@@ -2500,7 +2515,7 @@ function paintTodos(){const v=$('#area'),t=TODAY();
   const open=todos().filter(x=>!x.done).sort((a,b)=>prioRank(a.prio)-prioRank(b.prio)||(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'99').localeCompare(b.time||'99'));
   const done=todos().filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const cnt=k=>open.filter(x=>todoBucket(x,t)===k).length,week=Date.now()-7*864e5;
-  const cell=x=>`<div class="cell td${x.done?' done':''}" style="--pc:${PRIO_C[x.prio]||PRIO_C.moyenne}"><button type="button" class="td-check" data-act="tdToggle" data-id="${x.id}" aria-label="${x.done?'Remettre à faire':'Marquer comme faite'}">${x.done?I.check:''}</button><button type="button" class="td-body" data-act="tdEdit" data-id="${x.id}"><span class="td-t">${esc(x.title)}</span><span class="fn">${[x.due?(spanTxt(x.due,x.dueEnd)||whenDay(x.due))+(x.allDay?' · toute la journée':x.time?' à '+esc(x.time):''):null,x.rep?'↻ '+REP_SHORT[x.rep]:null,x.place?'📍 '+esc(x.place):null,x.cat&&esc(x.cat),...withTxt(x),x.note?'note':null].filter(Boolean).join(' · ')||'Sans échéance'}</span></button></div>`;
+  const cell=x=>`<div class="cell td${x.done?' done':''}" style="--pc:${PRIO_C[x.prio]||PRIO_C.moyenne}"><button type="button" class="td-check" data-act="tdToggle" data-id="${x.id}" aria-label="${x.done?'Remettre à faire':'Marquer comme faite'}">${x.done?I.check:''}</button><button type="button" class="td-body" data-act="tdEdit" data-id="${x.id}"><span class="td-t">${esc(x.title)}</span><span class="fn">${[x.due?(spanTxt(x.due,x.dueEnd)||whenDay(x.due))+(x.allDay?' · toute la journée':x.time?T(' à ',' at ')+esc(x.time):''):null,x.rep?'↻ '+REP_SHORT[x.rep]:null,x.place?'📍 '+esc(x.place):null,x.cat&&esc(x.cat),...withTxt(x),x.note?'note':null].filter(Boolean).join(' · ')||'Sans échéance'}</span></button></div>`;
   if(S.tdView==='events'){v.innerHTML=`<div class="a-in car">${HOMEBTN}<div class="a-head"><p class="l2">Tâches</p><h1>Événements</h1></div>${carEvents()}</div>${bar}`;return}
   if(S.tdView==='week'){const late=open.filter(x=>x.due&&dueLast(x)<t).length;
     v.innerHTML=`<div class="a-in">${HOMEBTN}<div class="a-head"><h1>Tâches</h1></div>
@@ -3234,7 +3249,7 @@ function agendaItems(){const t=TODAY(),end=addDays(t,AG_SOON),C=Object.fromEntri
   if(ritOn('m')&&!morningFull(t))add({day:t,area:'forme',title:'Réveil',meta:peekDay(t).morning?miss(morningMissing(t)):fInds('m').slice(0,2).map(i=>i.l).join(' et '),act:'agMorning'});
   const active=db.active&&db.workouts.find(w=>w.id===db.active.id);
   if(active)add({day:t,area:'forme',title:'Séance en cours',meta:esc(active.name),act:'agWorkout'});
-  else if(fOn('strength')&&isTrainingDay(t)&&!workoutsOn(t).length){const tp=nextTemplate();add({day:t,area:'forme',title:'Séance',meta:tp?esc(tp.name):'Jour d’entraînement',act:'agWorkout'})}
+  else if(fOn('strength')&&isTrainingDay(t)&&!workoutsOn(t).length){const tp=nextTemplate(),sg=!db.workouts.some(w=>w.end);add({day:t,area:'forme',title:sg?'Séance proposée':'Séance',meta:sg?(tp?esc(tp.name)+' · ':'')+'modèle à adapter dans Forme › Séance':tp?esc(tp.name):'Jour d’entraînement',act:'agWorkout'})}
   if(ritOn('h')&&dow(t)===6&&!weeklyFull(t))add({day:t,area:'forme',title:'Bilan du dimanche',meta:db.weekly[t]?miss(weeklyMissing(t)):'Mensurations et bilan',act:'agWeekly'});
   {const c=catchUps();if(c.length)add({day:t,area:'forme',title:'Rattraper '+(c.some(x=>x.d===addDays(t,-1))?'hier':'avant-hier'),meta:[...new Set(c.map(x=>x.label.toLowerCase()))].join(' et ')+' à compléter',act:'catchUp'})}
   if(ritOn('s')&&!eveningFull(t))add({day:t,area:'forme',title:'Soir',meta:peekDay(t).evening?miss(eveningMissing(t).filter(y=>y!=='fiche du soir')):'Clôturer la journée',act:'agEvening'});
@@ -3273,7 +3288,7 @@ function paintAgenda(){const el=$('#agenda');if(!el)return;
 const AREAS=[
  {id:'forme',name:'Forme',sub:'Sport & nutrition',color:'#F2994A',size:128,ready:true},
  {id:'carriere',name:'Carrière',sub:'Candidatures & entretiens',color:'#3E6FD8',size:112,paint:()=>paintCareer()},
- {id:'taches',name:'Tâches',sub:'To-do, échéances & priorités',color:'#D94F70',size:110,paint:()=>paintTodos()},
+ {id:'taches',name:'Tâches',sub:'À faire, échéances & priorités',color:'#D94F70',size:110,paint:()=>paintTodos()},
  {id:'finances',name:'Finances',sub:'Dépenses, épargne & investissements',color:'#2F9E6E',size:104,paint:()=>paintFinance()},
  {id:'savoir',name:'Savoir',short:'Savoir',sub:'Apprentissage · deuxième cerveau',color:'#8E5CC9',size:126,paint:()=>paintBrain()}];
 const H={angle:0,last:0,raf:0,open:true};
@@ -3596,7 +3611,7 @@ async function cloudPull(onlyIfNewer){
   if(!mine){db=seed()}
   db.owner=A.user.id;writeLocal();return true}
 function refreshAll(){const pa=!$('#area').hidden&&!CC.busy&&(AREAS.find(x=>x.id===H.cur)?.paint||(H.cur==='reglages'&&paintPrefs)||(H.cur==='coach'&&paintCentral));if(!$('#home').hidden)paintHome();else if(pa)pa();else if($('#area').hidden)render();const ini=$('#tabs .ini');if(ini)ini.textContent=(st().name||'?').trim().charAt(0).toUpperCase()}
-async function cloudStart(user){
+async function cloudStart(user){try{localStorage.setItem(K+':had','1')}catch(e){}
   A.user=user;A.sentName=null;try{localStorage.removeItem(AK)}catch(e){}
   if(CR.owner&&CR.owner!==user.id)crReset();
   const mine=!db.owner||db.owner===user.id;
@@ -3616,7 +3631,7 @@ async function cloudBoot(){
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
   if(session?.user){await cloudStart(session.user);return}
   let skip=null;try{skip=localStorage.getItem(AK)}catch(e){}
-  if(skip==='local'){if(!st().onboarded)showWelcome()}else showGate('signup')}
+  if(skip==='local'){if(!st().onboarded)showWelcome()}else showGate(localStorage.getItem(K+':had')?'login':'signup')}
 
 /* ---------- écran de connexion ---------- */
 function showGate(mode='signup',msg=''){const g=$('#gate');g.hidden=false;g.dataset.mode=mode;const up=mode==='signup';
@@ -3631,7 +3646,7 @@ function showGate(mode='signup',msg=''){const g=$('#gate');g.hidden=false;g.data
    </form>
    <button type="button" class="g-link" data-act="gateMode" data-m="${up?'login':'signup'}">${up?'J’ai déjà un compte':'Nouveau ? Créer un compte'}</button>
    <button type="button" class="g-link g-skip" data-act="gateSkip">Continuer sans compte</button>
-   <p class="g-priv">Tes données restent privées : personne d’autre ne les voit. Avec des amis, ils voient seulement ta régularité, jamais ton poids, tes repas ni tes finances.</p></div>`}
+   <p class="g-priv">Tes données restent privées : personne d’autre ne les voit. Avec des amis, ils voient seulement ta régularité, jamais ton poids, tes repas ni tes finances. <a href="confidentialite.html${LANG==='en'?'?lang=en':''}" target="_blank" rel="noopener">Conditions et confidentialité</a></p></div>`}
 function hideGate(){const g=$('#gate');g.hidden=true;g.innerHTML='';g.dataset.mode=''}
 const authErr=e=>{const m=String(e?.message||e||'');
   if(/invalid login/i.test(m))return 'E-mail ou mot de passe incorrect.';
@@ -3673,7 +3688,7 @@ function paintWelcome(dir){const g=$('#gate'),{step,d}=S.ob;g.hidden=false;g.dat
      ${sec('',`<div class="cell"><textarea id="ob_motto" rows="3" placeholder="« Le succès, c’est d’aller d’échec en échec sans perdre son enthousiasme. »">${esc(d.motto)}</textarea></div><label class="cell field" for="ob_mauth"><span>Auteur</span><input id="ob_mauth" value="${esc(d.mauth)}" placeholder="Facultatif" autocomplete="off"></label>`)}${nav('Suivant',true)}`,
    ()=>`<h1 class="g-h">Ton objectif du moment</h1><p class="g-sub left">Ce qui compte le plus pour toi en ce moment. Ton coach s’en sert pour t’aider à prioriser. Facultatif.</p>
      ${sec('',`<div class="cell"><textarea id="ob_goal" rows="4" placeholder="Trouver un nouveau poste d’ici 3 mois, perdre 5 kg, épargner pour un voyage…">${esc(d.goal)}</textarea></div>`)}${nav('Suivant',true)}`,
-   ()=>`<h1 class="g-h">C’est prêt${d.name?', '+esc(d.name):''} !</h1><p class="g-sub left">Ton app en 3 points :</p>
+   ()=>`<h1 class="g-h">C’est prêt${d.name?', '+esc(d.name):''} !</h1><p class="g-sub left">Ton app en 4 points :</p>
      <div class="ob-tour">
       <div><span class="ob-n">1</span><span><b>L’accueil</b>Ce que tu as à faire aujourd’hui et les jours suivants, toutes sections confondues.</span></div>
       <div><span class="ob-n">2</span><span><b>Luck, ton coach</b>Il voit tout, anticipe et peut réorganiser tes tâches. Chaque section a aussi son coach spécialisé.</span></div>
@@ -3694,7 +3709,7 @@ function obNext(skip){const d=S.ob.d,msg=t=>{const m=$('#gate .g-msg');if(m)m.te
   if(d.goal)s.prof=Object.assign({},s.prof,{central:Object.assign({},(s.prof||{}).central,{goals:d.goal})});
   s.onboarded=1;save();hideGate();refreshAll();haptic(12);hud('C’est parti, '+d.name)}
 /* écran de bienvenue général (formulaire en un bloc, utilisé pour modifier depuis Réglages) */
-const AREA_PICK=[['forme','Forme','Sport, nutrition, sommeil'],['carriere','Carrière','Candidatures, entretiens, réseau'],['taches','Tâches','To-do, échéances, priorités'],['finances','Finances','Budget, épargne, placements'],['savoir','Savoir','Notes, apprentissage, deuxième cerveau']];
+const AREA_PICK=[['forme','Forme','Sport, nutrition, sommeil'],['carriere','Carrière','Candidatures, entretiens, réseau'],['taches','Tâches','À faire, échéances, priorités'],['finances','Finances','Budget, épargne, placements'],['savoir','Savoir','Notes, apprentissage, deuxième cerveau']];
 function showOnboard(){const s=st(),g=$('#gate');g.hidden=false;g.dataset.mode='onboard';
   g.innerHTML=`<div class="g-in"><h1 class="g-h">${s.onboarded?'Mon profil':'Bienvenue'}</h1><p class="g-sub left">${s.onboarded?'Modifie ce que tu veux : identité, phrase, sections suivies, objectif.':'Luck’In t’aide à piloter ta vie, domaine par domaine. Choisis ce que tu veux suivre : tu pourras changer à tout moment dans Réglages.'}</p>
   <form data-form="onboard" novalidate>
@@ -3837,7 +3852,7 @@ function withSec(x){const fr=A.user&&A.group?A.members.filter(m=>m.id!==A.user.i
 function withRead(f,x){if(!f.querySelector('[name^=tw_]'))return false;const fd=new FormData(f),ids=[...new Set([...f.querySelectorAll('[name^=tw_]')].map(i=>i.name.slice(3)))];x.with=ids.filter(i=>fd.get('tw_'+i)==='inv');x.busyFor=ids.filter(i=>fd.get('tw_'+i)==='busy');return true}
 const withTxt=x=>[(x.with||[]).length?'avec '+x.with.map(w=>esc(agName(w))+(INV_MARK[invStatus(x.id,w)]||'')).join(', '):null,(x.busyFor||[]).length?'occupé visible par '+x.busyFor.map(w=>esc(agName(w))).join(', '):null];
 const invStatus=(tid,v)=>(A.invOut||[]).find(r=>r.id===tid+':'+v)?.status||'';
-const invWhen=x=>x.due?(spanTxt(x.due,x.dueEnd||x.end)||whenDay(x.due))+(x.allDay?', toute la journée':x.time?' à '+x.time:''):'';
+const invWhen=x=>x.due?(spanTxt(x.due,x.dueEnd||x.end)||whenDay(x.due))+(x.allDay?T(', toute la journée',', all day'):x.time?T(' à ',' at ')+x.time:''):'';
 async function invSync(x){if(!sb||!A.user)return;const inv=x.with||[],busy=x.busyFor||[],want=[...inv,...busy],had=(A.invOut||[]).filter(r=>r.id.startsWith(x.id+':')).map(r=>r.viewer);
   const full={title:x.title,due:x.due||'',end:x.dueEnd||'',time:x.time||'',dur:x.dur||null,allDay:!!x.allDay,note:x.note||'',place:x.place||''},bare={busy:true,due:x.due||'',end:x.dueEnd||'',time:x.time||'',dur:x.dur||null,allDay:!!x.allDay};
   try{for(const v of want){const isBusy=busy.includes(v),r=await sb.from('invites').upsert({id:x.id+':'+v,owner:A.user.id,viewer:v,item:isBusy?bare:full,updated_at:new Date().toISOString()});

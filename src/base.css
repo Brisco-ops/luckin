@@ -2,7 +2,7 @@
 /* Layout: iOS-native inset grouped lists, large titles, blurred nav + tab bars, modal sheets. Single column, max 600px. */
 :root{
   --bg:#F2F2F7; --card:#FFFFFF; --fill:#E3E3E8; --seg-on:#FFFFFF; --press:#D1D1D6;
-  --label:#000000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3); --sep:rgba(60,60,67,.2);
+  --label:#000000; --label2:rgba(60,60,67,.78); --label3:rgba(60,60,67,.42); --sep:rgba(60,60,67,.2);
   --tint:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --bar:rgba(249,249,249,.84);
   --shadow:0 8px 30px rgba(0,0,0,.12);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
@@ -11,12 +11,12 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --seg-on:#636366; --press:#3A3A3C;
-  --label:#FFFFFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.65);
+  --label:#FFFFFF; --label2:rgba(235,235,245,.74); --label3:rgba(235,235,245,.4); --sep:rgba(84,84,88,.65);
   --tint:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --bar:rgba(22,22,24,.84);
   --shadow:0 8px 30px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --seg-on:#636366; --press:#3A3A3C;
-  --label:#FFFFFF; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.65);
+  --label:#FFFFFF; --label2:rgba(235,235,245,.74); --label3:rgba(235,235,245,.4); --sep:rgba(84,84,88,.65);
   --tint:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --bar:rgba(22,22,24,.84);
   --shadow:0 8px 30px rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

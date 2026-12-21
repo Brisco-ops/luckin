@@ -1354,3 +1354,10 @@ html:root .sheet-b .cell.field>input[inputmode=decimal],html:root .sheet-b .cell
 .key-help ol{margin:6px 0;padding-left:20px}.key-help a{color:var(--tint)}.key-help b{color:var(--label)}
 .cell.need{box-shadow:inset 0 0 0 2px #FF453A!important}
 #gate .g-msg:not(:empty){color:#FF453A;font-weight:600}
+
+/* séances proposées (aucune séance encore faite) : pointillés, pas un vrai rendez-vous */
+.cal-ev.sugg,.cal-chip.sugg{background:transparent;border:1.5px dashed color-mix(in srgb,var(--c) 70%,transparent);font-weight:500;opacity:.8}
+
+/* lien vers la page Conditions et confidentialité */
+a.cell{color:inherit;text-decoration:none}
+#gate .g-priv a{color:var(--tint,#2B3FC4);font-weight:600;white-space:nowrap}
