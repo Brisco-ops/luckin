@@ -27,7 +27,9 @@ const K='cap-fit-v1';
 /* ================= langue : français par défaut, anglais si le téléphone n'est pas en français (ou réglage « Langue ») ================= */
 /* Le code reste en français ; en anglais, chaque texte d'interface affiché est remplacé à l'écran via le dictionnaire EN (texte exact)
    et EN_RX (textes avec une partie variable). Les contenus saisis par l'utilisateur (messages, notes, champs) ne sont pas traduits. */
-const LANG=(()=>{let p='auto';try{p=JSON.parse(localStorage.getItem(K)||'{}').settings?.lang||'auto'}catch(e){}return p!=='auto'?p:/^fr/i.test(navigator.language||'fr')?'fr':'en'})();
+/* Choix de langue = réglage de l'appareil (cap-fit-v1:lang), gardé à part du journal : une synchro ou un changement de compte ne peut pas l'écraser */
+const LANG_PREF=(()=>{try{return localStorage.getItem(K+':lang')||JSON.parse(localStorage.getItem(K)||'{}').settings?.lang||'auto'}catch(e){return 'auto'}})();
+const LANG=(()=>{const p=LANG_PREF;return p!=='auto'?p:/^fr/i.test(navigator.language||'fr')?'fr':'en'})();
 const LOC=LANG==='en'?'en-GB':'fr-FR';
 const T=(fr,en)=>LANG==='en'?en:fr;
 const EN=new Map(Object.entries({
@@ -43,7 +45,7 @@ const EN=new Map(Object.entries({
  'À payer':'To pay','chaque jour':'every day','en semaine':'on weekdays','chaque semaine':'every week','chaque mois':'every month','chaque année':'every year',
  // bienvenue
  'Bienvenue':'Welcome','Commencer':'Get started','Suivant':'Next','Retour':'Back','Passer':'Skip','C’est parti':'Let’s go','Annuler':'Cancel','Enregistrer':'Save',
- 'Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option.':'Luck’In helps you run your life, area by area: your fitness, your career, your tasks, your money and what you learn. A coach supports you on everything.',
+ 'Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option, avec ta propre clé Anthropic (payante, environ 1 centime par question).':'Luck’In helps you run your life, area by area: your fitness, your career, your tasks, your money and what you learn. A coach supports you on everything.',
  'Qui es-tu ?':'Who are you?','Pour personnaliser l’app et les conseils de ton coach.':'To personalise the app and your coach’s advice.','Prénom':'First name','Nom':'Last name','Sexe':'Gender','Date de naissance':'Date of birth','Ne pas préciser':'Prefer not to say','Femme':'Woman','Homme':'Man','Autre':'Other','Ton prénom':'Your first name','Ton nom':'Your last name',
  'Seul ton prénom est obligatoire. Ton nom et ta date de naissance ne sont jamais montrés à tes amis ; l’âge et le sexe aident les conseils de Forme.':'Your last name and date of birth are never shown to your friends.','Indique ton prénom.':'Enter your first name.','Indique ton nom.':'Enter your last name.','Choisis au moins un domaine.':'Choose at least one area.',
  'Ce qui t’intéresse':'What interests you','Choisis les domaines à suivre. Tu pourras en ajouter ou en retirer à tout moment dans Réglages.':'Choose the areas to track. You can add or remove some at any time in Settings.','Ce que tu veux suivre':'What you want to track',
@@ -98,7 +100,7 @@ const EN_RX=[
  [/^(.+) · (\d+)\/(\d+) renseignés?$/,(m,a,b,c)=>`${tr(a)} · ${b}/${c} filled in`],[/^A consulté : (.+)$/,(m,a)=>'Consulted: '+a.split(', ').map(tr).join(', ')],[/^Je consulte (?:le coach|les coachs) (.+)…$/,(m,a)=>'Consulting the '+a.replace(' et ',' and ').split(', ').map(x=>x.split(' and ').map(tr).join(' and ')).join(', ')+' coach…'],
  [/^(\d+) changements? appliqués? à tes tâches$/,(m,a)=>`${a} change${a>1?'s':''} applied to your tasks`],[/^Écris à (.+)…$/,(m,a)=>'Write to '+a.replace('ton coach','your coach')+'…'],[/^(\d+) modif\. · (\d+) ajouts? ?(.*)$/,(m,a,b,c)=>`${a} change${a>1?'s':''} · ${b} new${c?' '+c.replace(/retraits?/,'removed'):''}`],
  [/^Erreur : (.+)$/,(m,a)=>'Error: '+a],
- [/^Ouvrir (.+)$/,(m,a)=>{const x=trK(a);return x==null?null:'Open '+x}],[/^Favori : (.+)$/,(m,a)=>'Favourite: '+(trK(a)??a)],[/^(.+) \(général\)$/,(m,a)=>(trK(a)??a)+' (general)'],[/^(.+) à compléter$/,(m,a)=>(trK(a)??a)+' to complete'],
+ [/^Aujourd’hui : (.+)$/,(m,a)=>'Today: '+(trK(a)??a)],[/^Aucune opération en (.+)\. Touche « Dépense » pour en ajouter une, ou importe un relevé\.$/,(m,a)=>`No transactions in ${a}. Tap “Expense” to add one, or import a statement.`],[/^Ouvrir (.+)$/,(m,a)=>{const x=trK(a);return x==null?null:'Open '+x}],[/^Favori : (.+)$/,(m,a)=>'Favourite: '+(trK(a)??a)],[/^(.+) \(général\)$/,(m,a)=>(trK(a)??a)+' (general)'],[/^(.+) à compléter$/,(m,a)=>(trK(a)??a)+' to complete'],
  [/^Série sans sucre ajouté : (\d+) jours?$/,(m,a)=>`No-added-sugar streak: ${a} day${a>1?'s':''}`],[/^Dernière : (.+) · moyenne 7 j : (.+)$/,(m,a,b)=>`Last: ${a} · 7-day avg: ${b}`],
  [/^Journal complet \((\d+) éléments?\) · (\d+) notes?$/,(m,a,b)=>`Full journal (${a} items) · ${b} note${b>1?'s':''}`],[/^(.+) (\d+) jours?$/,(m,a,b)=>{const x=trK(a);return x==null?null:`${x} ${b} day${b>1?'s':''}`}]].filter(Boolean);
 /* trK : traduit un texte exact, puis par motif (EN_RX), puis avec des nombres variables (clé avec # : « Terminées (#) »),
@@ -794,7 +796,7 @@ function fExtraStats(d14){const L=FIND.filter(i=>fOn(i.id)&&['rhr','hrv','fatigu
     const a=avg(vals.filter(v=>v!=null));const when=i.w==='m'?'chaque matin':'chaque soir';
     return sec(`${i.l}${fUnit(i)&&i.t!=='scale'?' ('+fUnit(i)+')':''}`,gsub(i.t==='scale'?`Ta note ${when}, de 1 (très peu) à 5 (beaucoup), sur les 14 derniers jours. Une barre = un jour.`:`Ce que tu as noté ${when}${fUnit(i)?' (en '+fUnit(i)+')':''}, sur les 14 derniers jours. Une barre = un jour.`)+barChart({days:d14,vals,color:col[i.fam]||'var(--tint)',fmtV:v=>fmt(v,i.t==='num'&&(i.id==='water')?1:0)}),`Moyenne sur 14 jours : ${fmt(a,1)}${i.t==='scale'?' / 5':' '+fUnit(i)}.`)}).join('')}
 /* ================= views: settings ================= */
-const DAYS=['L','M','M','J','V','S','D'];
+const DAYS=LANG==='en'?['M','T','W','T','F','S','S']:['L','M','M','J','V','S','D'];
 function vSettings(){
   const s=st();
   return `<div class="lt"><span class="eyebrow">Luck’In · Forme</span><h1>Réglages Forme</h1></div>
@@ -835,14 +837,14 @@ function crPrefs(){const v=st().careerV2;if(!A.user||(!CR.done&&!st().careerLega
   return `<div class="cell"><span class="body fn">Carrière : stockée dans des tables dédiées${v&&v.jobs!=null?` (${v.jobs} candidature${v.jobs>1?'s':''} et ${v.contacts} contact${v.contacts>1?'s':''} migrés le ${fdate(new Date(v.at).toLocaleDateString('sv'))})`:''}. Une copie de l’ancien journal reste en lecture seule.</span></div><button type="button" class="cell tap link" data-act="crLegacyAsk">Revenir à l’ancien stockage de la Carrière</button>`}
 function refreshView(){if(prefsOn())paintPrefs();else render()}
 function openPrefs(from){luckOff();const go=()=>{H.cur='reglages';const r=document.documentElement;r.style.setProperty('--area',PREFS_C);r.classList.add('in-area');H.open=false;$('#home').hidden=true;
-  const v=$('#area');v.hidden=false;v.style.setProperty('--c',PREFS_C);v.scrollTop=0;paintPrefs()};
+  const v=$('#area');v.hidden=false;v.classList.add('prefs');v.style.setProperty('--c',PREFS_C);v.scrollTop=0;paintPrefs()};
   if(from)bloomFrom(from,PREFS_C,go);else go()}
 function paintPrefs(){const s=st();
   $('#area').innerHTML=`<div class="a-in">${HOMEBTN}<div class="a-head"><p class="l2">Luck’In</p><h1>Réglages</h1></div>
   ${sec('Profil',`<label class="cell field" for="pn"><span>Prénom</span><input id="pn" data-change="name" value="${esc(s.name||'')}" autocomplete="given-name"></label><button class="cell tap" data-act="reWelcome"><span class="body"><span>Mon identité et ma phrase</span><span class="fn">Nom, sexe, naissance, phrase fétiche, sections, objectif</span></span>${I.chev}</button>`,'Les réglages propres à une section (objectif de poids, programmes, objectif de candidatures…) restent dans la section.')}
   ${sec('Mes sections',AREA_PICK.map(([k,l,d])=>`<label class="cell" for="ra-${k}"><span class="body"><span>${l}</span><span class="fn">${d}</span></span><input id="ra-${k}" type="checkbox" class="switch" data-area-toggle="${k}" ${areaOn(k)?'checked':''}></label>`).join(''),'Les sections désactivées disparaissent de l’accueil, de la barre et du coach. Tes données sont conservées. Les réglages propres à une section (profil Forme, objectif de candidatures…) se trouvent dans la section.')}
   ${sec('Accès aux sections',`<div class="cell block">${seg('homeNav',[['bar','Barre en bas'],['menu','Menu rond']],st().homeNav==='menu'?'menu':'bar')}</div>`,'Barre en bas : tes sections toujours visibles sur l’accueil, avec Luck. Menu rond : un bouton qui se déplie, Luck à part.')}
-  ${sec(T('Langue','Language'),`<label class="cell field" for="lng"><span>${T('Langue','Language')}</span><select id="lng" data-change="lang">${[['auto',T('Automatique (langue du téléphone)','Automatic (phone language)')],['fr','Français'],['en','English']].map(([k,l])=>`<option value="${k}" ${k===(s.lang||'auto')?'selected':''}>${l}</option>`).join('')}</select></label>`)}
+  ${sec(T('Langue','Language'),`<label class="cell field" for="lng"><span>${T('Langue','Language')}</span><select id="lng" data-change="lang">${[['auto',T('Automatique (langue du téléphone)','Automatic (phone language)')],['fr','Français'],['en','English']].map(([k,l])=>`<option value="${k}" ${k===LANG_PREF?'selected':''}>${l}</option>`).join('')}</select></label>`)}
   ${sec(T('Agenda Google','Google Calendar'),gcalUrls().length?`<div class="cell"><span class="body"><span>${T('Agenda connecté','Calendar connected')}</span><span class="fn">${GCAL?T(`${GCAL.items.length} rendez-vous sur 30 jours · mis à jour à ${hm(new Date(GCAL.at))}`,`${GCAL.items.length} events over 30 days · updated at ${hm(new Date(GCAL.at))}`):T('Pas encore lu : touche Actualiser','Not read yet: tap Refresh')}</span></span></div><button class="cell tap link" data-act="gcalRefresh">${T('Actualiser','Refresh')}</button><button class="cell tap link" data-act="gcalSetup">${T('Modifier l’adresse','Change address')}</button><button class="cell tap danger" data-act="gcalOff">${T('Déconnecter','Disconnect')}</button>`
      :`<button class="cell tap link" data-act="gcalSetup">${T('Connecter mon agenda Google','Connect my Google Calendar')}</button>`,T('Tes rendez-vous apparaissent sur l’accueil et ton coach en tient compte. Lecture seule. Nécessite un compte connecté.','Your events appear on the home screen and your coach takes them into account. Read only. Requires a signed-in account.'))}
   ${sec('',`<button type="button" class="cell tap" data-act="guideOpen"><span class="body"><span>Guide de prise en main</span><span class="fn">Chaque section expliquée, étapes pour bien démarrer</span></span>${I.chev}</button>`+`<a class="cell tap" href="confidentialite.html${LANG==='en'?'?lang=en':''}" target="_blank" rel="noopener"><span class="body"><span>Conditions et confidentialité</span><span class="fn">Ce qui est enregistré, qui le voit, tes droits</span></span>${I.chev}</a>`)}
@@ -1382,7 +1384,7 @@ function calItems(from,to,focus,noFriend){const t=TODAY(),out=[],push=o=>out.pus
   gcalItems(from,to).forEach(x=>{const s=x.allDay?null:toMinS(x.time);push({d:x.d,s,e:toMinS(x.end)||(s!=null?s+60:null),title:x.title,c:'#4285F4',act:'gcalShow',id:x.d+'|'+(x.time||'')+'|'+x.title,fixed:1,allDay:!!x.allDay})});
   if(areaOn('carriere')){jobs().filter(jobOpen).forEach(j=>(j.interviews||[]).forEach(i=>{if(i.date<from||i.date>to)return;const s=toMinS(i.time);push({d:i.date,s,e:s!=null?s+60:null,title:T('Entretien · ','Interview · ')+j.company,c:'#3E6FD8',act:'jobEdit',id:j.id,fixed:1})}));
     events().forEach(e=>{const n=e.dateEnd>e.date?diff(e.date,e.dateEnd)+1:1;spanIn(e.date,e.dateEnd,from,to).forEach(d=>{const s=e.allDay||n>1?null:toMinS(e.time);push({d,s,e:s!=null?s+(e.dur||120):null,title:e.title+(n>1?` (${diff(e.date,d)+1}/${n})`:''),c:'#3E6FD8',act:'evEdit',id:e.id,fixed:1,allDay:!!e.allDay||n>1})})})}
-  if(areaOn('forme'))sessionsAhead(from,to).forEach(x=>{const s=toMinS(x.time);push({d:x.d,s,e:s!=null?s+x.dur:null,title:(x.sugg?T('Proposée : séance','Suggested: workout'):T('Séance','Workout'))+(x.name!=='Séance'?' · '+x.name:''),c:'#F2994A',act:x.d===t&&!x.done?'agWorkout':'',fixed:1,done:x.done,sugg:x.sugg})});
+  if(areaOn('forme'))sessionsAhead(from,to).filter(x=>!x.sugg).forEach(x=>{const s=toMinS(x.time);push({d:x.d,s,e:s!=null?s+x.dur:null,title:(x.sugg?T('Proposée : séance','Suggested: workout'):T('Séance','Workout'))+(x.name!=='Séance'?' · '+x.name:''),c:'#F2994A',act:x.d===t&&!x.done?'agWorkout':'',fixed:1,done:x.done,sugg:x.sugg})});
   if(!focus){const {today,soon}=agendaItems();[...today,...soon].filter(o=>o.day>=from&&o.day<=to&&!['tdEdit','gcalShow','jobEdit','evEdit','agWorkout'].includes(o.act))
     .forEach(o=>push({d:o.day,s:null,title:o.title,html:1,c:o.c,act:o.act,id:o.id,late:o.late}))}
   return out}
@@ -1619,7 +1621,7 @@ function coachRepaint(){const d=CC.dom;if($('#area').hidden)return;
 const CENTRAL_C='#2B3FC4';
 /* Luck = assistant en fenêtre flottante au-dessus de l'accueil (pas en plein écran) */
 function openCentral(){H.cur='coach';const v=$('#area');v.classList.add('luck-pop');v.hidden=false;v.style.setProperty('--c',CENTRAL_C);v.style.setProperty('--area',CENTRAL_C);$('#lkScrim').hidden=false;$('#home').classList.add('lk-on');paintCentral();v.scrollTop=v.scrollHeight;haptic()}
-function luckOff(){const v=$('#area');v.classList.remove('luck-pop');v.style.removeProperty('--area');$('#lkScrim').hidden=true;$('#home').classList.remove('lk-on')}
+function luckOff(){const v=$('#area');v.classList.remove('luck-pop','prefs');v.style.removeProperty('--area');$('#lkScrim').hidden=true;$('#home').classList.remove('lk-on')}
 const LKCLOSE='<button type="button" class="lk-x" data-act="goHome" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
 function paintCentral(){$('#area').innerHTML=`<div class="a-in cc">${LKCLOSE}${coachPage('central')}</div>`}
 function coachAct(act,id,el){const d=el.dataset.dom;
@@ -2076,7 +2078,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
     const r=new FileReader();r.onload=()=>importJSON(r.result);r.readAsText(f);return}
   if(t.name==='homeNav'&&t.closest('#area')){st().homeNav=t.value==='menu'?'menu':'bar';save();paintHome();hud('Accueil modifié');return}
   if(t.dataset.areaToggle){const k=t.dataset.areaToggle,cur=new Set(st().areas||[]);t.checked?cur.add(k):cur.delete(k);if(!cur.size){t.checked=true;hud('Garde au moins une section');return}st().areas=AREA_PICK.map(a=>a[0]).filter(x=>cur.has(x));save();notifSync();hud(t.checked?'Section activée':'Section masquée');return}
-  if(t.dataset.change==='lang'){st().lang=t.value;writeLocal();save();setTimeout(()=>location.reload(),150);return}
+  if(t.dataset.change==='lang'){try{localStorage.setItem(K+':lang',t.value)}catch(e){}st().lang=t.value;writeLocal();save();Promise.race([Promise.resolve(typeof cloudFlush==='function'&&A.user?cloudFlush():0).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.reload());return}
   if(t.dataset.change==='name'){st().name=t.value.trim()||'toi';save();hud('Prénom enregistré');return}
   if(t.dataset.change==='apikey'){st().apiKey=t.value.trim();save();hud(t.value.trim()?'Clé enregistrée':'Clé retirée');return}
   if(t.name==='cat'&&t.closest('[data-form=fiTx],[data-form=fiPlan],[data-form=fiSplit]')){const c=$('#ftoc');if(c)c.hidden=!isSaveCat(catPart(t.value).cat);return}
@@ -3336,16 +3338,16 @@ function showHome(animate){luckOff();const from=H.cur;document.documentElement.c
     const b=$('#bloom');const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
     const far=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
     b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${a.color};opacity:1;transition:none;transform:scale(${(far/rad*1.05).toFixed(2)})`;
-    void b.offsetWidth;b.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';b.style.transform='scale(1)';
-    setTimeout(()=>{b.style.transition='opacity .2s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true;H.hold=false},200)},560)}
+    void b.offsetWidth;b.style.transition='transform .28s cubic-bezier(.65,0,.35,1)';b.style.transform='scale(1)';
+    setTimeout(()=>{b.style.transition='opacity .12s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true;H.hold=false},120)},280)}
   H.cur=null}
 function bloomFrom(el,color,done){
   const b=$('#bloom');if(reduce()){done();return}
   const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
   const far=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
   b.hidden=false;b.style.cssText=`left:${cx-rad}px;top:${cy-rad}px;width:${rad*2}px;height:${rad*2}px;background:${color};transform:scale(1);opacity:1;transition:none`;
-  void b.offsetWidth;b.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';b.style.transform=`scale(${(far/rad*1.05).toFixed(2)})`;
-  setTimeout(()=>{done();b.style.transition='opacity .35s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true},360)},560)}
+  void b.offsetWidth;b.style.transition='transform .26s cubic-bezier(.65,0,.35,1)';b.style.transform=`scale(${(far/rad*1.05).toFixed(2)})`;
+  setTimeout(()=>{done();b.style.transition='opacity .14s ease';b.style.opacity='0';setTimeout(()=>{b.hidden=true},150)},260)}
 /* depuis l'accueil, une section s'ouvre toujours sur son premier onglet (sauf séance en cours) */
 function areaHomeTab(id){if(id==='forme'){S.goal=null;if(!db.active)S.tab='today'}else if(id==='carriere')S.car='jobs';else if(id==='finances')S.fin='budget';else if(id==='taches'){S.tdView='list';S.tdCoach=false}else if(id==='savoir'){S.brView='list';S.brCoach=false;S.note=null}}
 function openArea(id,src){luckOff();const a=AREAS.find(x=>x.id===id);H.cur=id;const el=src||document.querySelector(`.planet[data-area="${id}"]`);H.hold=true;
@@ -3641,7 +3643,7 @@ function showGate(mode='signup',msg=''){const g=$('#gate');g.hidden=false;g.data
    <form data-form="auth" novalidate>
     <div class="group"><label class="cell field" for="ae"><span>E-mail</span><input id="ae" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.com"></label>
     <label class="cell field" for="ap"><span>Mot de passe</span><input id="ap" name="pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="6 caractères min."><button type="button" class="g-eye" data-act="gateEye" aria-label="Afficher le mot de passe">Afficher</button></label></div>
-    <p class="g-msg" role="alert">${esc(msg)}</p>
+    <p class="g-msg${msg==='Déconnecté.'?' info':''}" role="alert">${esc(msg)}</p>
     <button class="btn-fill g-go">${up?'Créer mon compte':'Se connecter'}</button>
    </form>
    <button type="button" class="g-link" data-act="gateMode" data-m="${up?'login':'signup'}">${up?'J’ai déjà un compte':'Nouveau ? Créer un compte'}</button>
@@ -3676,7 +3678,7 @@ function paintWelcome(dir){const g=$('#gate'),{step,d}=S.ob;g.hidden=false;g.dat
   const dots=`<div class="ob-dots" aria-label="Étape ${step+1} sur ${OB_STEPS}">${Array.from({length:OB_STEPS},(_,k)=>`<i class="${k===step?'on':k<step?'done':''}"></i>`).join('')}</div>`;
   const nav=(next,opt)=>`<p class="g-msg" role="alert"></p><button type="button" class="btn-fill g-go" data-act="obNext">${next}</button>${opt?'<button type="button" class="g-link g-skip" data-act="obSkip">Passer</button>':''}${step?'<button type="button" class="g-link" data-act="obBack">Retour</button>':''}`;
   const body=[
-   ()=>`<div class="ob-hero"><div class="g-logo" aria-label="Luck’In">${LOGO}</div><h1 class="g-h ob-c">Bienvenue</h1><p class="g-sub">Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option.</p></div>${nav('Commencer')}${sb&&!A.user?'<button type="button" class="g-link" data-act="gateOpen">J’ai déjà un compte · Me connecter</button>':''}`,
+   ()=>`<div class="ob-hero"><div class="g-logo" aria-label="Luck’In">${LOGO}</div><h1 class="g-h ob-c">Bienvenue</h1><p class="g-sub">Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option, avec ta propre clé Anthropic (payante, environ 1 centime par question).</p></div>${nav('Commencer')}${sb&&!A.user?'<button type="button" class="g-link" data-act="gateOpen">J’ai déjà un compte · Me connecter</button>':''}`,
    ()=>`<h1 class="g-h">Qui es-tu ?</h1><p class="g-sub left">Pour personnaliser l’app et les conseils de ton coach.</p>
      ${sec('',`<label class="cell field" for="ob_name"><span>Prénom</span><input id="ob_name" value="${esc(d.name)}" autocomplete="given-name" placeholder="Ton prénom"></label>
        <label class="cell field" for="ob_last"><span>Nom</span><input id="ob_last" value="${esc(d.last)}" autocomplete="family-name" placeholder="Facultatif"></label>
@@ -4202,7 +4204,10 @@ document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-a
      wipeLocal();
      showHome(false);render();showGate('login','Déconnecté.');break}
    case 'askDeleteMe':asheet('Supprimer ton compte ? Tes données en ligne et ta place dans le groupe sont effacées. Action définitive.',[{label:'Supprimer mon compte',act:'deleteMeGo',danger:true}]);break;
-   case 'deleteMeGo':{if(needNet())break;{const paths=notes().flatMap(n=>(n.media||[]).map(m=>m.path)).filter(Boolean);if(paths.length)try{await sb.storage.from(BRAIN_BUCKET).remove(paths)}catch(e){}}const r=await sb.rpc('delete_me');if(r.error){hud('Erreur : '+r.error.message);break}
+   case 'deleteMeGo':{if(needNet())break;{/* tous les médias du dossier du compte (y compris ceux de notes supprimées ou venues d'un autre appareil), puis ceux connus localement */
+     const paths=new Set(notes().flatMap(n=>(n.media||[]).map(m=>m.path)).filter(Boolean));
+     try{const uid=A.user?.id;if(uid){const top=(await sb.storage.from(BRAIN_BUCKET).list(uid,{limit:1000})).data||[];for(const f of top){if(f.id)paths.add(uid+'/'+f.name);else{const sub=(await sb.storage.from(BRAIN_BUCKET).list(uid+'/'+f.name,{limit:1000})).data||[];sub.forEach(x=>paths.add(uid+'/'+f.name+'/'+x.name))}}}}catch(e){}
+     const L=[...paths];for(let i=0;i<L.length;i+=100)try{await sb.storage.from(BRAIN_BUCKET).remove(L.slice(i,i+100))}catch(e){}}const r=await sb.rpc('delete_me');if(r.error){hud('Erreur : '+r.error.message);break}
      try{await sb.auth.signOut()}catch(e){}
      A.user=null;A.group=null;A.members=[];A.shares=[];A.dirty=false;clearTimeout(A.t);delete db.owner;writeLocal();try{localStorage.setItem(AK,'local')}catch(e){}
      refreshView();paintFriends();hud('Compte supprimé');break}
