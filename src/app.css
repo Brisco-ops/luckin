@@ -1388,3 +1388,14 @@ html:root body,html:root body *{word-spacing:.16em}
 .zbar .zc{flex:none;padding:8px 13px;border-radius:99px;font:700 13px var(--font);border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);color:var(--c);background:transparent;white-space:nowrap}
 .zbar .zc.on{background:var(--c);border-color:var(--c);color:#fff}
 .zbar .zc:active{transform:scale(.95)}
+
+.zbar{position:sticky;top:0;z-index:6;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2px);background:linear-gradient(var(--bg) 72%,transparent)}
+.zbar .homecirc.on{background:var(--area,var(--tint));color:#fff}
+.zbar .homecirc.on svg{fill:#fff}
+#home>#hZbar{align-self:stretch;position:sticky;top:0;z-index:6}
+.zbar.zhome{background:var(--h-bg,#F6F5F2);padding-right:52px;margin-top:0;padding-top:2px}
+.g-later-top{float:right;margin:0}
+b.req{color:#E5484D}
+#home>#hZbar{margin-top:26px}
+#home .h-me{z-index:8}
+.zbar.zhome{background:linear-gradient(var(--h-bg,#F6F5F2) 72%,transparent)}
