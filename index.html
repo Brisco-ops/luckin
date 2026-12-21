@@ -31,7 +31,7 @@
   --shadow:0 8px 30px rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);margin:0;touch-action:manipulation;letter-spacing:-.01em}
+body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);margin:0;touch-action:manipulation;letter-spacing:0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
@@ -287,7 +287,7 @@ svg.chart text{fill:var(--label2);font:500 11px var(--font);font-variant-numeric
 /* Accueil : fond blanc cassé fixe, cercles pleins à mouvement irrégulier */
 #home{position:fixed;inset:0;z-index:40;background:#F3F1EC;color:#1D1D1F;color-scheme:light;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 40px) 24px calc(env(safe-area-inset-bottom,0px) + 24px)}
 .h-top{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;max-width:340px}
-.h-name{font:600 30px/1.1 var(--display);letter-spacing:-.01em}
+.h-name{font:600 30px/1.1 var(--display);letter-spacing:0}
 .h-quote{margin:0;display:flex;flex-direction:column;gap:10px}
 .h-quote p{margin:0;font:italic 400 19px/1.45 ui-serif,"New York",Georgia,"Times New Roman",serif;color:#3A3A3C;text-wrap:balance}
 .h-quote cite{font:600 11px/1 var(--font);letter-spacing:.18em;text-transform:uppercase;color:#8E8E93;font-style:normal}
@@ -451,7 +451,7 @@ main{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 /* Typographie façon Instagram (Instagram Sans n'est pas distribuée : Plus Jakarta Sans en est la plus proche en libre) */
 :root{--font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--display:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 body{letter-spacing:0}
-h1{font-weight:800;letter-spacing:-.02em}
+h1{font-weight:800;letter-spacing:0}
 .sec-h{font-weight:700;letter-spacing:.04em}
 
 /* Allègement sur tous les onglets */
@@ -481,7 +481,7 @@ main[data-tab="workout"] .group.tiles .fn,main[data-tab="stats"] .group.tiles .f
 /* Écran de démarrage Luck’In */
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#fff;transition:opacity .5s ease}
 #splash.out{opacity:0;pointer-events:none}
-.sp-word{display:flex;align-items:flex-end;font:700 54px/1 ui-serif,"New York",Georgia,"Times New Roman",serif;color:#111;letter-spacing:-.01em}
+.sp-word{display:flex;align-items:flex-end;font:700 54px/1 ui-serif,"New York",Georgia,"Times New Roman",serif;color:#111;letter-spacing:0}
 .sp-fl{width:34px;height:50px;margin:0 2px 1px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #splash{background:#000}:root:not([data-theme="light"]) .sp-word{color:#fff}}
 :root[data-theme="dark"] #splash{background:#000}:root[data-theme="dark"] .sp-word{color:#fff}
@@ -498,14 +498,14 @@ main{padding-top:calc(58px + env(safe-area-inset-top,0px))}
 .rd-ring svg{width:100%;height:100%}
 .rd-ring .bg{fill:none;stroke:color-mix(in srgb,#A2845E 22%,transparent);stroke-width:10}
 .rd-ring .fg{fill:none;stroke:#A2845E;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
-.rd-t{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 var(--display);letter-spacing:-.02em}
+.rd-t{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 var(--display);letter-spacing:0}
 .rd-l{font:600 17px var(--display);color:var(--label2)}
 .rd-btns{display:flex;gap:12px}
 .rd-btns button{padding:12px 20px;border-radius:999px;background:var(--glass,var(--fill));border:1px solid var(--glass-line,transparent);font-weight:600;font-size:16px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .rd-check{width:min(46vw,180px);fill:none;stroke:#34C759;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .rd-check circle{stroke:color-mix(in srgb,#34C759 30%,transparent)}
 .rd-check path{stroke-dasharray:90;stroke-dashoffset:0}
-.rd-done{font:800 40px/1 var(--display);letter-spacing:-.02em}
+.rd-done{font:800 40px/1 var(--display);letter-spacing:0}
 @media (prefers-reduced-motion:no-preference){.rd-check path{animation:draw .6s .1s ease-out both}.rd-check circle{animation:pop2 .45s ease-out both}.rd-done{animation:spin .5s .3s ease-out both}
  @keyframes draw{from{stroke-dashoffset:90}}@keyframes pop2{from{transform:scale(.6);transform-origin:center;opacity:0}}}
 #bloom{z-index:80}
@@ -526,9 +526,9 @@ html,body{overscroll-behavior-x:none}
 .scrim{z-index:60}.hud{z-index:95}
 #gate{position:fixed;inset:0;z-index:80;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);color:var(--label);--tint:#F2994A;padding:calc(env(safe-area-inset-top,0px) + 44px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
 .g-in{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.g-logo{display:flex;justify-content:center;align-items:flex-end;font:800 46px/1 var(--font);letter-spacing:-.03em;margin:9vh 0 4px}
+.g-logo{display:flex;justify-content:center;align-items:flex-end;font:800 46px/1 var(--font);letter-spacing:0;margin:9vh 0 4px}
 .g-logo svg{height:.86em;width:auto;margin:0 .03em .02em}
-.g-h{font:800 34px/1.1 var(--font);letter-spacing:-.02em;margin:8px 4px 0}
+.g-h{font:800 34px/1.1 var(--font);letter-spacing:0;margin:8px 4px 0}
 .g-sub{margin:0 8px 8px;text-align:center;color:var(--label2);font-size:16px;line-height:1.4}
 .g-sub.left{text-align:left;margin-left:4px}
 #gate .group{border-radius:16px;overflow:hidden;background:var(--card)}
@@ -616,7 +616,7 @@ a.cell{text-decoration:none}
 #home .h-top{align-items:flex-start;text-align:left;gap:4px;padding:0 4px}
 .h-date{font:600 14px/1.2 var(--font);color:var(--h-2)}
 .h-date::first-letter{text-transform:uppercase}
-#home .h-name{font:700 34px/1.1 var(--display);letter-spacing:-.02em}
+#home .h-name{font:700 34px/1.1 var(--display);letter-spacing:0}
 #home .h-quote{margin-top:14px;gap:6px}
 #home .h-quote p{font:italic 400 17px/1.45 ui-serif,"New York",Georgia,serif;color:var(--h-2);text-wrap:pretty}
 #home .h-quote cite{font:500 13px/1 var(--font);letter-spacing:0;text-transform:none;color:var(--h-2);opacity:.75}
@@ -986,7 +986,7 @@ a.cell{text-decoration:none}
 @keyframes gyIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
 .gy-set,.gy-tm,.gy-end{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .gy-ex{font:600 13px var(--font);color:#F2994A}
-.gy-name{margin:0;font:800 clamp(30px,8.5vw,40px)/1.05 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.gy-name{margin:0;font:800 clamp(30px,8.5vw,40px)/1.05 var(--display);letter-spacing:0;text-wrap:balance}
 .gy-dots{display:flex;gap:8px;margin:2px 0}
 .gy-dots i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.3);transition:all .3s}
 .gy-dots i.on{background:#F2994A;border-color:#F2994A;animation:gyPop .4s cubic-bezier(.3,1.6,.5,1)}
@@ -1027,7 +1027,7 @@ a.cell{text-decoration:none}
 .gy-ring .fg{stroke:#F2994A;stroke-dasharray:1000;transition:stroke-dashoffset .5s linear}
 .gy-tm.work .fg{stroke:#FF6B4A}
 .gy-tm.over .fg{stroke:#4CD38A}
-.gy-big{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(56px,17vw,76px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.gy-big{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(56px,17vw,76px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:0}
 .gy-tm.prep .gy-big{font-size:clamp(80px,24vw,110px);color:#FFD08A}
 .gy-tm.over .gy-big{color:#4CD38A;animation:gyPop .5s cubic-bezier(.3,1.6,.5,1)}
 .gy-tl{font:800 24px var(--display)}
@@ -1075,7 +1075,7 @@ a.cell{text-decoration:none}
 .dy-rings .fg{stroke-dasharray:100;stroke-dashoffset:var(--v);animation:dyRing 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes dyRing{from{stroke-dashoffset:100}}
 .dy-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.dy-c b{font:800 30px var(--display);letter-spacing:-.02em}
+.dy-c b{font:800 30px var(--display);letter-spacing:0}
 .dy-c b small{font-size:17px;color:var(--label2);font-weight:700}
 .dy-c span{font:600 12px var(--font);color:var(--label2);margin-top:3px}
 .dy-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -1107,7 +1107,7 @@ a.cell{text-decoration:none}
 .dy-plus{background:color-mix(in srgb,var(--c) 25%,transparent);color:var(--c)}
 .dy-ok svg,.dy-plus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .dy-tt{font:700 18px/1.15 var(--display)}
-.dy-v{font:800 26px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dy-v{font:800 26px/1.05 var(--display);letter-spacing:0;font-variant-numeric:tabular-nums}
 .dy-v small{font:600 13px var(--font);color:var(--label2);letter-spacing:0}
 .dy-go{font:700 15px var(--font);color:var(--c);filter:brightness(.85)}
 .dy-sub{font:500 13px/1.3 var(--font);color:var(--label2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1120,10 +1120,10 @@ a.cell{text-decoration:none}
    ====================================================================== */
 :root{--ac:var(--area,var(--tint))}
 /* titres */
-html:root h1{font-weight:800;letter-spacing:-.025em}
+html:root h1{font-weight:800;letter-spacing:0}
 html:root .lt h1,html:root #area .a-head h1{font-size:36px;line-height:1.05}
 html:root .lt .eyebrow,html:root #area .a-head .l2{color:var(--ac);text-transform:none;letter-spacing:0;font-weight:700;font-size:14px}
-html:root .sec-h{font:800 20px/1.2 var(--display);letter-spacing:-.015em;text-transform:none;color:var(--label);padding:4px 6px 4px}
+html:root .sec-h{font:800 20px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--label);padding:4px 6px 4px}
 html:root :root.tinted main .sec-h{color:#fff}
 html:root .sec-h .link{font:600 15px var(--font);letter-spacing:0}
 html:root .sec-f{padding:2px 8px}
@@ -1146,7 +1146,7 @@ html:root .group.tiles>.cell.link{color:var(--ac);font-weight:650}
 html:root .pill{padding:4px 10px;font-weight:700}
 /* compteurs ronds : anneau à la couleur de la section */
 html:root:root .kpis.tilesrow>div{background:color-mix(in srgb,var(--ac) 10%,var(--card));border:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 22%,transparent),0 6px 18px rgba(0,0,0,.07)}
-html:root .kpis.tilesrow .v{font:800 19px var(--display);letter-spacing:-.02em}
+html:root .kpis.tilesrow .v{font:800 19px var(--display);letter-spacing:0}
 html:root .kpis.tilesrow>div.ringed::after{background:conic-gradient(var(--ac) var(--p),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
 /* segments et notes 1-5 : pastilles pleines à la couleur de la section */
 html:root .seg{border-radius:999px;padding:3px;background:color-mix(in srgb,var(--ac) 9%,var(--fill))}
@@ -1163,7 +1163,7 @@ html:root .numbox button{color:var(--ac);font-weight:700}
 /* ===== fiches de saisie ===== */
 html:root .sheet{border-radius:26px 26px 0 0;background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),var(--bg)}
 html:root .sheet-h{position:relative;padding:4px 8px 10px}
-html:root .sheet-h h2{font:800 19px var(--display);letter-spacing:-.01em}
+html:root .sheet-h h2{font:800 19px var(--display);letter-spacing:0}
 html:root .sheet-h .navbtn{color:var(--ac)}
 html:root .sheet-h .navbtn.strong{background:var(--ac);color:#fff;border-radius:999px;min-height:34px;padding:5px 14px;margin:4px 0;font-size:16px;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 40%,transparent)}
 .sheet.has-fp .sheet-h::before,.sheet.has-fp .sheet-h::after{content:"";position:absolute;left:18px;bottom:0;height:5px;border-radius:3px}
@@ -1177,7 +1177,7 @@ html:root .sheet-b .group>.cell+.cell::before{display:none}
 html:root .sheet-b .cell.field{min-height:58px}
 html:root .sheet-b .cell.field>span:first-child{font-weight:600}
 html:root .sheet-b .cell.field input,html:root .sheet-b .cell.field select{font:600 17px var(--font);color:var(--label)}
-html:root .sheet-b .cell.field input[inputmode=decimal],html:root .sheet-b .cell.field input[inputmode=numeric]{font:800 23px var(--display);letter-spacing:-.01em;color:var(--ac)}
+html:root .sheet-b .cell.field input[inputmode=decimal],html:root .sheet-b .cell.field input[inputmode=numeric]{font:800 23px var(--display);letter-spacing:0;color:var(--ac)}
 html:root .sheet-b .cell.field input::placeholder{color:var(--label3);font-weight:600}
 html:root .sheet-b .cell:focus-within{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 html:root .sheet-b .cell.filled{background:color-mix(in srgb,var(--ac) 13%,var(--card));border-color:color-mix(in srgb,var(--ac) 30%,transparent)}
@@ -1194,7 +1194,7 @@ html:root .asheet .cell{color:var(--ac);font-weight:600}
 #home .h-date{color:#2B3FC4;font-weight:700;display:block}#home .h-date::first-letter{text-transform:uppercase}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #home .h-date{color:#8E9BF0}}
 :root[data-theme="dark"] #home .h-date{color:#8E9BF0}
-#home .h-name{font-size:38px;font-weight:800;letter-spacing:-.03em}
+#home .h-name{font-size:38px;font-weight:800;letter-spacing:0}
 #hPulse{margin-top:18px}
 .hz-hero{display:flex;align-items:center;gap:16px}
 .hz-rings{width:min(42vw,170px)}
@@ -1210,7 +1210,7 @@ html:root .asheet .cell{color:var(--ac);font-weight:600}
 .hz-i{width:38px;height:38px;border-radius:12px;background:var(--c);display:grid;place-items:center;margin-bottom:8px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent)}
 .hz-i svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hz-n{font:700 14px var(--font);color:var(--c);filter:saturate(1.1)}
-.hz-b{font:800 26px/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hz-b{font:800 26px/1.1 var(--display);letter-spacing:0;font-variant-numeric:tabular-nums}
 .hz-l{font:500 13px/1.3 var(--font);color:var(--h-2)}
 .hz-bar{position:absolute;left:14px;right:14px;bottom:8px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden}
 .hz-bar i{display:block;height:100%;width:var(--p);background:var(--c);border-radius:2px;animation:hzBar 1.1s .2s cubic-bezier(.2,.8,.2,1) both}
@@ -1221,7 +1221,7 @@ html:root .asheet .cell{color:var(--ac);font-weight:600}
 #home .h-coach .hc-txt span{color:rgba(255,255,255,.85)!important}
 #home .h-coach .hc-txt b{font-size:18px}
 /* agenda : une carte par élément, teintée de la couleur de sa section */
-#agenda .sec-h{font:800 20px var(--display);letter-spacing:-.015em;color:inherit;text-transform:none;padding:0 4px 4px}
+#agenda .sec-h{font:800 20px var(--display);letter-spacing:0;color:inherit;text-transform:none;padding:0 4px 4px}
 #agenda .group{background:transparent;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:8px}
 #agenda .cell.ag{background:color-mix(in srgb,var(--c) 9%,var(--h-card));border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent);animation:dyIn .45s cubic-bezier(.2,.9,.3,1) both}
 #agenda .cell.ag+.cell.ag::before{display:none}
@@ -1231,7 +1231,7 @@ html:root .asheet .cell{color:var(--ac);font-weight:600}
 #agenda .cal-sw{border-radius:999px}
 @media (prefers-reduced-motion: reduce){.hz-t,.hz-bar i,#agenda .cell.ag{animation:none}}
 
-.hz-pct{font:800 44px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.hz-pct small{font-size:22px;color:var(--h-2)}
+.hz-pct{font:800 44px/1 var(--display);letter-spacing:0;font-variant-numeric:tabular-nums}.hz-pct small{font-size:22px;color:var(--h-2)}
 .hz-side .dy-msg{font-size:17px}
 
 /* ===== En-tête vivant des sections ===== */
@@ -1244,10 +1244,10 @@ button.ah-ring{cursor:pointer}button.ah-ring:active{transform:scale(.95)}
 .ah-ring .fg{stroke:var(--ac);stroke-dasharray:100;stroke-dashoffset:var(--v);animation:dyRing 1.1s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 50%,transparent))}
 .ah-ring.warn .fg{stroke:var(--orange)}
 .ah-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center}
-.ah-c b{font:800 26px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ah-c b{font:800 26px var(--display);letter-spacing:0;font-variant-numeric:tabular-nums;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ah-c span{font:600 12px var(--font);color:var(--label2);margin-top:4px}
 .ah-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
-.ah-msg{margin:0;font:800 19px/1.2 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.ah-msg{margin:0;font:800 19px/1.2 var(--display);letter-spacing:0;text-wrap:balance}
 .ah-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ah-chip{display:inline-flex;align-items:baseline;gap:5px;padding:6px 11px;border-radius:999px;font:600 13px var(--font);color:var(--label2);background:color-mix(in srgb,var(--ac) 12%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 20%,transparent);animation:dyIn .45s cubic-bezier(.2,.9,.3,1) both}
 .ah-chip:nth-child(2){animation-delay:60ms}.ah-chip:nth-child(3){animation-delay:120ms}
@@ -1593,7 +1593,7 @@ a.cell{color:inherit;text-decoration:none}
 html:root .asheet .cell.danger{color:var(--red)}
 
 /* Brief 5 : espaces entre les mots un peu plus généreuses (retour : « Monday21 December » trop serré) */
-html:root body,html:root body *{word-spacing:.1em}
+html:root body,html:root body *{word-spacing:.16em}
 </style>
 
 </head><body>

@@ -21,7 +21,7 @@
   --shadow:0 8px 30px rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);margin:0;touch-action:manipulation;letter-spacing:-.01em}
+body{background:var(--bg);color:var(--label);font:17px/1.35 var(--font);margin:0;touch-action:manipulation;letter-spacing:0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
