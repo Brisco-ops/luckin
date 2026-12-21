@@ -1976,5 +1976,12 @@
 "＋ Ajouter un objectif ·": "＋ Add a goal ·",
 "🍽️ Aujourd’hui": "🍽️ Today",
 "🔥 Encouragement envoyé à": "🔥 Cheer sent to",
-"modèle à adapter": "template to adapt"
+"modèle à adapter": "template to adapt",
+"suivis": "tracked",
+"soir": "evening",
+"dimanche": "Sunday",
+"exercices": "exercises",
+"suggéré aujourd’hui": "suggested today",
+"Chaque point = une pesée du matin (kg). La ligne = ta moyenne sur 7 jours, plus fiable que la pesée du jour.": "Each dot = a morning weigh-in (kg). The line = your 7-day average, more reliable than the day’s weigh-in.",
+"# objectifs en cours au plus : termine ou arrête-en un pour en ajouter un nouveau. Tes fiches et ton tableau de bord suivent tes indicateurs.": "# goals in progress at most: finish or stop one to add a new one. Your forms and dashboard follow your indicators."
 }

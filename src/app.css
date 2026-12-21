@@ -1375,3 +1375,6 @@ a.cell{color:inherit;text-decoration:none}
 .cal-leg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 4px 0 42px;font-size:11px;color:var(--label2)}
 .cal-leg span{display:inline-flex;align-items:center;gap:4px}.cal-leg em{font-style:normal}
 .cal-leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* Brief 4 : bouton dangereux d'une feuille d'actions (« Tout effacer ») en rouge */
+html:root .asheet .cell.danger{color:var(--red)}
