@@ -46,7 +46,7 @@ const EN=new Map(Object.entries({
  // bienvenue
  'Bienvenue':'Welcome','Commencer':'Get started','Suivant':'Next','Retour':'Back','Passer':'Skip','C’est parti':'Let’s go','Annuler':'Cancel','Enregistrer':'Save',
  'Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option, avec ta propre clé Anthropic (payante, environ 1 centime par question).':'Luck’In helps you run your life, area by area: your fitness, your career, your tasks, your money and what you learn. An AI coach can support you as an option, with your own Anthropic key (paid, about 1 cent per question).',
- 'Qui es-tu ?':'Who are you?','Pour personnaliser l’app et les conseils de ton coach.':'To personalise the app and your coach’s advice.','Prénom':'First name','Nom':'Last name','Sexe':'Gender','Date de naissance':'Date of birth','Ne pas préciser':'Prefer not to say','Femme':'Woman','Homme':'Man','Autre':'Other','Ton prénom':'Your first name','Ton nom':'Your last name',
+ 'Qui es-tu ?':'Who are you?','Pour personnaliser l’app et les conseils de ton coach.':'To personalise the app and your coach’s advice.','Prénom':'First name','Nom':'Name','Nom de famille':'Last name','Sexe':'Gender','Date de naissance':'Date of birth','Ne pas préciser':'Prefer not to say','Femme':'Woman','Homme':'Man','Autre':'Other','Ton prénom':'Your first name','Ton nom':'Your last name',
  'Seul ton prénom est obligatoire. Ton nom et ta date de naissance ne sont jamais montrés à tes amis ; l’âge et le sexe aident les conseils de Forme.':'Your last name and date of birth are never shown to your friends.','Indique ton prénom.':'Enter your first name.','Indique ton nom.':'Enter your last name.','Choisis au moins un domaine.':'Choose at least one area.',
  'Ce qui t’intéresse':'What interests you','Choisis les domaines à suivre. Tu pourras en ajouter ou en retirer à tout moment dans Réglages.':'Choose the areas to track. You can add or remove some at any time in Settings.','Ce que tu veux suivre':'What you want to track',
  'Ta phrase fétiche':'Your motto','Une phrase qui te motive : elle s’affichera chaque jour sur ton accueil. Facultatif.':'A sentence that motivates you: it will show every day on your home screen. Optional.','Auteur':'Author','Facultatif':'Optional','Facultatif : elle s’affichera sur ton accueil':'Optional: it will show on your home screen',
@@ -227,8 +227,10 @@ const favBtn=(k,id,name)=>`<button type="button" class="fav-b${favOn(k,id)?' on'
 const ACT_RUN=new Set(['course','trail','tapis','athle']);
 /* activités récentes (les 6 dernières différentes) */
 const actRecent=()=>[...new Set(db.workouts.filter(w=>w.kind==='cardio').slice().reverse().map(actIdOf))].filter(actOf).slice(0,6);
+const EX_NAMES=[['Développé couché','Bench press'],['Rowing barre','Barbell row'],['Développé militaire haltères','Dumbbell shoulder press'],['Gainage planche','Plank'],['Soulevé de terre roumain','Romanian deadlift'],['Tractions','Pull-ups'],['Développé incliné haltères','Incline dumbbell press'],['Fentes bulgares','Bulgarian split squats'],['Curl + extension triceps','Curl + triceps extension'],['10 / jambe','10 / leg']];
+const exName=fr=>LANG==='en'?(EX_NAMES.find(x=>x[0]===fr)||[0,fr])[1]:fr;
 function seedTemplates(){
-  const ex=(name,sets,reps,rest)=>({name,sets,reps,rest});
+  const ex=(name,sets,reps,rest)=>({name:exName(name),sets,reps:exName(reps),rest});
   return [
    {id:uid(),example:true,name:'Full body A',exercises:[ex('Squat',4,'6-8',40),ex('Développé couché',4,'6-8',40),ex('Rowing barre',3,'8-10',40),ex('Développé militaire haltères',3,'8-10',40),ex('Gainage planche',3,'45 s',40)]},
    {id:uid(),example:true,name:'Full body B',exercises:[ex('Soulevé de terre roumain',3,'8',40),ex('Tractions',4,'max',40),ex('Développé incliné haltères',3,'10',40),ex('Fentes bulgares',3,'10 / jambe',40),ex('Curl + extension triceps',3,'12',40)]}];
@@ -280,6 +282,8 @@ if(db.settings.coachMode==null){db.settings.coachMode=/haiku/.test(db.settings.m
 if(db.settings.strictFrom==null){db.settings.strictFrom=TODAY();writeLocal()}
 if(!db.settings.autoFix){db.settings.autoTimer=true;db.settings.autoFix=1;if(db.settings.restBetween==null)db.settings.restBetween=0;writeLocal()}
 if(!db.notes){db.notes=[];writeLocal()}
+/* programmes d'exemple non modifiés : noms d'exercices dans la langue de l'app (dans les deux sens) */
+{let ch=0;(db.templates||[]).filter(t=>t.example).forEach(t=>(t.exercises||[]).forEach(e=>{EX_NAMES.forEach(([f,en])=>{const from=LANG==='en'?f:en,to=LANG==='en'?en:f;if(e.name===from){e.name=to;ch=1}if(e.reps===from){e.reps=to;ch=1}})}));if(ch)writeLocal()}
 if(!db.fin){db.fin={tx:[],plans:[],goals:[],inv:[],budget:null};writeLocal()}
 if(db.settings.career==null||!db.jobs||!db.events||!db.contacts){if(db.settings.career==null)db.settings.career={goal:5,relance:7};if(!db.jobs)db.jobs=[];if(!db.events)db.events=[];if(!db.contacts)db.contacts=[];writeLocal()}
 if(!db.settings.muscleFix){db.settings.muscleUnit='kg';db.settings.muscleFix=1;save()}
@@ -759,7 +763,7 @@ function vStats(){
   const exn=S.ex&&names.includes(S.ex)?S.ex:names[0];
   const prog=exn?db.workouts.filter(w=>w.end&&w.kind==='muscu').map(w=>{const e=w.exercises.find(x=>x.name===exn);if(!e||!e.logged.length)return null;return {d:w.date,v:Math.max(...e.logged.map(x=>e1rm(x.load,x.reps)||0))}}).filter(x=>x&&x.v):[];
   // bloating by source
-  const meals30=Object.keys(db.days).filter(d=>d>addDays(t,-30)).flatMap(d=>db.days[d].meals);
+  const meals30=Object.keys(db.days).filter(d=>d>addDays(t,-30)).flatMap(d=>db.days[d].meals||[]);
   const withB=meals30.filter(m=>m.bloat&&m.bloat.score!=null);
   const bySrc=SOURCES.map(([k,l])=>{const a=withB.filter(m=>m.source===k);return [l,a.length,avg(a.map(m=>m.bloat.score)),avg(a.map(m=>m.bloat.dist||0))]}).filter(x=>x[1]);
   const bySpeed=[['rapide','Repas rapide'],['pose','Repas posé']].map(([k,l])=>{const a=withB.filter(m=>m.speed===k);return [l,a.length,avg(a.map(m=>m.bloat.score)),avg(a.map(m=>m.bloat.dist||0))]}).filter(x=>x[1]);
@@ -1150,7 +1154,7 @@ const textOf=j=>(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('
 /* historique par coach (le coach Forme garde l'historique d'origine) */
 const chats={};
 /* coach : facultatif, explication de la clé (où la créer, combien ça coûte) */
-const KEYHELP=()=>`<div class="key-help"><b>Facultatif</b> : tout le reste de l’app marche sans coach.<ol><li>Crée un compte sur <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</li><li>Ajoute un peu de crédit (5 € suffisent pour des semaines).</li><li>Dans « API Keys », crée une clé et colle-la ici.</li></ol>Compte environ 1 centime par question. Tu peux fixer une limite de dépense sur le site.</div>`;
+const KEYHELP=()=>`<div class="key-help"><b>${T('Facultatif','Optional')}</b>${T(' : tout le reste de l’app marche sans coach.',': everything else in the app works without a coach.')}<ol><li>Crée un compte sur <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</li><li>Ajoute un peu de crédit (5 € suffisent pour des semaines).</li><li>Dans « API Keys », crée une clé et colle-la ici.</li></ol>Compte environ 1 centime par question. Tu peux fixer une limite de dépense sur le site.</div>`;
 function chatOf(d){if(d==='forme')return chat;if(!chats[d]){try{chats[d]=JSON.parse(localStorage.getItem(CK+':'+d)||'[]')}catch(e){chats[d]=[]}}return chats[d]}
 function saveChatOf(d){if(d==='forme')return saveChat();try{localStorage.setItem(CK+':'+d,JSON.stringify(chats[d].slice(-40)))}catch(e){}}
 const CC={busy:false,dom:null,live:'',status:'',ctl:null};
@@ -3684,7 +3688,7 @@ function paintWelcome(dir){const g=$('#gate'),{step,d}=S.ob;g.hidden=false;g.dat
    ()=>`<div class="ob-hero"><div class="g-logo" aria-label="Luck’In">${LOGO}</div><h1 class="g-h ob-c">Bienvenue</h1><p class="g-sub">Luck’In t’aide à piloter ta vie, domaine par domaine : ta forme, ta carrière, tes tâches, tes finances et ce que tu apprends. Un coach IA peut t’accompagner en option, avec ta propre clé Anthropic (payante, environ 1 centime par question).</p></div>${nav('Commencer')}${sb&&!A.user?'<button type="button" class="g-link" data-act="gateOpen">J’ai déjà un compte · Me connecter</button>':''}`,
    ()=>`<h1 class="g-h">Qui es-tu ?</h1><p class="g-sub left">Pour personnaliser l’app et les conseils de ton coach.</p>
      ${sec('',`<label class="cell field" for="ob_name"><span>Prénom</span><input id="ob_name" value="${esc(d.name)}" autocomplete="given-name" placeholder="Ton prénom"></label>
-       <label class="cell field" for="ob_last"><span>Nom</span><input id="ob_last" value="${esc(d.last)}" autocomplete="family-name" placeholder="Facultatif"></label>
+       <label class="cell field" for="ob_last"><span>Nom de famille</span><input id="ob_last" value="${esc(d.last)}" autocomplete="family-name" placeholder="Facultatif"></label>
        <label class="cell field" for="ob_sex"><span>Sexe</span><select id="ob_sex">${[['','Ne pas préciser'],['f','Femme'],['h','Homme'],['x','Autre']].map(([k,l])=>`<option value="${k}" ${k===d.sex?'selected':''}>${l}</option>`).join('')}</select></label>
        <label class="cell field" for="ob_birth"><span>Date de naissance <small class="l2">facultatif</small></span><input id="ob_birth" type="date" value="${d.birth}"></label>`,'Seul ton prénom est obligatoire. Ton nom et ta date de naissance ne sont jamais montrés à tes amis ; l’âge et le sexe aident les conseils de Forme.')}${nav('Suivant')}`,
    ()=>`<h1 class="g-h">Ce qui t’intéresse</h1><p class="g-sub left">Choisis les domaines à suivre. Tu pourras en ajouter ou en retirer à tout moment dans Réglages.</p>
@@ -3719,7 +3723,7 @@ function showOnboard(){const s=st(),g=$('#gate');g.hidden=false;g.dataset.mode='
   g.innerHTML=`<div class="g-in"><h1 class="g-h">${s.onboarded?'Mon profil':'Bienvenue'}</h1><p class="g-sub left">${s.onboarded?'Modifie ce que tu veux : identité, phrase, sections suivies, objectif.':'Luck’In t’aide à piloter ta vie, domaine par domaine. Choisis ce que tu veux suivre : tu pourras changer à tout moment dans Réglages.'}</p>
   <form data-form="onboard" novalidate>
    ${sec('Toi',`<label class="cell field" for="ob_name"><span>Prénom</span><input id="ob_name" name="ob_name" value="${esc(s.name)}" autocomplete="given-name" placeholder="Ton prénom"></label>
-     <label class="cell field" for="ob_last"><span>Nom</span><input id="ob_last" name="ob_last" value="${esc(s.lastName||'')}" autocomplete="family-name" placeholder="Ton nom"></label>
+     <label class="cell field" for="ob_last"><span>Nom de famille</span><input id="ob_last" name="ob_last" value="${esc(s.lastName||'')}" autocomplete="family-name" placeholder="Ton nom"></label>
      <label class="cell field" for="ob_sex"><span>Sexe</span><select id="ob_sex" name="ob_sex">${[['','Ne pas préciser'],['f','Femme'],['h','Homme'],['x','Autre']].map(([k,l])=>`<option value="${k}" ${k===(s.sex||'')?'selected':''}>${l}</option>`).join('')}</select></label>
      <label class="cell field" for="ob_birth"><span>Date de naissance <small class="l2">facultatif</small></span><input id="ob_birth" name="ob_birth" type="date" value="${s.birth||''}"></label>`)}
    ${sec('Ta phrase fétiche',`<div class="cell"><textarea name="ob_motto" rows="2" placeholder="Facultatif : elle s’affichera sur ton accueil">${esc(s.motto?.text||'')}</textarea></div><label class="cell field" for="ob_mauth"><span>Auteur</span><input id="ob_mauth" name="ob_mauth" value="${esc(s.motto?.author||'')}" placeholder="Facultatif" autocomplete="off"></label>`)}
