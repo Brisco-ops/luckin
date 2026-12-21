@@ -237,7 +237,7 @@ main{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 .group.tiles>.cell.tap:active{transform:scale(.985)}
 /* Typographie façon Instagram (Instagram Sans n'est pas distribuée : Plus Jakarta Sans en est la plus proche en libre) */
 :root{--font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--display:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
-body{letter-spacing:-.005em}
+body{letter-spacing:0}
 h1{font-weight:800;letter-spacing:-.02em}
 .sec-h{font-weight:700;letter-spacing:.04em}
 

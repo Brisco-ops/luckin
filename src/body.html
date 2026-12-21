@@ -3843,10 +3843,12 @@ const capQ=()=>{try{const q=JSON.parse(localStorage.getItem(CAPK)||'[]');return 
 const capSet=q=>{try{q.length?localStorage.setItem(CAPK,JSON.stringify(q.slice(-50))):localStorage.removeItem(CAPK)}catch(e){}};
 const capUrlIn=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"')]+/i);return m?m[0].replace(/[.,;:!?]+$/,''):''};
 function capNorm(u){u=String(u||'').trim();if(!u)return '';try{const x=new URL(/^https?:\/\//i.test(u)?u:'https://'+u);[...x.searchParams.keys()].filter(k=>/^(utm_.*|igsh|igshid|fbclid|si|ref|ref_src)$/i.test(k)).forEach(k=>x.searchParams.delete(k));x.hash='';return (x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')+x.search).toLowerCase()}catch(e){return u.toLowerCase()}}
-function capAdd(c){const url=safeUrl(String(c.url||capUrlIn(c.text)||'').trim()||'').replace(/^https:\/\/$/,''),title=String(c.title||'').trim().slice(0,300),text=String(c.text||'').trim().slice(0,8000);
+const capClean=u=>{try{const x=new URL(u);[...x.searchParams.keys()].filter(k=>/^(utm_.*|igsh|igshid|fbclid|ref_src)$/i.test(k)).forEach(k=>x.searchParams.delete(k));return x.toString()}catch(e){return u}};
+function capAdd(c){const url=capClean(safeUrl(String(c.url||capUrlIn(c.text)||'').trim()||'').replace(/^https:\/\/$/,'')),title=String(c.title||'').trim().slice(0,300),text=String(c.text||'').trim().slice(0,8000);
   if(!url&&!title&&!text)return false;const q=capQ();q.push({url,title,text,at:Date.now()});capSet(q);return true}
 {const sp=new URLSearchParams(location.search);if(sp.has('capture')||sp.has('url')||sp.has('title')&&sp.has('text')){
-  capAdd({url:sp.get('capture')||sp.get('url')||'',title:sp.get('title')||'',text:sp.get('text')||''});try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+  capAdd({url:sp.get('capture')||sp.get('url')||'',title:sp.get('title')||'',text:sp.get('text')||''});try{history.replaceState(null,'',location.pathname)}catch(e){}
+  setTimeout(()=>{if(capQ().length)hud(T('Capture gardée : elle sera enregistrée après la connexion ou la bienvenue','Capture kept: it will be saved after you sign in or finish the welcome'))},2600)}}
 function capFlush(){const q=capQ();if(!q.length||!capReady||!$('#gate').hidden||!st().onboarded)return;
   let added=0,dup=0;const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
   q.forEach(c=>{const key=capNorm(c.url)||('t:'+brNorm((c.text||c.title).slice(0,200)));
@@ -3854,20 +3856,20 @@ function capFlush(){const q=capQ();if(!q.length||!capReady||!$('#gate').hidden||
     let base=(c.title||'').replace(/\s+/g,' ').trim()||(c.text||'').split('\n').map(x=>x.trim()).find(Boolean)?.slice(0,80)||host(c.url)||T('Capture','Capture'),t=base,k=2;
     while(notes().some(n=>brNorm(n.title)===brNorm(t)))t=base+' ('+k++ +')';
     const d=new Date(c.at||Date.now()),body=[c.text&&c.text!==c.title?c.text:'',c.url?T('Source : ','Source: ')+c.url:'',T('Capturé le ','Captured on ')+d.toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join('\n\n');
-    notes().push({id:uid(),created:Date.now(),updated:Date.now(),title:t,body,tags:['à trier'],media:[],links:c.url?[{url:c.url,title:host(c.url)}]:[],cap:key,capAt:c.at||Date.now()});added++});
+    notes().push({id:uid(),created:Date.now(),updated:Date.now(),title:t,body,tags:[T('à trier','to sort')],media:[],links:c.url?[{url:c.url,title:host(c.url)}]:[],cap:key,capAt:c.at||Date.now()});added++});
   capSet([]);if(added)save();
-  hud(added?(added>1?T(added+' captures enregistrées dans Savoir · À trier',added+' captures saved in Savoir · To sort'):T('Enregistré dans Savoir · À trier','Saved in Savoir · To sort'))+(areaOn('savoir')?'':T(' (section désactivée dans Réglages)',' (area turned off in Settings)')):dup?T('Déjà dans Savoir','Already in Savoir'):'');
+  hud(added?(added>1?T(added+' captures enregistrées dans Savoir · À trier',added+' captures saved in Knowledge · To sort'):T('Enregistré dans Savoir · À trier','Saved in Knowledge · To sort'))+(areaOn('savoir')?'':T(' (section désactivée dans Réglages)',' (area turned off in Settings)')):dup?T('Déjà dans Savoir','Already in Knowledge'):'');
   if(added){try{refreshAll()}catch(e){}}}
 setInterval(capFlush,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')capFlush()});
 async function capPaste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){hud(T('Autorise le collage, ou copie d’abord un lien','Allow pasting, or copy a link first'));return}
   if(!capAdd({text:t})){hud(T('Rien à capturer dans le presse-papiers','Nothing to capture in the clipboard'));return}capFlush();if(capQ().length)hud(T('Capture gardée : elle sera enregistrée dès que l’app est prête','Capture kept: it will be saved as soon as the app is ready'))}
-function capHelp(){sheet(T('Envoyer vers Savoir depuis une autre app','Send to Savoir from another app'),sec('',`<div class="cell"><span class="body fin-info-t">${T(`Android : une fois Luck’In installée, elle apparaît dans le menu Partager. Choisis-la, la note arrive dans Savoir, étiquette « à trier ».
+function capHelp(){sheet(T('Envoyer vers Savoir depuis une autre app','Send to Knowledge from another app'),sec('',`<div class="cell"><span class="body fin-info-t">${T(`Android : une fois Luck’In installée, elle apparaît dans le menu Partager. Choisis-la, la note arrive dans Savoir, étiquette « à trier ».
 
 iPhone : crée une fois un raccourci (app Raccourcis) nommé « Envoyer à Luck’In », affiché dans la feuille de partage (liens et texte acceptés). Ajoute l’action « Ouvrir les URL » avec l’adresse ${location.origin}${location.pathname}?capture= suivie de l’entrée du raccourci, puis &title= et le titre si tu veux.
 
 Si le raccourci s’ouvre dans Safari et non dans l’app installée, utilise la variante : ajoute « Copier dans le presse-papiers » à la place, puis ouvre Luck’In et touche « Capturer le presse-papiers » ci-dessous.
 
-Un même lien n’est jamais enregistré deux fois, et une capture faite sans être connecté attend ta connexion.`,`Android: once Luck’In is installed, it appears in the Share menu. Pick it and the note lands in Savoir, tagged “à trier”.
+Un même lien n’est jamais enregistré deux fois, et une capture faite sans être connecté attend ta connexion.`,`Android: once Luck’In is installed, it appears in the Share menu. Pick it and the note lands in Knowledge, tagged “to sort”.
 
 iPhone: create a shortcut once (Shortcuts app) named “Send to Luck’In”, shown in the share sheet (links and text accepted). Add the “Open URLs” action with the address ${location.origin}${location.pathname}?capture= followed by the shortcut input, then &title= and the title if you like.
 
