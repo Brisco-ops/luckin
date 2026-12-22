@@ -4999,7 +4999,7 @@ function pulseData(){const t=TODAY(),out=[],A0=Object.fromEntries(AREAS.map(a=>[
   if(areaOn('finances')){const F=fin(),mk=monthKey(t),b=budgetOf(mk),sp=sum((F.tx||[]).filter(x=>monthKey(x.date)===mk&&spend(x)).map(x=>x.amount));
     out.push(b?{id:'finances',p:clamp(1-sp/b),big:eurK(b-sp),lab:b-sp>=0?'reste ce mois':'au-delà du budget'}:{id:'finances',p:0,big:eurK(sp),lab:'dépensés ce mois'})}
   if(areaOn('savoir')){const r=st().reading;if(r?.on){const d=readDone(t);out.push({id:'savoir',p:d?1:0,big:d?'✓':(r.min||10)+' min',lab:d?T('lecture faite','reading done'):esc(rdLabel(r))+T(' à faire',' to do')})}
-    else{const n=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length;out.push({id:'savoir',p:clamp(n/3),big:String(n),lab:'note'+(n>1?'s':'')+' cette semaine'})}}
+    else{const n=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length;out.push({id:'savoir',p:clamp(n/3),big:String(n),lab:LANG==='en'?'note'+(n===1?'':'s')+' this week':'note'+(n>1?'s':'')+' cette semaine'})}}
   out.forEach(x=>{const a=A0[x.id];x.c=a.color;x.name=a.short||a.name});return out}
 const PULSE_WHY={forme:'part des rituels du jour remplis (réveil, repas, séance, soir…)',taches:'tâches faites aujourd’hui sur celles prévues jusqu’à aujourd’hui',carriere:'candidatures de la semaine sur ton objectif',finances:'part du budget du mois qu’il te reste',savoir:'lecture du jour faite, ou notes de la semaine sur 3'};
 const pulseWhy=(P,avg)=>`C’est la moyenne de tes sections suivies (${avg} %). `+P.map(x=>`${x.name} : ${Math.round(x.p*100)} % (${PULSE_WHY[x.id]||''})`).join(' · ')+'.'+(areaOn('forme')?' La flamme compte les jours de suite où tes rituels Forme sont faits ; un jour manqué par semaine ne casse pas la série.':'');
