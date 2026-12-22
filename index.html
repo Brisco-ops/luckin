@@ -3979,7 +3979,7 @@ const TCST=[['identifie','Identifié'],['contact_trouve','Contact trouvé'],['me
 const tcSplit=n=>{const m=/^Contact\s*:\s*(.*)\n?/.exec(n||'');return m?{contact:m[1].trim(),notes:(n||'').slice(m[0].length)}:{contact:'',notes:n||''}};
 const tcJoin=(c,n)=>(c?'Contact : '+c+(n?'\n':''):'')+n;
 async function tcLoad(){if(!sb||!A.user||!navigator.onLine||S.tcBusy)return;S.tcBusy=true;S.tcT=Date.now();
-  try{const r=await sb.from('career_target_accounts').select('*').is('deleted_at',null).order('company',{ascending:true}).limit(1000);
+  try{const r=await crAll('career_target_accounts',1);if(r.data)r.data.sort((x,y)=>(x.company||'').localeCompare(y.company||''));
     if(!r.error){const same=JSON.stringify(r.data||[])===JSON.stringify(S.tc||[]);S.tc=r.data||[];S.tcErr=false;if(!same&&S.car==='cibles')paintCareer()}else{S.tcErr=true}}catch(e){S.tcErr=true}
   S.tcBusy=false}
 function carTargets(){if(!S.tcT||Date.now()-S.tcT>60000)tcLoad();const L=S.tc||[];
@@ -5182,9 +5182,10 @@ async function crFlush(){if(!sb||!A.user||!crOn()||CR.busy||!navigator.onLine)re
   CR.busy=false;crSave();if(!ok){clearTimeout(CR.t);CR.t=setTimeout(()=>{try{crTick()}catch(e){}},10000)}
   return ok}
 /* lecture : tout est relu (quelques dizaines de lignes) ; ce qui attend d'être envoyé n'est jamais écrasé */
+/* le serveur plafonne chaque lecture à 1000 lignes quel que soit .limit() : on lit par pages de 1000, triées par id */
+async function crAll(t,live){const out=[];for(let o=0;;o+=1000){let q=sb.from(t).select('*');if(live)q=q.is('deleted_at',null);const r=await q.order('id',{ascending:true}).range(o,o+999);if(r.error)return {data:null,error:r.error};out.push(...(r.data||[]));if((r.data||[]).length<1000)return {data:out,error:null}}}
 async function crFetchMerge(){
-  const q=t=>sb.from(t).select('*').is('deleted_at',null).limit(5000);
-  const [a,i,f,c]=await Promise.all([q('career_applications'),q('career_interviews'),q('career_followups'),q('career_contacts')]);
+  const [a,i,f,c]=await Promise.all([crAll('career_applications',1),crAll('career_interviews',1),crAll('career_followups',1),crAll('career_contacts',1)]);
   if(a.error||i.error||f.error||c.error)return false;
   return crMerge(a.data||[],i.data||[],f.data||[],c.data||[])}
 const crPull=()=>crOn()?crFetchMerge():Promise.resolve(false);
@@ -5206,7 +5207,7 @@ function crMerge(RA,RI,RF,RC){RA=RA.filter(crIsApplication);const before=canon([
   crSave();return before!==canon([CR.jobs,CR.contacts])}
 /* reprise d'anciennes données (ancien journal) : ajoute ce qui est nouveau, met à jour ce qui a changé seulement si la ligne n'a pas bougé depuis la référence, sinon garde la ligne et range la version reçue dans career_backup */
 async function crImport(L,C,base,me){L=L||[];C=C||[];base=base||{jobs:[],contacts:[]};const out={added:0,updated:0,deleted:0,conflict:0,ids:new Set()},now=new Date().toISOString();
-  const [ra,rc,ri,rf]=await Promise.all([sb.from('career_applications').select('*').limit(5000),sb.from('career_contacts').select('*').limit(5000),sb.from('career_interviews').select('*').is('deleted_at',null).limit(5000),sb.from('career_followups').select('*').is('deleted_at',null).limit(5000)]);
+  const [ra,rc,ri,rf]=await Promise.all([crAll('career_applications',0),crAll('career_contacts',0),crAll('career_interviews',1),crAll('career_followups',1)]);
   for(const r of [ra,rc,ri,rf])if(r.error)throw r.error;
   const find=(rows,x)=>rows.data.find(r=>r.legacy_id===String(x.id)||r.id===x.id),baseOf=(arr,x)=>arr.find(y=>String(y.id)===String(x.id));
   const kids=(r)=>[ri.data.filter(i=>i.application_id===r.id),rf.data.filter(f=>f.application_id===r.id)];
