@@ -3784,6 +3784,7 @@ document.addEventListener('submit',ev=>{
   if(f.dataset.form==='job'||f.dataset.form==='jobGoal'){jobSubmit(f,v);return}
   if(f.dataset.form==='ev'){evSubmit(f,v);return}
   if(f.dataset.form==='ct'){ctSubmit(f,v);return}
+  if(f.dataset.form==='tc'){tcSubmit(f,v);return}
   if(f.dataset.form==='todo'){todoSubmit(f,v);return}
   if(f.dataset.form==='bankImp'){bankCommit(f);return}
   if(/^fi[A-Z]/.test(f.dataset.form||'')){finSubmit(f,v);return}
@@ -3957,6 +3958,7 @@ async function jobImport(file){if(!file)return;hud('Lecture du fichier…');
   catch(e){hud('Import impossible : '+(e?.message||e))}}
 const CTABS=[['jobs','Candidatures','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/>'],
  ['contacts','Contacts','<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>'],
+ ['cibles','Comptes cibles','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9"/>'],
  ['stats','Bilan','<rect x="3" y="3" width="18" height="18" rx="5.6"/><path d="M7.6 15.2l3-3.6 2.6 2.1 3.4-4.5"/>']];
 try{S.car=localStorage.getItem(K+':car')||'jobs'}catch(e){S.car='jobs'}
 const IC_LIST='<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.2"/><circle cx="4.6" cy="12" r="1.2"/><circle cx="4.6" cy="17.5" r="1.2"/>';
@@ -3967,10 +3969,51 @@ const ctabsHTML=(T,act,cur,label)=>`<nav class="tabs ctabs" aria-label="${label}
 const repaintArea=()=>{const a=AREAS.find(x=>x.id===H.cur);if(a?.paint&&!$('#area').hidden)a.paint()};
 function paintCareer(o={}){const v=$('#area'),tab=CTABS.find(x=>x[0]===S.car)||CTABS[0];
   if(tab[0]==='coach'){v.innerHTML=`<div class="a-in cc">${zoneBar()}${coachPage('carriere',{tabs:1})}</div>${ctabsHTML(CTABS,'carTab',tab[0],'Carrière')}`;if(o.top)v.scrollTop=v.scrollHeight;return}
-  const body={jobs:carJobs,contacts:carContacts,stats:carStats}[tab[0]]();
+  const body={jobs:carJobs,contacts:carContacts,cibles:carTargets,stats:carStats}[tab[0]]();
   v.innerHTML=`<div class="a-in car">${zoneBar()}<div class="a-head"><p class="l2">Carrière</p><h1>${tab[1]}</h1></div>${tab[0]==='jobs'?guideCard('carriere'):''}${body}</div>
   ${ctabsHTML(CTABS,'carTab',tab[0],'Carrière')}`;
   if(o.top)v.scrollTop=0}
+/* Comptes cibles (candidatures spontanées, lot 8) : liste modifiable lue et écrite directement dans career_target_accounts (ajout, modification,
+   suppression = deleted_at). Le contact vit sur la première ligne des notes (« Contact : … ») : la table n'a pas de colonne contact. Aucun envoi. */
+const TCST=[['identifie','Identifié'],['contact_trouve','Contact trouvé'],['message_pret','Email prêt'],['envoye','Envoyé'],['reponse','Réponse'],['clos','Clos']];
+const tcSplit=n=>{const m=/^Contact\s*:\s*(.*)\n?/.exec(n||'');return m?{contact:m[1].trim(),notes:(n||'').slice(m[0].length)}:{contact:'',notes:n||''}};
+const tcJoin=(c,n)=>(c?'Contact : '+c+(n?'\n':''):'')+n;
+async function tcLoad(){if(!sb||!A.user||!navigator.onLine||S.tcBusy)return;S.tcBusy=true;S.tcT=Date.now();
+  try{const r=await sb.from('career_target_accounts').select('*').is('deleted_at',null).order('company',{ascending:true}).limit(1000);
+    if(!r.error){const same=JSON.stringify(r.data||[])===JSON.stringify(S.tc||[]);S.tc=r.data||[];S.tcErr=false;if(!same&&S.car==='cibles')paintCareer()}else{S.tcErr=true}}catch(e){S.tcErr=true}
+  S.tcBusy=false}
+function carTargets(){if(!S.tcT||Date.now()-S.tcT>60000)tcLoad();const L=S.tc||[];
+  const row=x=>{const t=tcSplit(x.notes),st=(TCST.find(k=>k[0]===x.approach_status)||[0,x.approach_status])[1];
+    return `<button class="cell tap" data-act="tcEdit" data-id="${x.id}"><span class="body"><span>${esc(x.company)}</span><span class="fn">${[x.family&&esc(x.family),[x.city,x.country].filter(Boolean).map(esc).join(', '),t.contact&&esc(t.contact)].filter(Boolean).join(' · ')}</span></span><span class="pill tint">${esc(st)}</span></button>`};
+  return `${finBtns([{act:'tcNew',ic:'in',l:T('Compte cible','Target account')}])}
+   ${!A.user?sec('',`<div class="cell"><span class="body fn">${T('Connecte-toi pour gérer tes comptes cibles.','Sign in to manage your target accounts.')}</span></div>`):L.length?sec(T('Comptes cibles','Target accounts')+' ('+L.length+')',L.map(row).join(''),T('Entreprises à contacter spontanément. Le pipeline prépare un email par compte (5 par jour au plus), tu l’envoies toi-même.','Companies to approach unprompted. The pipeline drafts one email per account (5 a day at most); you send it yourself.')):sec('',emptyBox(S.tcErr?T('Impossible de lire les comptes cibles pour l’instant.','Can’t read your target accounts right now.'):S.tcT&&!S.tcBusy?T('Aucun compte cible. Ajoute une entreprise à approcher.','No target account yet. Add a company to approach.'):T('Chargement…','Loading…'),S.tcErr?'':'tcNew',S.tcErr?'':T('Compte cible','Target account')))}`}
+function tcSheet(x){const isNew=!x;x=x||{company:'',family:'',country:'',city:'',careers_site:'',trigger_signal:'',signal_source_url:'',priority:'',approach_status:'identifie',notes:''};const t=tcSplit(x.notes);
+  const sel=(n,opts,cur)=>`<select name="${n}" style="font:16px var(--font);color:var(--label);background:transparent;border:0;text-align:right;max-width:60%">${opts.map(([k,l])=>`<option value="${k}" ${k===(cur||'')?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  sheet(isNew?T('Nouveau compte cible','New target account'):T('Compte cible','Target account'),`<form id="sf" data-form="tc" data-id="${x.id||''}">
+   ${sec('',`<label class="cell field" for="tcc"><span>${T('Entreprise','Company')}</span><input id="tcc" name="company" value="${esc(x.company)}" required autocomplete="off"></label>
+     <label class="cell field" for="tck"><span>Contact</span><input id="tck" name="contact" value="${esc(t.contact)}" placeholder="${T('Nom, poste (facultatif)','Name, role (optional)')}" autocomplete="off"></label>
+     <label class="cell field" for="tcl"><span>${T('Lien','Link')}</span><input id="tcl" name="careers_site" inputmode="url" autocapitalize="off" value="${esc(x.careers_site||'')}" placeholder="${T('Page carrières ou profil','Careers page or profile')}" autocomplete="off"></label>`)}
+   ${sec('',`<div class="cell field"><span>${T('Famille','Family')}</span>${sel('family',[['','—'],['A','A · Financement de projet'],['B','B · Crédit et risque'],['C','C · Finance d’entreprise']],x.family)}</div>
+     <div class="cell field"><span>${T('Statut','Status')}</span>${sel('approach_status',TCST,x.approach_status)}</div>
+     <label class="cell field" for="tcp"><span>${T('Priorité','Priority')}</span><input id="tcp" name="priority" type="number" min="1" max="99" inputmode="numeric" value="${x.priority==null?'':esc(String(x.priority))}" placeholder="1 = d’abord"></label>`)}
+   ${moreF(sec('',`<label class="cell field" for="tcy"><span>${T('Ville','City')}</span><input id="tcy" name="city" value="${esc(x.city||'')}" autocomplete="off"></label>
+     <label class="cell field" for="tcn"><span>${T('Pays','Country')}</span><input id="tcn" name="country" value="${esc(x.country||'')}" autocomplete="off"></label>
+     <label class="cell field" for="tcs"><span>${T('Signal','Signal')}</span><input id="tcs" name="trigger_signal" value="${esc(x.trigger_signal||'')}" placeholder="${T('Levée de fonds, projet gagné…','Funding, project won…')}" autocomplete="off"></label>
+     <label class="cell field" for="tcu"><span>${T('Lien du signal','Signal link')}</span><input id="tcu" name="signal_source_url" inputmode="url" autocapitalize="off" value="${esc(x.signal_source_url||'')}" placeholder="${T('Page où tu l’as lu','Page where you read it')}" autocomplete="off"></label>`)+sec(T('Notes','Notes'),`<div class="cell"><textarea name="notes" rows="6">${esc(t.notes)}</textarea></div>`),!!(x.city||x.country||x.trigger_signal||x.signal_source_url||t.notes),T('Lieu, signal, notes','Place, signal, notes'))}
+   ${isNew?'':sec('',`<button type="button" class="cell tap danger center" data-act="tcAskDel" data-id="${x.id}">${T('Supprimer le compte','Delete account')}</button>`)}
+  </form>`)}
+async function tcSubmit(f,v){if(!sb||!A.user||!navigator.onLine){hud(T('Pas de connexion','No connection'));return}
+  const url=u=>{u=(u||'').trim();return u&&!/^https?:\/\//i.test(u)?'https://'+u:u};
+  const company=(v.company||'').trim();if(!company){hud(T('Indique l’entreprise','Enter the company'));return}
+  const row={company,family:v.family||null,country:(v.country||'').trim()||null,city:(v.city||'').trim()||null,careers_site:url(v.careers_site)||null,trigger_signal:(v.trigger_signal||'').trim()||null,
+    signal_source_url:url(v.signal_source_url)||null,priority:v.priority?Math.max(1,Math.min(99,+v.priority||1)):null,approach_status:v.approach_status||'identifie',notes:tcJoin((v.contact||'').trim(),(v.notes||'').trim())||null};
+  const id=f.dataset.id;const r=id?await sb.from('career_target_accounts').update(row).eq('id',id):await sb.from('career_target_accounts').insert({...row,id:crypto.randomUUID(),user_id:A.user.id});
+  if(r.error){hud(T('Enregistrement impossible','Couldn’t save'));return}
+  S.tcT=0;closeSheet();await tcLoad();paintCareer();haptic();hud(id?T('Compte enregistré','Account saved'):T('Compte ajouté','Account added'))}
+async function tcDel(id){if(!sb||!A.user||!navigator.onLine){hud(T('Pas de connexion','No connection'));return}
+  const r=await sb.from('career_target_accounts').update({deleted_at:new Date().toISOString()}).eq('id',id);
+  if(r.error){hud(T('Suppression impossible','Couldn’t delete'));return}
+  S.tc=(S.tc||[]).filter(x=>x.id!==id);paintCareer();haptic();hud(T('Compte supprimé','Account deleted'))}
 /* Dossiers à valider (pipeline, lot 9) : lus dans career_applications (hors liste des candidatures), validés ou refusés d'un geste.
    Aucun envoi : « valide » ou « abandonnee » seulement ; chaque changement est écrit dans career_pipeline_log (agent « fabrice »). */
 async function pvLoad(){if(!sb||!A.user||!crOn()||!navigator.onLine||S.pvBusy)return;S.pvBusy=true;S.pvT=Date.now();
@@ -4145,6 +4188,10 @@ function jobAct(act,id,el){const j=jobs().find(x=>x.id===id);
    case 'jobEdit':if(j)jobSheet(j);break;
    case 'jobGoal':jobGoalSheet();break;
    case 'jobOld':S.carOld=!S.carOld;paintCareer();break;
+   case 'tcNew':tcSheet();break;
+   case 'tcEdit':{const x=(S.tc||[]).find(a=>a.id===id);if(x)tcSheet(x);break}
+   case 'tcAskDel':asheet(T('Supprimer ce compte cible ?','Delete this target account?'),[{label:T('Supprimer le compte','Delete account'),act:'tcDel',data:{id},danger:true}]);break;
+   case 'tcDel':tcDel(id);break;
    case 'pvOk':pvSet([id],'valide');break;
    case 'pvNo':pvSet([id],'abandonnee');break;
    case 'pvAll':pvSet((S.pv||[]).map(x=>x.id),'valide');break;
