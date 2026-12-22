@@ -2246,7 +2246,7 @@ const crRels=j=>[...new Set((j.relances||[]).map(d10).filter(Boolean))].sort();
 const crSig=(t,x)=>t==='a'?canon([jobCols(x),crRels(x),crIvs(x)]):canon(ctCols(x));
 function rowJob(r,ivs,fus){const j=Object.assign({},r.extra||{},{id:r.legacy_id||r.id,rid:r.id,company:r.company,role:r.role,contract:r.contract,location:r.location,link:r.link,date:r.applied_on||'',status:r.status,contact:r.contact,note:r.note,stage:r.stage,reason:r.reason,
   relances:[...new Set((fus||[]).map(f=>f.date))].sort(),interviews:(ivs||[]).map(i=>({rid:i.id,date:i.date||'',time:i.time||'',kind:i.kind||'visio',note:i.note||''})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),pf:{}});
-  PF_K.forEach(k=>{if(r[k]!=null)j.pf[k]=r[k]});return j}
+  PF_K.forEach(k=>{if(r[k]!=null)j.pf[k]=r[k]});if(r.sheet&&r.sheet.relance&&r.sheet.relance.message&&!r.sheet.relance.envoye)j.pf.relance=r.sheet.relance;return j}
 function rowCt(r){const c=Object.assign({},r.extra||{},{id:r.legacy_id||r.id,rid:r.id,name:r.name,company:r.company,role:r.role,email:r.email,linkedin:r.linkedin,phone:r.phone,met:r.met,notes:r.notes,next:r.next_on||'',last:r.last_on||'',msgs:r.msgs||[],pf:{}});
   ['link_type','probability','path','ready_message','proposed_channel','approach_status','source_info'].forEach(k=>{if(r[k]!=null)c.pf[k]=r[k]});return c}
 /* repère ce qui a changé depuis le dernier envoi (modifié, nouveau, supprimé) */
@@ -2335,7 +2335,7 @@ function carJobs(){const c=car(),t=TODAY();
   const n=weekApps(),due=jobs().filter(relanceDue),ivs=ivUpcoming(),open=jobs().filter(jobOpen),done=jobs().filter(j=>!jobOpen(j));
   const recent=(x,y)=>lastContact(y).localeCompare(lastContact(x));
   const todo=[...ivs.map(({j,i})=>`<button class="cell tap" data-act="jobEdit" data-id="${j.id}"><span class="body"><span>Entretien · ${esc(j.company)}</span><span class="fn">${[whenDay(i.date)+(i.time?T(' à ',' at ')+esc(i.time):''),(IVKIND.find(k=>k[0]===i.kind)||[])[1],j.role&&esc(j.role)].filter(Boolean).join(' · ')}</span></span>${i.date===t?'<span class="pill tint">Aujourd’hui</span>':''}${I.chev}</button>`),
-    ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours</span></span><span class="pill late">Relancer</span></button>`)];
+    ...due.map(j=>`<button class="cell tap" data-act="jobMenu" data-id="${j.id}"><span class="body"><span>Relancer ${esc(j.company)}</span><span class="fn">Sans nouvelles depuis ${diff(lastContact(j),t)} jours${j.pf&&j.pf.relance?T(' · message prêt',' · draft ready'):''}</span></span><span class="pill late">Relancer</span></button>`)];
   const all=jobs(),stc=JOBST.map(([k,l])=>[k,l,all.filter(j=>j.status===k).length]).filter(x=>x[2]);
   return `${areaHero({p:n/c.goal,center:n+'/'+c.goal,cu:'semaine',act:'jobGoal',msg:n>=c.goal?'Objectif de la semaine atteint !':`Encore ${c.goal-n} candidature${c.goal-n>1?'s':''} cette semaine`,
      chips:[{v:open.length,k:'en cours'},{v:ivs.length,k:'entretien'+(ivs.length>1?'s':'')},{v:due.length,k:'à relancer',warn:due.length>0}]})}
@@ -2439,7 +2439,8 @@ function ivRow(i={date:'',time:'',kind:'visio',note:''}){return `<div class="cel
   <div class="mini" style="grid-template-columns:1fr auto"><label>Note<input name="ivn" value="${esc(i.note||'')}" placeholder="Avec qui, points à préparer…"></label><button type="button" class="danger" data-act="rmIv" aria-label="Retirer" style="align-self:end;padding:8px">✕</button></div></div>`}
 const relTxt=j=>{const r=j.relances||[];return r.length?`${r.length} relance${r.length>1?'s':''} · dernière le ${fdate(r[r.length-1])}`:'Aucune relance'};
 const pfSec=j=>{const p=j.pf||{};const rows=[['Famille',p.family],['Note (score)',p.score],['Statut pipeline',p.pipeline_status?(PST[p.pipeline_status]||p.pipeline_status):null]].filter(r=>r[1]!=null&&r[1]!=='');
-  return rows.length?sec('Pipeline',rows.map(([l,v])=>`<div class="cell field"><span>${l}</span><span style="margin-left:auto;color:var(--label2)">${esc(String(v))}</span></div>`).join(''),'Renseignés par le pipeline. Lecture seule.'):''};
+  const rl=p.relance,rb=rl?`<div class="cell block"><span>${T('Relance '+rl.numero+' proposée','Follow-up '+rl.numero+' draft')}</span><span class="no-tr" style="white-space:pre-wrap;color:var(--label2)">${esc(rl.message)}</span></div>`:'';
+  return rows.length||rb?sec('Pipeline',rows.map(([l,v])=>`<div class="cell field"><span>${l}</span><span style="margin-left:auto;color:var(--label2)">${esc(String(v))}</span></div>`).join('')+rb,T('Renseignés par le pipeline. Lecture seule. Le message n’est jamais envoyé sans toi.','Filled in by the pipeline. Read-only. The message is never sent without you.')):''};
 function jobSheet(j,o={}){const isNew=!j;j=j||{company:'',role:'',link:'',date:TODAY(),status:'envoyee',note:'',relances:[],interviews:[]};
   const ivs=(j.interviews||[]).slice();if(o.addIv)ivs.push({date:'',time:'',kind:'visio',note:''});
   sheet(isNew?'Nouvelle candidature':'Candidature',`<form id="sf" data-form="job" data-id="${j.id||''}">
