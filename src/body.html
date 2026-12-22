@@ -592,7 +592,7 @@ function fGoalSheet(id){const s=st(),G=fgList().find(x=>x.id===id)||{},isNew=!G.
   sheet(isNew?'Nouvel objectif':'Mon objectif',`<form id="sf" data-form="fgoal" data-id="${G.id||''}" data-others="${others?1:0}">
    ${sec('Ton objectif',`<div class="cell block"><div class="fg-pick">${FGOALS.map(g=>`<label class="fg-opt"><input type="radio" name="gtype" value="${g.id}" data-change="fgType" ${g.id===cur?'checked':''}><span><b>${g.l}</b><small>${g.d}</small></span></label>`).join('')}</div></div>
      <label class="cell block" for="gtext"><span>En une phrase</span><input id="gtext" name="gtext" value="${esc(G.text||'')}" placeholder="Courir mon premier 10 km, retrouver de l’énergie…" autocomplete="off"></label>
-     <label class="cell field" for="gtarget"><span>Résultat visé</span><input id="gtarget" name="gtarget" value="${esc(G.target||'')}" placeholder="${esc(tr(gg?.ph||'facultatif'))}" autocomplete="off"></label>
+     <label class="cell field" for="gtarget"><span>Résultat visé</span><input id="gtarget" name="gtarget" value="${esc(G.target||'')}" placeholder="${esc(trE(gg?.ph||'facultatif'))}" autocomplete="off"></label>
      <label class="cell field" for="gdate"><span>${gg?.race?'Jour de la course':'Échéance'}</span><input id="gdate" name="gdate" type="date" value="${esc(G.date||'')}"></label>
      <div id="gkm" ${gg?.race||ids.has('cardio')?'':'hidden'}>${fieldNum('weekKm','Volume de course visé par semaine',s.weekKm,'km',String(gg?.km||20))}</div>`,
      'Un modèle coche les indicateurs conseillés pour cet objectif. Ajoute ou retire ensuite ce que tu veux : chaque objectif garde les siens, tes fiches du réveil et du soir réunissent ceux de tes objectifs en cours.')}
@@ -1167,7 +1167,7 @@ const textOf=j=>(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('
 /* historique par coach (le coach Forme garde l'historique d'origine) */
 const chats={};
 /* coach : facultatif, explication de la clé (où la créer, combien ça coûte) */
-const KEYHELP=()=>`<div class="key-help"><b>${T('Facultatif','Optional')}</b>${T(' : tout le reste de l’app marche sans coach.',': everything else in the app works without a coach.')}<ol><li>Crée un compte sur <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</li><li>Ajoute un peu de crédit (5 € suffisent pour des semaines).</li><li>Dans « API Keys », crée une clé et colle-la ici.</li></ol>Compte environ 1 centime par question. Tu peux fixer une limite de dépense sur le site.</div>`;
+const KEYHELP=(noCost)=>`<div class="key-help"><b>${T('Facultatif','Optional')}</b>${T(' : tout le reste de l’app marche sans coach.',': everything else in the app works without a coach.')}<ol><li>Crée un compte sur <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</li><li>Ajoute un peu de crédit (5 € suffisent pour des semaines).</li><li>Dans « API Keys », crée une clé et colle-la ici.</li></ol>${noCost?'Tu peux fixer une limite de dépense sur le site.':'Compte environ 1 centime par question. Tu peux fixer une limite de dépense sur le site.'}</div>`;
 function chatOf(d){if(d==='forme')return chat;if(!chats[d]){try{chats[d]=JSON.parse(localStorage.getItem(CK+':'+d)||'[]')}catch(e){chats[d]=[]}}return chats[d]}
 function saveChatOf(d){if(d==='forme')return saveChat();try{localStorage.setItem(CK+':'+d,JSON.stringify(chats[d].slice(-40)))}catch(e){}}
 const CC={busy:false,dom:null,live:'',status:'',ctl:null};
@@ -1198,7 +1198,7 @@ async function coachSend(d,text){text=String(text||'').trim();if(!text||CC.busy|
   Object.assign(CC,{busy:false,live:'',status:''});saveChatOf(d);coachRepaint()}
 function coachPage(d,o={}){const k=COACH[d],c=chatOf(d),b=backend();
   const head=`<div class="a-head">${o.back?`<button type="button" class="link br-back" data-act="${o.back}">‹ ${o.backLabel}</button>`:`<p class="l2">${d==='central'?'Vue d’ensemble':'Spécialiste '+COACH_DOMS[d]}</p>`}<h1>${k.name}</h1></div>`;
-  if(!b)return head+sec('',`<div class="cell"><span class="body"><span>Active ton coach</span><span class="fn">Le coach utilise Claude avec ta propre clé API Anthropic, payante (environ 1 centime par question) : Réglages › Luck IA. La clé reste sur cet appareil.</span>${KEYHELP()}</span></div><button class="cell tap link" data-act="goKey">Saisir ma clé API</button>`,'','notile');
+  if(!b)return head+sec('',`<div class="cell"><span class="body"><span>Active ton coach</span><span class="fn">Le coach utilise Claude avec ta propre clé API Anthropic, payante (environ 1 centime par question) : Réglages › Luck IA. La clé reste sur cet appareil.</span>${KEYHELP(1)}</span></div><button class="cell tap link" data-act="goKey">Saisir ma clé API</button>`,'','notile');
   const items=c.map((m,k)=>{if(m.role==='user')return `<div class="msg u">${esc(m.content)}</div>`;if(m.err)return `<div class="msg a err">${esc(m.content)}</div>`;const sp0=splitPlan(m.content),sn0=splitNotes(sp0.text),sa=splitActs(sn0.text),sn={...sn0,text:sa.text},sp={...sp0,text:sa.text};
     return `${sp.text||m.via?`<div class="msg a">${md(sp.text)}${m.via?`<p class="cc-via">A consulté : ${m.via.map(esc).join(', ')}</p>`:''}</div>`:''}${m.done?doneCard(m,d,k):`${sp.plan?planCard(sp.plan,d,k,m.applied):''}${sn.notes?notesCard(sn.notes,d,k,m.applied):''}${sa.acts?actsCard(sa.acts,d,k,m.applied):''}`}`}).join('');
   const nf=profFilled(d),nt=PROF[d].f.length;
@@ -2088,7 +2088,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.change==='mealPhoto'){const f=t.files[0];t.value='';if(f)mealImg(f).then(b=>{S.mealImg=b;mealAnalyze()}).catch(()=>hud('Photo illisible'));return}
   if(t.dataset.change==='fgType'){const g=FGOALS.find(x=>x.id===t.value);if(!g)return;const set=new Set(g.inds);
     const add=$('#sf')?.dataset.others==='1';document.querySelectorAll('#sf [name=find]').forEach(c=>{if(add){if(set.has(c.value))c.checked=true}else c.checked=set.has(c.value)});document.querySelectorAll('#sf [data-rec]').forEach(e=>{e.hidden=!set.has(e.dataset.rec)});
-    const km=$('#gkm');if(km)km.hidden=!g.race&&!$('#fi_cardio')?.checked;const tg=$('#gtarget');if(tg)tg.placeholder=tr(g.ph||'facultatif');const wk=$('#weekKm');if(wk&&g.km)wk.placeholder=String(g.km);
+    const km=$('#gkm');if(km)km.hidden=!g.race&&!$('#fi_cardio')?.checked;const tg=$('#gtarget');if(tg)tg.placeholder=trE(g.ph||'facultatif');const wk=$('#weekKm');if(wk&&g.km)wk.placeholder=String(g.km);
     const gd=$('#gdate');if(gd)gd.closest('label').querySelector('span').textContent=g.race?'Jour de la course':'Échéance';fillMark();return}
   if(t.dataset.change==='jobImport'){jobImport(t.files[0]);t.value='';return}
   if(t.dataset.change==='brFile'){brainFiles(t.files,t.dataset.kind);t.value='';return}
@@ -2159,8 +2159,7 @@ document.addEventListener('submit',ev=>{
      save();closeSheet();render();haptic();hud(dd===t?'Soirée enregistrée':'Soir rattrapé');break}
    case 'weekly':{const o={...(db.weekly[f.dataset.d]||{}),done:true};['waist','hips','chest','arm','thigh'].forEach(k=>{if(f.querySelector(`[name="${k}"]`))o[k]=num(v[k])});['wins','struggles','questions'].forEach(k=>{if(f.querySelector(`[name="${k}"]`))o[k]=String(v[k]||'').trim()});
      db.weekly[f.dataset.d]=o;save();closeSheet();render();hud('Bilan enregistré');break}
-   case 'fgoal':{const ids=fd.getAll('find');if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st(),L=fgList();let G=L.find(x=>x.id===f.dataset.id);
-     if(!v.gtype&&!String(v.gtext||'').trim()){hud('Choisis un objectif ou écris-le');break}
+   case 'fgoal':{const ids=fd.getAll('find');if(!v.gtype&&!String(v.gtext||'').trim()){hud('Choisis un objectif ou écris-le');break}if(!ids.length){hud('Choisis au moins un indicateur');break}const s0=st(),L=fgList();let G=L.find(x=>x.id===f.dataset.id);
      if(!G){if(fgOn().length>=FG_MAX){hud(`${FG_MAX} objectifs au plus`);break}G={id:uid(),status:'on',start:TODAY()};L.push(G)}
      Object.assign(G,{type:v.gtype||'',text:String(v.gtext||'').trim(),target:String(v.gtarget||'').trim(),date:v.gdate||'',inds:FIND.map(i=>i.id).filter(id=>ids.includes(id))});
      if(v.weekKm!=null)s0.weekKm=num(v.weekKm);fgSync();
