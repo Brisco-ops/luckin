@@ -3971,6 +3971,21 @@ function paintCareer(o={}){const v=$('#area'),tab=CTABS.find(x=>x[0]===S.car)||C
   v.innerHTML=`<div class="a-in car">${zoneBar()}<div class="a-head"><p class="l2">Carrière</p><h1>${tab[1]}</h1></div>${tab[0]==='jobs'?guideCard('carriere'):''}${body}</div>
   ${ctabsHTML(CTABS,'carTab',tab[0],'Carrière')}`;
   if(o.top)v.scrollTop=0}
+/* Dossiers à valider (pipeline, lot 9) : lus dans career_applications (hors liste des candidatures), validés ou refusés d'un geste.
+   Aucun envoi : « valide » ou « abandonnee » seulement ; chaque changement est écrit dans career_pipeline_log (agent « fabrice »). */
+async function pvLoad(){if(!sb||!A.user||!crOn()||!navigator.onLine||S.pvBusy)return;S.pvBusy=true;S.pvT=Date.now();
+  try{const r=await sb.from('career_applications').select('id,company,role,family,score,link').eq('pipeline_status','pret_a_valider').is('deleted_at',null).order('score',{ascending:false,nullsFirst:false}).limit(100);
+    if(!r.error){const same=JSON.stringify(r.data||[])===JSON.stringify(S.pv||[]);S.pv=r.data||[];if(!same&&S.car==='jobs')paintCareer()}}catch(e){}
+  S.pvBusy=false}
+async function pvSet(ids,to){if(!sb||!A.user||!navigator.onLine){hud(T('Pas de connexion','No connection'));return}
+  let n=0;for(const id of ids){try{const r=await sb.from('career_applications').update({pipeline_status:to}).eq('id',id).eq('pipeline_status','pret_a_valider').is('deleted_at',null).select('id');
+    if(r.error||!r.data?.length)continue;n++;
+    await sb.from('career_pipeline_log').insert({user_id:A.user.id,application_id:id,from_status:'pret_a_valider',to_status:to,agent:'fabrice',details:{via:'luckin'}})}catch(e){}}
+  S.pv=(S.pv||[]).filter(x=>!ids.includes(x.id));paintCareer();haptic();
+  hud(n?(to==='valide'?T(n+' validé'+(n>1?'s':''),n+' approved'):T(n+' refusé'+(n>1?'s':''),n+' declined')):T('Rien n’a changé','Nothing changed'))}
+const pvCard=()=>{if(!crOn())return '';if(!S.pvT||Date.now()-S.pvT>60000)pvLoad();const L=S.pv||[];if(!L.length)return '';
+  return sec(T('Dossiers à valider','Applications to approve')+' ('+L.length+')',L.map(x=>`<div class="cell"><span class="body"><span>${esc(x.company)}</span><span class="fn">${[x.role&&esc(x.role),x.family&&esc(x.family),x.score!=null&&T('note ','score ')+esc(String(x.score))].filter(Boolean).join(' · ')}</span></span><button type="button" class="pill tint" data-act="pvOk" data-id="${x.id}">${T('Valider','Approve')}</button><button type="button" class="pill late" data-act="pvNo" data-id="${x.id}">${T('Refuser','Decline')}</button></div>`).join('')+(L.length>1?`<button type="button" class="cell tap link" data-act="pvAll">${T('Tout valider','Approve all')} (${L.length})</button>`:''),
+    T('Le CV et la lettre sont dans le dossier du pipeline, sur ton Mac. Valider n’envoie rien : l’envoi ne part qu’avec ton accord.','The CV and letter are in the pipeline folder on your Mac. Approving sends nothing: sending only happens with your go-ahead.'))};
 function carJobs(){const c=car(),t=TODAY();
   const n=weekApps(),due=jobs().filter(relanceDue),ivs=ivUpcoming(),open=jobs().filter(jobOpen),done=jobs().filter(j=>!jobOpen(j));
   const recent=(x,y)=>lastContact(y).localeCompare(lastContact(x));
@@ -3980,6 +3995,7 @@ function carJobs(){const c=car(),t=TODAY();
   return `${areaHero({p:n/c.goal,center:n+'/'+c.goal,cu:'semaine',act:'jobGoal',msg:n>=c.goal?'Objectif de la semaine atteint !':`Encore ${c.goal-n} candidature${c.goal-n>1?'s':''} cette semaine`,
      chips:[{v:open.length,k:'en cours'},{v:ivs.length,k:'entretien'+(ivs.length>1?'s':'')},{v:due.length,k:'à relancer',warn:due.length>0}]})}
    ${finBtns([{act:'jobNew',ic:'in',l:'Candidature'},{file:'jobImport',accept:'.xlsx,.xlsm,.xls,.csv',ic:'imp',l:'Importer'},{act:'jobGoal',ic:'goal',l:'Objectif'}])}
+   ${pvCard()}
    ${todo.length?sec('À faire'+finInfo('À faire',`Tes entretiens à venir et les candidatures sans nouvelles depuis ${c.relance} jours (réglable dans « Objectif »). Touche « Relancer » pour noter ta relance.`),todo.join('')):''}
    ${all.length>5?`<div class="br-search"><input type="search" id="jobq" placeholder="Rechercher une entreprise, un poste, un lieu…" value="${esc(S.jobQ||'')}" autocomplete="off" enterkeyhint="search"></div>
    <div class="foods br-tags job-f"><button type="button" data-act="jobSt" data-v="" class="${S.jobSt?'':'on'}">Toutes · ${all.length}</button>${stc.map(([k,l,n])=>`<button type="button" data-act="jobSt" data-v="${k}" class="${S.jobSt===k?'on':''}">${l} · ${n}</button>`).join('')}</div>
@@ -4128,6 +4144,9 @@ function jobAct(act,id,el){const j=jobs().find(x=>x.id===id);
    case 'jobEdit':if(j)jobSheet(j);break;
    case 'jobGoal':jobGoalSheet();break;
    case 'jobOld':S.carOld=!S.carOld;paintCareer();break;
+   case 'pvOk':pvSet([id],'valide');break;
+   case 'pvNo':pvSet([id],'abandonnee');break;
+   case 'pvAll':pvSet((S.pv||[]).map(x=>x.id),'valide');break;
    case 'jobSt':S.jobSt=S.jobSt===el.dataset.v?'':el.dataset.v;{const r=$('#jobres');if(r){r.innerHTML=jobLists();el.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===(S.jobSt||'')))}}break;
    case 'jobSort':S.jobSort=el.dataset.v;{const r=$('#jobres');if(r){r.innerHTML=jobLists();el.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el))}}break;
    case 'crLegacyAsk':asheet('Revenir à l’ancien stockage ? La Carrière actuelle est recopiée dans ton journal, comme avant. Ce que l’assistant ajoutera ensuite n’apparaîtra plus tant que tu ne réactives pas le nouveau stockage.',[{label:'Revenir à l’ancien stockage',act:'crLegacyOn',danger:true}]);break;
