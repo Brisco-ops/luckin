@@ -1510,7 +1510,7 @@
 "Téléphone": "Phone",
 "Téléphone mobile": "Mobile phone",
 "Télétravail": "Remote",
-"Un compte est créé à l’import d’un relevé. Solde initial : le solde affiché par ta banque à une date (opérations de ce jour comprises) ; ensuite chaque opération du compte le fait bouger, d’un mois sur l’autre. Corriger ajuste seulement le solde initial : tes opérations ne changent pas.": "An account is created when you import a statement. Opening balance: the balance shown by your bank on a date (that day’s transactions included); then each transaction on the account moves it, month to month. Correcting only adjusts the opening balance: your transactions don’t change.",
+"Crée un compte ci-dessous (ou il se crée à l’import d’un relevé). Solde initial : le solde affiché par ta banque à une date (opérations de ce jour comprises) ; ensuite chaque opération du compte le fait bouger, d’un mois sur l’autre. Corriger ajuste seulement le solde initial : tes opérations ne changent pas.": "Create an account below (or it is created when you import a statement). Opening balance: the balance shown by your bank on a date (that day’s transactions included); then each transaction on the account moves it, month to month. Correcting only adjusts the opening balance: your transactions don’t change.",
 "Un lieu donne l’itinéraire (Citymapper, Waze, Google Maps).": "A place gives you directions (Citymapper, Waze, Google Maps).",
 "Un maximum par catégorie, prévenu avant de dépasser": "A maximum per category, warned before you go over",
 "Un modèle coche les indicateurs conseillés pour cet objectif. Ajoute ou retire ensuite ce que tu veux : chaque objectif garde les siens, tes fiches du réveil et du soir réunissent ceux de tes objectifs en cours.": "A template ticks the recommended indicators for this goal. Then add or remove what you want: each goal keeps its own, your wake-up and evening logs combine those of your current goals.",
@@ -2042,5 +2042,6 @@
 "questions": "questions",
 "messages": "messages",
 "liens": "links",
-"placements": "investments"
+"placements": "investments",
+"net du mois": "net of the month"
 }
