@@ -1435,3 +1435,4 @@ html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,
 .f-head{padding:6px 4px 10px}.f-head .l2{color:var(--area);font-weight:700}
 .cal-chip{white-space:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}.cal-chip span{white-space:normal;text-overflow:clip}
 .fg-h small{margin-left:.5em}
+main[data-tab="stats"] .sec-f:has(.f-avg){display:block;padding:4px 8px 0}
