@@ -1431,3 +1431,4 @@ html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,
 .pf-grp:first-of-type{margin-top:6px}
 .pf-grp{font:800 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.09em;color:var(--tint);margin:30px 8px 0}
 .gc-x{width:auto!important;min-width:26px;padding:0 10px!important;white-space:nowrap;font-size:12px!important;border-radius:13px!important;height:26px}
+.ah-c span{white-space:normal!important;text-overflow:clip!important;text-align:center;line-height:1.1;max-width:64px!important;font-size:9.5px!important}
