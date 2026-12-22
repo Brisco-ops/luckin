@@ -1645,6 +1645,7 @@ html:has(#gate:not([hidden])) #luckFab,html:has(#reader:not([hidden])) #luckFab,
 .pf-grp{font:800 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.09em;color:var(--tint);margin:30px 8px 0}
 .gc-x{width:auto!important;min-width:26px;padding:0 10px!important;white-space:nowrap;font-size:12px!important;border-radius:13px!important;height:26px}
 .ah-c span{white-space:normal!important;text-overflow:clip!important;text-align:center;line-height:1.1;max-width:64px!important;font-size:9.5px!important}
+.f-head{padding:6px 4px 10px}.f-head .l2{color:var(--area);font-weight:700}
 </style>
 
 </head><body>
@@ -3371,7 +3372,7 @@ function render(o={}){
   if(S.tab==='workout'&&!workoutVisible())S.tab='today';
   if(S.tab==='coach')S.tab='today';
   const html=S.goal&&S.tab==='today'?vGoal(S.goal):({today:vToday,workout:vWorkout,stats:vStats,coach:vCoach,settings:vSettings}[S.tab]||vToday)();
-  const main=$('#app');const draft=$('#cin')?.value||'';main.innerHTML=html;main.dataset.tab=S.tab;if(o.anim){main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(o.anim)}main.classList.toggle('chat',S.tab==='coach');
+  const main=$('#app');const draft=$('#cin')?.value||'';main.innerHTML=(S.goal&&S.tab==='today'||S.tab==='coach'?'':`<div class="a-head f-head"><p class="l2">Forme</p><h1>${({today:'Aujourd’hui',workout:'Séance',stats:'Suivi',settings:'Réglages Forme'})[S.tab]||'Aujourd’hui'}</h1></div>`)+html;main.dataset.tab=S.tab;if(o.anim){main.classList.remove('sw-l','sw-r');void main.offsetWidth;main.classList.add(o.anim)}main.classList.toggle('chat',S.tab==='coach');
   const cp=$('#composer');if(cp){cp.style.bottom=tabsGap()+'px';const ta=$('#cin');ta.value=draft;const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};fit();ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();send(ta.value)}})}
   $('#navT').textContent=S.goal&&S.tab==='today'?'Objectif':{today:'Aujourd’hui',workout:'Séance',stats:'Suivi',coach:'Luck',settings:'Réglages Forme'}[S.tab];
   $('#navR').dataset.k='';
@@ -4200,11 +4201,11 @@ function paintTodos(){const v=$('#area'),t=TODAY();
   const cell=x=>`<div class="cell td${x.done?' done':''}" style="--pc:${PRIO_C[x.prio]||PRIO_C.moyenne}"><button type="button" class="td-check" data-act="tdToggle" data-id="${x.id}" aria-label="${x.done?'Remettre à faire':'Marquer comme faite'}">${x.done?I.check:''}</button><button type="button" class="td-body" data-act="tdEdit" data-id="${x.id}"><span class="td-t">${esc(x.title)}</span><span class="fn">${[x.due?(spanTxt(x.due,x.dueEnd)||whenDay(x.due))+(x.allDay?' · toute la journée':x.time?T(' à ',' at ')+esc(x.time):''):null,x.rep?'↻ '+REP_SHORT[x.rep]:null,x.place?'📍 '+esc(x.place):null,x.cat&&esc(x.cat),...withTxt(x),x.note?'note':null].filter(Boolean).join(' · ')||'Sans échéance'}</span></button></div>`;
   if(S.tdView==='events'){v.innerHTML=`<div class="a-in car">${zoneBar()}<div class="a-head"><p class="l2">Tâches</p><h1>Événements</h1></div>${carEvents()}</div>${bar}`;return}
   if(S.tdView==='week'){const late=open.filter(x=>x.due&&dueLast(x)<t).length;
-    v.innerHTML=`<div class="a-in">${zoneBar()}<div class="a-head"><h1>Tâches</h1></div>
+    v.innerHTML=`<div class="a-in">${zoneBar()}<div class="a-head"><p class="l2">Tâches</p><h1>Calendrier</h1></div>
      ${late?`<button class="cell tap td-late" data-act="tdViewList">${late} ${T('tâche'+(late>1?'s':'')+' en retard : à replanifier','overdue task'+(late>1?'s':'')+': reschedule')}</button>`:''}
      ${(()=>{const ds=calDays();return calView(calItems(ds[0],ds[ds.length-1],'taches'),{where:'td',focus:1})})()}
      <p class="sec-f">${T('Donne une heure et une durée à tes tâches pour les voir en créneaux. Demande au coach (ou à Luck) « organise ma semaine » pour les placer.','Give tasks a time and duration to see them as slots. Ask the coach (or Luck) “organise my week” to place them.')}</p></div>${bar}`;return}
-  v.innerHTML=`<div class="a-in">${zoneBar()}<div class="a-head"><h1>Tâches</h1></div>${guideCard('taches')}
+  v.innerHTML=`<div class="a-in">${zoneBar()}<div class="a-head"><p class="l2">Tâches</p><h1>À faire</h1></div>${guideCard('taches')}
    ${(()=>{const due=cnt('late')+cnt('today'),dn=todos().filter(x=>x.done&&x.doneAt&&hzDay(x.doneAt)===t).length+todos().filter(x=>x.rep&&(x.hist||[]).some(h=>hzDay(h)===t)).length,w7=done.filter(x=>(x.doneAt||0)>=week).length+sum(todos().map(x=>(x.hist||[]).filter(h=>h>=week).length));
      return areaHero({p:due+dn?dn/(due+dn):0,center:due||(dn?'✓':'0'),cu:due?'à faire':'aujourd’hui',msg:due?(cnt('late')?`${cnt('late')} en retard : on s’y met`:dn?`${dn} faite${dn>1?'s':''}, plus que ${due}`:'Ta liste du jour'):dn?'Tout est fait pour aujourd’hui !':'Rien de prévu aujourd’hui',
        chips:[{v:cnt('late'),k:'en retard',warn:cnt('late')>0},{v:cnt('tomorrow')+cnt('week'),k:'7 jours'},{v:w7,k:'faites 7 j'}]})})()}
@@ -4302,7 +4303,7 @@ function readSheet(){const r=st().reading||{on:false,label:'Lecture',min:10};
 function brList(){const tag=S.brTag||'';
   const tags=[...new Set(notes().flatMap(n=>n.tags||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
   const wk=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length,nm=sum(notes().map(x=>(x.media||[]).length));
-  return `<div class="a-head"><p class="l2">Deuxième cerveau</p><h1>Apprentissage</h1></div>
+  return `<div class="a-head"><p class="l2">Savoir</p><h1>Notes</h1></div>
    ${S.brView!=='map'?areaHero({p:wk/3,center:wk,cu:'cette semaine',msg:wk>=3?'Ton deuxième cerveau grandit bien':wk?'Continue, une idée à la fois':'Note une idée aujourd’hui',chips:[{v:notes().length,k:'note'+(notes().length>1?'s':'')},{v:tags.length,k:'étiquette'+(tags.length>1?'s':'')},{v:nm,k:'média'+(nm>1?'s':'')}]})+guideCard('savoir')+readCard():''}
    ${S.brView==='map'?brGraph():`${finBtns([{ic:'note',l:'Note',act:'brNew'},{ic:'goal',l:'Carte',act:'brTab',attr:'data-v="map"'},{ic:'imp',l:'Exporter',act:'brExport'}])}<div class="br-search"><input type="search" id="brq" placeholder="Rechercher dans tes notes" value="${esc(S.brQ||'')}" autocomplete="off" enterkeyhint="search"></div>
    ${tags.length?`<div class="foods br-tags"><button type="button" data-act="brTag" data-t="" class="${tag?'':'on'}">Toutes</button>${tags.map(t=>`<button type="button" data-act="brTag" data-t="${esc(t)}" class="${t===tag?'on':''}">#${esc(t)}</button>`).join('')}</div>`:''}
