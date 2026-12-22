@@ -623,7 +623,7 @@ function vWorkout(){
   const nt=nextTemplate();const hist=db.workouts.filter(w=>w.end).slice(-12).reverse();
   const W=weekStats(TODAY()),last=db.workouts.filter(w=>w.end).slice(-1)[0];
   const wcell=w=>`<button class="cell tap" data-act="workoutMenu" data-id="${w.id}"><span class="body"><span>${esc(w.name)}</span><span class="fn">${fday(w.date)}${w.duration?' · '+w.duration+' min':''}${w.kind==='muscu'?' · '+sum(w.exercises.map(e=>e.logged.length))+' séries':w.cardio?.distance?' · '+fmt(w.cardio.distance,2)+' km':''}</span></span></button>`;
-  return `<div class="lt"><span class="eyebrow">${isTrainingDay(TODAY())?'Jour d’entraînement':'Jour de repos prévu'}</span><h1>Séance</h1></div>
+  return `
   ${areaHero({p:W.planned?W.sessions/W.planned:0,center:W.sessions+'/'+(W.planned||0),cu:'cette semaine',msg:W.planned&&W.sessions>=W.planned?'Toutes tes séances sont faites !':isTrainingDay(TODAY())&&!workoutsOn(TODAY()).length?(nt?`Aujourd’hui : ${esc(nt.name)}`:'C’est jour d’entraînement'):'Récupère bien, la prochaine arrive',
     chips:[{v:db.workouts.filter(w=>w.end).length,k:'séances au total'},...(last?[{v:fday(last.date),k:'dernière'}]:[])]})}
   ${finBtns([{ic:'play',l:'Séance libre',act:'startWorkout',attr:'data-id=""'},{ic:'wave',l:'Activité',act:'cardio'},{ic:'in',l:'Programme',act:'editTpl',attr:'data-id=""'}])}
@@ -769,7 +769,7 @@ function vStats(){
   const bySrc=SOURCES.map(([k,l])=>{const a=withB.filter(m=>m.source===k);return [l,a.length,avg(a.map(m=>m.bloat.score)),avg(a.map(m=>m.bloat.dist||0))]}).filter(x=>x[1]);
   const bySpeed=[['rapide','Repas rapide'],['pose','Repas posé']].map(([k,l])=>{const a=withB.filter(m=>m.speed===k);return [l,a.length,avg(a.map(m=>m.bloat.score)),avg(a.map(m=>m.bloat.dist||0))]}).filter(x=>x[1]);
   const wk8=Array.from({length:8},(_,k)=>addDays(weekStart(t),(k-7)*7));
-  return `<div class="lt"><span class="eyebrow">14 derniers jours et plus</span><h1>Suivi</h1></div>
+  return `
   ${sec('Cette semaine',(()=>{const rm=ritOn('m'),rs=ritOn('s'),tot=(rm?W.days:0)+(rs?W.days:0)+W.planned,pr=tot?((rm?W.morning:0)+(rs?W.evening:0)+Math.min(W.sessions,W.planned))/tot:0;
     return areaHero({p:pr,center:Math.round(pr*100)+'%',cu:'régularité',msg:pr>=.9?'Semaine exemplaire !':pr>=.6?'Belle régularité, tiens bon':pr>0?'Chaque rituel compte, continue':'Ta semaine commence',
       chips:[...(rm?[{v:W.morning+'/'+W.days,k:'réveils'}]:[]),...(rs?[{v:W.evening+'/'+W.days,k:'soirs'}]:[]),{v:W.sessions+'/'+W.planned,k:'séances'},...(fOn('cardio')?[{v:fmt(cardioWeek(t).km,1)+' km',k:'de course'}]:[]),...(fOn('meals')?[{v:W.meals?Math.round(W.home/W.meals*100)+' %':'–',k:'repas maison'}]:[])]})})(),
@@ -804,7 +804,7 @@ function fExtraStats(d14){const L=FIND.filter(i=>fOn(i.id)&&['rhr','hrv','fatigu
 const DAYS=LANG==='en'?['M','T','W','T','F','S','S']:['L','M','M','J','V','S','D'];
 function vSettings(){
   const s=st();
-  return `<div class="lt"><span class="eyebrow">Luck’In · Forme</span><h1>Réglages Forme</h1></div>
+  return `
   ${sec('Mes objectifs',fgOn().map(G=>`<button type="button" class="cell tap" data-act="fGoalView" data-id="${G.id}">${ico('target','#FF375F')}<span class="body"><span>${esc(fgTitle(G))}</span><span class="fn">${[G.target?'visé : '+esc(G.target):'',G.date?'le '+fdate(G.date):''].filter(Boolean).join(' · ')||'en cours'}</span></span>${I.chev}</button>`).join('')+
     (fgOn().length<FG_MAX?addCell(`Ajouter un objectif (${fgOn().length}/${FG_MAX})`,'fgNew'):'')+
     (fgOn().length?'':`<button type="button" class="cell tap" data-act="fInds">${ico('spark','#30B0C7')}<span class="body"><span>Mes indicateurs</span><span class="fn">${fIds().length} suivis · ${[ritOn('m')?'réveil':'',ritOn('s')?'soir':'',ritOn('h')?'dimanche':''].filter(Boolean).join(', ')||'pas de rituel'}</span></span>${I.chev}</button>`),
@@ -2362,7 +2362,7 @@ function carEvents(){const t=TODAY();
   const cell=e=>`<button class="cell tap" data-act="evEdit" data-id="${e.id}"><span class="body"><span>${esc(e.title)}</span><span class="fn">${[(spanTxt(e.date,e.dateEnd)||whenDay(e.date))+(e.allDay?' · toute la journée':e.time?T(' à ',' at ')+esc(e.time):''),(EVKIND.find(k=>k[0]===e.kind)||[])[1],e.place&&esc(e.place),...withTxt(e),nQ(e)?nQ(e)+' question'+(nQ(e)>1?'s':''):null].filter(Boolean).join(' · ')}</span></span>${e.date===t?'<span class="pill tint">Aujourd’hui</span>':''}</button>`;
   const v=S.evView==='past'?'past':'up',nx=up[0],nq=sum(up.map(e=>nQ(e)));
   return `${areaHero({p:nx?clamp(1-diff(t,nx.date)/14):0,center:nx?(nx.date===t?'Auj.':'J-'+diff(t,nx.date)):'–',cu:nx?'prochain':'à venir',msg:nx?esc(nx.title):'Aucun événement prévu',
-     chips:[{v:up.length,k:'à venir'},{v:past.length,k:'passé'+(past.length>1?'s':'')},{v:nq,k:'question'+(nq>1?'s':'')+' prêtes'}]})}
+     chips:[{v:up.length,k:'à venir'},{v:past.length,k:'passé'+(past.length>1?'s':'')},{v:nq,k:T('question'+(nq>1?'s':'')+' prête'+(nq>1?'s':''),'question'+(nq===1?'':'s')+' ready')}]})}
    ${finBtns([{ic:'ticket',l:'Nouvel événement',act:'evNew'}])}
    <div class="ev-seg">${seg('evView',[['up',`À venir${up.length?' · '+up.length:''}`],['past',`Passés${past.length?' · '+past.length:''}`]],v)}</div>
    ${v==='up'?csec((up.length?'Prochains':'Rien de prévu')+finInfo('Événements','Salons, masterclass, conférences… Prépare tes questions dans la fiche. Rappels 2 jours avant et la veille à 19:00, le matin même à 08:00.'),up.length?sec('',up.map(cell).join('')):'')
@@ -2373,7 +2373,7 @@ function carContacts(){const t=TODAY();
   const cell=x=>`<button class="cell tap" data-act="ctEdit" data-id="${x.id}"><span class="ct-av" style="--h:${hueOf(x.id)}">${esc(x.name.trim().charAt(0).toUpperCase()||'?')}</span><span class="body"><span>${esc(x.name)}</span><span class="fn">${[x.role&&esc(x.role),x.company&&esc(x.company)].filter(Boolean).join(' · ')||esc(x.met||'')}</span></span>${x.next?`<span class="pill ${x.next<=t?'late':''}">${x.next<t?'En retard':x.next===t?'Aujourd’hui':fdate(x.next)}</span>`:''}</button>`;
   const all=contacts(),mk=monthKey(t),warm=all.filter(x=>x.last&&diff(x.last,t)<=30).length,late=due.filter(x=>x.next<=t).length,sent=sum(all.map(x=>(x.msgs||[]).filter(m=>monthKey(m.d||'')===mk).length));
   return `${areaHero({p:all.length?warm/all.length:0,center:all.length?Math.round(warm/all.length*100)+'%':'0',cu:'réseau actif',warn:late>0,msg:late?`${late} contact${late>1?'s':''} à relancer aujourd’hui`:all.length?(warm?'Ton réseau est entretenu':'Reprends contact avec quelqu’un'):'Ajoute ton premier contact',
-     chips:[{v:all.length,k:'contact'+(all.length>1?'s':'')},{v:due.length,k:'à recontacter',warn:late>0},{v:sent,k:'message'+(sent>1?'s':'')+' ce mois'}]})}
+     chips:[{v:all.length,k:'contact'+(all.length>1?'s':'')},{v:due.length,k:'à recontacter',warn:late>0},{v:sent,k:T('message'+(sent>1?'s':'')+' ce mois','message'+(sent===1?'':'s')+' this month')}]})}
    ${finBtns([{act:'ctNew',ic:'person',l:'Nouveau contact'}])}
    ${due.length?sec('À contacter'+finInfo('À contacter','Les contacts avec une date « À recontacter ». Ouvre un contact pour lui écrire (Mail, Messages ou WhatsApp, message déjà rédigé) : la date est remise à zéro.'),due.map(cell).join('')):''}
    ${rest.length?sec(due.length?'Autres contacts':'Mes contacts',rest.map(cell).join('')):due.length?'':sec('',`<div class="cell"><span class="body fn">Recruteurs, personnes rencontrées, anciens collègues… Touche « Nouveau contact » et donne une date « À recontacter » pour qu’ils apparaissent en haut.</span></div>`)}`}
@@ -2553,7 +2553,7 @@ function paintTodos(){const v=$('#area'),t=TODAY();
      ${late?`<button class="cell tap td-late" data-act="tdViewList">${late} ${T('tâche'+(late>1?'s':'')+' en retard : à replanifier','overdue task'+(late>1?'s':'')+': reschedule')}</button>`:''}
      ${(()=>{const ds=calDays();return calView(calItems(ds[0],ds[ds.length-1],'taches'),{where:'td',focus:1})})()}
      <p class="sec-f">${T('Donne une heure et une durée à tes tâches pour les voir en créneaux. Demande au coach (ou à Luck) « organise ma semaine » pour les placer.','Give tasks a time and duration to see them as slots. Ask the coach (or Luck) “organise my week” to place them.')}</p></div>${bar}`;return}
-  v.innerHTML=`<div class="a-in">${zoneBar()}<div class="a-head"><p class="l2">Tâches</p><h1>À faire</h1></div>${guideCard('taches')}
+  v.innerHTML=`<div class="a-in">${zoneBar()}<div class="a-head"><p class="l2">Tâches</p><h1>Liste</h1></div>${guideCard('taches')}
    ${(()=>{const due=cnt('late')+cnt('today'),dn=todos().filter(x=>x.done&&x.doneAt&&hzDay(x.doneAt)===t).length+todos().filter(x=>x.rep&&(x.hist||[]).some(h=>hzDay(h)===t)).length,w7=done.filter(x=>(x.doneAt||0)>=week).length+sum(todos().map(x=>(x.hist||[]).filter(h=>h>=week).length));
      return areaHero({p:due+dn?dn/(due+dn):0,center:due||(dn?'✓':'0'),cu:due?'à faire':'aujourd’hui',msg:due?(cnt('late')?`${cnt('late')} en retard : on s’y met`:dn?`${dn} faite${dn>1?'s':''}, plus que ${due}`:'Ta liste du jour'):dn?'Tout est fait pour aujourd’hui !':'Rien de prévu aujourd’hui',
        chips:[{v:cnt('late'),k:'en retard',warn:cnt('late')>0},{v:cnt('tomorrow')+cnt('week'),k:'7 jours'},{v:w7,k:'faites 7 j'}]})})()}
@@ -2651,7 +2651,7 @@ function readSheet(){const r=st().reading||{on:false,label:'Lecture',min:10};
 function brList(){const tag=S.brTag||'';
   const tags=[...new Set(notes().flatMap(n=>n.tags||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
   const wk=notes().filter(x=>x.updated&&Date.now()-x.updated<7*864e5).length,nm=sum(notes().map(x=>(x.media||[]).length));
-  return `<div class="a-head"><p class="l2">Savoir</p><h1>Notes</h1></div>
+  return `<div class="a-head"><p class="l2">Savoir</p><h1>${S.brView==='map'?'Carte des connexions':'Notes'}</h1></div>
    ${S.brView!=='map'?areaHero({p:wk/3,center:wk,cu:'cette semaine',msg:wk>=3?'Ton deuxième cerveau grandit bien':wk?'Continue, une idée à la fois':'Note une idée aujourd’hui',chips:[{v:notes().length,k:'note'+(notes().length>1?'s':'')},{v:tags.length,k:'étiquette'+(tags.length>1?'s':'')},{v:nm,k:'média'+(nm>1?'s':'')}]})+guideCard('savoir')+readCard():''}
    ${S.brView==='map'?brGraph():`${finBtns([{ic:'note',l:'Note',act:'brNew'},{ic:'goal',l:'Carte',act:'brTab',attr:'data-v="map"'},{ic:'imp',l:'Exporter',act:'brExport'}])}<div class="br-search"><input type="search" id="brq" placeholder="Rechercher dans tes notes" value="${esc(S.brQ||'')}" autocomplete="off" enterkeyhint="search"></div>
    ${tags.length?`<div class="foods br-tags"><button type="button" data-act="brTag" data-t="" class="${tag?'':'on'}">Toutes</button>${tags.map(t=>`<button type="button" data-act="brTag" data-t="${esc(t)}" class="${t===tag?'on':''}">#${esc(t)}</button>`).join('')}</div>`:''}
@@ -2665,7 +2665,7 @@ function brNoteView(n){const out=brOut(n),back=brBack(n),signed=!!(sb&&A.user);
   const inl=new Set([...(n.body||'').matchAll(/!\[\[media:([a-z0-9]+)\]\]/g)].map(x=>x[1]));
   const media=(n.media||[]).filter(m=>!inl.has(m.id)).map(m=>`<div class="br-m" data-path="${esc(m.path)}" data-type="${m.type}">${m.type==='image'?'<div class="br-img"></div>':m.type==='audio'?'<audio controls preload="none"></audio>':'<video controls playsinline preload="metadata"></video>'}<div class="br-mf"><span class="fn">${esc(BR_ICON[m.type])}${m.name?' · '+esc(m.name):''}</span><button type="button" class="link" data-act="brDelMedia" data-id="${n.id}" data-m="${m.id}">Retirer</button></div></div>`).join('');
   return `<div class="a-head"><button type="button" class="link br-back" data-act="brBackList">‹ Toutes les notes</button><h1 class="br-title">${esc(n.title)}</h1>${(n.tags||[]).length?`<p class="l2">${n.tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}</div>
-   ${sec('',`<div class="cell br-text">${brText(n)||'<p class="fn">Pas encore de texte.</p>'}</div><button class="cell tap link" data-act="brEdit" data-id="${n.id}">Modifier la note</button>`,'','notile')}
+   ${sec('',`<div class="cell br-text">${brText(n)||'<p class="fn">'+T('Pas encore de texte.','No text yet.')+'</p>'}</div><button class="cell tap link" data-act="brEdit" data-id="${n.id}">Modifier la note</button>`,'','notile')}
    ${media?`<div class="br-media">${media}</div>`:''}
    ${(n.links||[]).length?sec('Liens',n.links.map((l,i)=>`<div class="cell"><a class="body" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"><span>${esc(l.title||l.url.replace(/^https?:\/\/(www\.)?/,''))}</span><span class="fn">${esc(l.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</span></a><button type="button" class="link" data-act="brDelLink" data-id="${n.id}" data-i="${i}">Retirer</button></div>`).join(''),'','notile'):''}
    ${sec('Ajouter',`<div class="cell"><div class="foods br-add">
