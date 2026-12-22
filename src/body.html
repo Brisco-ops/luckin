@@ -872,7 +872,7 @@ function paintPrefs(){const s=st();
      <button class="cell tap link" data-act="pasteSheet">Coller une sauvegarde</button>
      <button class="cell tap link" data-act="brExport">Exporter mes notes (Apprentissage)</button>`,A.user?'Tes données sont sauvegardées dans ton compte et sur ce téléphone.':'Les données restent sur ce téléphone. Exporte-les chaque semaine.')}
   <h2 class="pf-grp">${T('Aide et légal','Help and legal')}</h2>
-  ${sec('',`<button type="button" class="cell tap link" data-act="guideOpen"><span class="body"><span>Guide de prise en main</span><span class="fn">Chaque section expliquée, étapes pour bien démarrer</span></span>${I.chev}</button>`+`<a class="cell tap" href="confidentialite.html${LANG==='en'?'?lang=en':''}" target="_blank" rel="noopener"><span class="body"><span>Conditions et confidentialité</span><span class="fn">Ce qui est enregistré, qui le voit, tes droits</span></span>${I.chev}</a>`)}
+  ${sec('',`<button type="button" class="cell tap link" data-act="guideOpen"><span class="body"><span>Guide de prise en main</span><span class="fn">Chaque section expliquée, étapes pour bien démarrer</span></span>${I.chev}</button>`+`<a class="cell tap" href="confidentialite.html?lang=${LANG==='en'?'en':'fr'}" target="_blank" rel="noopener"><span class="body"><span>Conditions et confidentialité</span><span class="fn">Ce qui est enregistré, qui le voit, tes droits</span></span>${I.chev}</a>`)}
   <h2 class="pf-grp">${T('Zone de danger','Danger zone')}</h2>
   ${sec('',`<button class="cell tap danger" data-act="askReset">Tout effacer</button>`,'Efface le journal de ce téléphone (pas ton compte en ligne). Pense à faire une sauvegarde avant.')}
   ${deleteSec()}</div>`}
@@ -3678,7 +3678,7 @@ function showGate(mode='signup',msg=''){const g=$('#gate');g.hidden=false;g.data
    </form>
    <button type="button" class="g-link" data-act="gateMode" data-m="${up?'login':'signup'}">${up?'J’ai déjà un compte':'Nouveau ? Créer un compte'}</button>
    <button type="button" class="g-link g-skip" data-act="gateSkip">Continuer sans compte</button>
-   <p class="g-priv">Tes données restent privées : personne d’autre ne les voit. Avec des amis, ils voient seulement ta régularité, jamais ton poids, tes repas ni tes finances. <a href="confidentialite.html${LANG==='en'?'?lang=en':''}" target="_blank" rel="noopener">Conditions et confidentialité</a></p></div>`}
+   <p class="g-priv">Tes données restent privées : personne d’autre ne les voit. Avec des amis, ils voient seulement ta régularité, jamais ton poids, tes repas ni tes finances. <a href="confidentialite.html?lang=${LANG==='en'?'en':'fr'}" target="_blank" rel="noopener">Conditions et confidentialité</a></p></div>`}
 function hideGate(){const g=$('#gate');g.hidden=true;g.innerHTML='';g.dataset.mode=''}
 const authErr=e=>{const m=String(e?.message||e||'');
   if(/invalid login/i.test(m))return 'E-mail ou mot de passe incorrect.';
