@@ -2046,5 +2046,11 @@
 "net du mois": "net of the month",
 "Tour de taille (facultatif)": "Waist (optional)",
 "nombril": "navel",
-"Tu peux fixer une limite de dépense sur le site.": "You can set a spending limit on the site."
+"Tu peux fixer une limite de dépense sur le site.": "You can set a spending limit on the site.",
+"Aucune candidature en cours.": "No application in progress.",
+"Pas encore de candidature : les statistiques apparaîtront ici.": "No applications yet: your statistics will appear here.",
+"Rien de prévu : ton loyer, tes abonnements, ton salaire…": "Nothing planned: your rent, subscriptions, salary…",
+"Aucun événement à venir": "No upcoming events",
+"Salons, masterclass, conférences : ajoute le prochain.": "Fairs, masterclasses, conferences: add the next one.",
+"Ton deuxième cerveau est vide : une idée, une lecture, une photo, un mémo vocal. Relie les notes avec [[Titre]].": "Your second brain is empty: an idea, a reading, a photo, a voice memo. Link notes with [[Title]]."
 }
