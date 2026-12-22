@@ -235,7 +235,7 @@
 "Bien joué !": "Well done!",
 "Bien lancé, continue": "Good start, keep going",
 "Bien-être": "Wellbeing",
-"Bilan de la semaine": "Weekly review",
+"Bilan de la semaine": "Sunday review",
 "Bilan enregistré": "Review saved",
 "Bloc": "Bouldering",
 "Boire et manger": "Food and drink",
@@ -2043,5 +2043,7 @@
 "messages": "messages",
 "liens": "links",
 "placements": "investments",
-"net du mois": "net of the month"
+"net du mois": "net of the month",
+"Tour de taille (facultatif)": "Waist (optional)",
+"nombril": "navel"
 }
