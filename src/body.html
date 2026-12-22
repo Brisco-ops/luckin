@@ -369,7 +369,7 @@ const U_EN={indice:'index',pas:'steps',portions:'servings',verres:'glasses',tass
 const fUnit=i=>i.u==='@mu'?(st().muscleUnit||'kg'):(LANG==='en'&&U_EN[i.u])||i.u||'';
 const fReq=w=>fInds(w).filter(i=>!i.opt&&i.t!=='step');
 function fField(i,v){
-  if(i.t==='num')return fieldNum(i.id,i.l,v,esc(fUnit(i)),i.ph||'');
+  if(i.t==='num')return fieldNum(i.id,i.l,v,esc(fUnit(i)),(LANG==='en'?(i.ph||'').replace(',','.'):i.ph)||'');
   if(i.t==='scale')return `<div class="cell block"><span>${i.l}${i.why?` <small class="fi-why">${i.why}</small>`:''}</span>${scale(i.id,1,5,v)}</div>`;
   if(i.t==='time')return `<label class="cell field" for="${i.id}"><span>${i.l}</span><input id="${i.id}" name="${i.id}" type="time" value="${esc(v||'')}"></label>`;
   if(i.t==='step')return `<div class="cell"><span class="body"><span>${i.l}</span>${i.u?`<span class="fn">${i.u}${i.why?' · '+i.why:''}</span>`:''}</span><div class="stepper"><button type="button" data-istep="${i.id}" data-d="-1" aria-label="Moins">−</button><output id="o-${i.id}">${v||0}</output><button type="button" data-istep="${i.id}" data-d="1" aria-label="Plus">+</button></div><input type="hidden" id="${i.id}" name="${i.id}" value="${v||0}"></div>`;
@@ -386,9 +386,9 @@ const strictDay=d=>d>=(st().strictFrom||'2000-01-01');
 const morningDone=d=>{if(!ritOn('m'))return false;if(strictDay(d))return morningFull(d);const m=peekDay(d).morning;return !!(m&&(m.weight!=null||m.sleepH!=null))};
 const eveningDone=d=>ritOn('s')&&(strictDay(d)?eveningFull(d):!!peekDay(d).evening?.done);
 /* « complet » (coche verte) : toutes les infos attendues sont remplies ; « commencé » sans être complet = cercle orange */
-function morningMissing(d){const m=peekDay(d).morning||{};return fReq('m').filter(i=>!fFilled(i,m[i.id])).map(i=>i.s||i.l.toLowerCase())}
+function morningMissing(d){const m=peekDay(d).morning||{};return fReq('m').filter(i=>!fFilled(i,m[i.id])).map(i=>tr(i.s||i.l.toLowerCase()))}
 function eveningMissing(d){const e=peekDay(d).evening||{},x=[];if(!ritOn('s'))return x;if(!e.done)x.push('fiche du soir');
-  fReq('s').filter(i=>!fFilled(i,e[i.id])).forEach(i=>x.push(i.s||i.l.toLowerCase()));return x}
+  fReq('s').filter(i=>!fFilled(i,e[i.id])).forEach(i=>x.push(tr(i.s||i.l.toLowerCase())));return x}
 function weeklyMissing(d){const w=db.weekly[d]||{},x=[];if(fOn('waist')&&w.waist==null)x.push('tour de taille');if(fOn('review')){if(!w.wins)x.push('victoires');if(!w.struggles)x.push('difficultés')}return x}
 const morningFull=d=>!morningMissing(d).length,eveningFull=d=>!eveningMissing(d).length,weeklyFull=d=>!weeklyMissing(d).length;
 const stateP=(full,started)=>full?state(true):started?'<span class="state part" aria-label="À compléter"></span>':state(false);
@@ -486,8 +486,8 @@ function barChart({days,vals,target,color='var(--tint)',h=130,fmtV=v=>fmt(v,0)})
 function formeDay(t){const D=peekDay(t),tt=totals(t),s=st(),m=D.morning,e=D.evening;
   const wo=workoutsOn(t),active=db.active&&db.workouts.find(w=>w.id===db.active.id),tpl=nextTemplate(),woS=fOn('cardio')?wo.filter(w=>w.kind!=='cardio'):wo;
   const mN=fReq('m').length,sN=1+fReq('s').length,mp=m&&mN?1-morningMissing(t).length/mN:0,ep=e?1-eveningMissing(t).length/sN:0;
-  const mFill=fInds('m').filter(i=>i.t==='num'&&m?.[i.id]!=null).slice(0,2).map(i=>fmt(m[i.id],i.id==='sleepH'||i.id==='weight'||i.id==='fat'?1:0)+' '+(i.id==='sleepH'?'h de sommeil':fUnit(i))),mDef=fInds('m').slice(0,2).map((i,k)=>k?i.s||i.l.toLowerCase():i.l).join(' et ');
-  const eFill=fInds('s').filter(i=>i.t==='num'&&e?.[i.id]!=null).slice(0,2).map(i=>fmt(e[i.id],i.id==='water'?1:0)+' '+fUnit(i)),eDef=fInds('s').slice(0,3).map(i=>i.s||i.l.toLowerCase()).join(', ');
+  const mFill=fInds('m').filter(i=>i.t==='num'&&m?.[i.id]!=null).slice(0,2).map(i=>fmt(m[i.id],i.id==='sleepH'||i.id==='weight'||i.id==='fat'?1:0)+' '+(i.id==='sleepH'?'h de sommeil':fUnit(i))),mDef=fInds('m').slice(0,2).map((i,k)=>k?tr(i.s||i.l.toLowerCase()):tr(i.l)).join(T(' et ',' and '));
+  const eFill=fInds('s').filter(i=>i.t==='num'&&e?.[i.id]!=null).slice(0,2).map(i=>fmt(e[i.id],i.id==='water'?1:0)+' '+fUnit(i)),eDef=fInds('s').slice(0,3).map(i=>tr(i.s||i.l.toLowerCase())).join(', ');
   const cw=fOn('cardio')?cardioWeek(t):null,ck=st().weekKm,cToday=wo.some(w=>w.kind==='cardio');
   const mealP=s.kcalTarget&&tt.kcal!=null?clamp(tt.kcal/s.kcalTarget):tt.n?Math.min(1,tt.n/3):0;
   const woOn=!!(active||woS.length||(fOn('strength')&&isTrainingDay(t)));
@@ -552,7 +552,7 @@ function fIndVal(i){const t=TODAY(),d7=Array.from({length:7},(_,k)=>addDays(t,-k
   if(i.w==='m'||i.w==='s'){const vals=d7.map(d=>{const D=peekDay(d),o=i.w==='m'?D.morning:D.evening;return o?.[i.id]}).filter(v=>v!=null&&v!=='');
     if(!vals.length)return 'Pas encore de valeur cette semaine';if(i.t==='time')return 'Dernière : '+vals[0];
     if(i.t==='pains')return d7.filter(d=>(peekDay(d).evening?.pains||[]).length).length+' jour(s) avec douleur sur 7';
-    const a=avg(vals.map(Number)),dec=i.t==='num'&&a<100?1:0;return i.t==='scale'?`Dernière : ${vals[0]}/5 · moyenne 7 j : ${fmt(a,1)}/5`:i.t==='step'?`Moyenne : ${fmt(a,1)} ${u} par jour`:`Dernière : ${fmt(+vals[0],dec)} ${u} · moyenne 7 j : ${fmt(a,dec)} ${u}`}
+    const a=avg(vals.map(Number)),dec=i.t==='num'&&a<100?1:0;return i.t==='scale'?T(`Dernière : ${vals[0]}/5 · moyenne 7 j : ${fmt(a,1)}/5`,`Last: ${vals[0]}/5 · 7-day average: ${fmt(a,1)}/5`):i.t==='step'?T(`Moyenne : ${fmt(a,1)} ${u} par jour`,`Average: ${fmt(a,1)} ${u} a day`):T(`Dernière : ${fmt(+vals[0],dec)} ${u} · moyenne 7 j : ${fmt(a,dec)} ${u}`,`Last: ${fmt(+vals[0],dec)} ${u} · 7-day average: ${fmt(a,dec)} ${u}`)}
   if(i.w==='h'){const w=Object.keys(db.weekly).sort().reverse().find(k=>i.id==='waist'?db.weekly[k].waist!=null:i.id==='review'?db.weekly[k].wins:db.weekly[k].hips!=null);return w?(i.id==='waist'?`${fmt(db.weekly[w].waist,1)} cm le ${fdate(w)}`:'Dernier bilan le '+fdate(w)):'Pas encore de bilan'}
   if(i.id==='meals'){const k=avg(d7.map(d=>totals(d).kcal).filter(v=>v!=null));return k!=null?`Moyenne 7 j : ${fmt(k,0)} kcal`:'Aucun repas noté cette semaine'}
   if(i.id==='cardio'){const c=cardioWeek(t);return `${fmt(c.km,1)} km cette semaine${st().weekKm?' / '+fmt(st().weekKm,0):''} · ${c.n} sortie${c.n>1?'s':''}`}
@@ -571,7 +571,7 @@ function vGoal(id){const G=fgList().find(x=>x.id===id);if(!G){S.goal=null;return
     fgInds(G).some(x=>['waist','measures','review'].includes(x))?`<button type="button" class="cell tap" data-act="weekly">${ico('ruler','#30B0C7')}<span class="body"><span>Bilan de la semaine</span><span class="fn">${esc(fIndVal(FIND.find(i=>i.id===(fgInds(G).includes('waist')?'waist':'review'))||FIND[0]))}</span></span>${I.chev}</button>`:''].filter(Boolean):[];
   return `<div class="gp">
    <button type="button" class="link gp-back" data-act="fGoalBack">‹ Forme</button>
-   <div class="fg-card gp-hero"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">${g&&G.text?esc(g.l):'Mon objectif'}${on?'':G.status==='done'?' · atteint':' · arrêté'}</span><b>${esc(fgTitle(G))}</b><small>${[G.target?T('Visé : ','Target: ')+esc(G.target):'',G.date?(g?.race?T('Course le ','Race on '):T('Échéance le ','Due '))+fdate(G.date):''].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0&&on?`<span class="fg-j"><b>${left}</b><small>${left===0?T('aujourd’hui','today'):T('jour'+(left>1?'s':''),'day'+(left>1?'s':''))}</small></span>`:''}</div>
+   <div class="fg-card gp-hero"><span class="fg-i">${I.target}</span><span class="fg-b"><span class="fg-k">${g&&G.text?esc(g.l):'Mon objectif'}${on?'':G.status==='done'?T(' · atteint',' · achieved'):T(' · arrêté',' · stopped')}</span><b>${esc(fgTitle(G))}</b><small>${[G.target?T('Visé : ','Target: ')+esc(G.target):'',G.date?(g?.race?T('Course le ','Race on '):T('Échéance le ','Due '))+fdate(G.date):''].filter(Boolean).join(' · ')}</small></span>${left!=null&&left>=0&&on?`<span class="fg-j"><b>${left}</b><small>${left===0?T('aujourd’hui','today'):T('jour'+(left>1?'s':''),'day'+(left>1?'s':''))}</small></span>`:''}</div>
    ${fill.length?`<form id="gpf" data-form="fgFill" data-id="${G.id}">
      ${grp('m')?sec('Au réveil',gpIds(grp('m'))):''}${grp('s')?sec('Le soir',gpIds(grp('s'))):''}
      <div class="gp-save"><button type="submit" class="btn-fill">Enregistrer</button><span class="fn">Va aussi dans ta fiche du réveil ou du soir et dans tes autres objectifs qui suivent le même indicateur.</span></div></form>`:''}
@@ -800,7 +800,7 @@ function fExtraStats(d14){const L=FIND.filter(i=>fOn(i.id)&&['rhr','hrv','fatigu
   const col={recup:'#FF375F',activite:'var(--tint)',nutri:'#30B0C7',bienetre:'#AF52DE'};
   return L.map(i=>{const vals=d14.map(d=>{const D=peekDay(d),o=i.w==='m'?D.morning:D.evening;return o?.[i.id]??null});if(!vals.some(v=>v!=null))return '';
     const a=avg(vals.filter(v=>v!=null));const when=i.w==='m'?'chaque matin':'chaque soir';
-    return sec(`${i.l}${fUnit(i)&&i.t!=='scale'?' ('+fUnit(i)+')':''}`,gsub(i.t==='scale'?`Ta note ${when}, de 1 (très peu) à 5 (beaucoup), sur les 14 derniers jours. Une barre = un jour.`:`Ce que tu as noté ${when}${fUnit(i)?' (en '+fUnit(i)+')':''}, sur les 14 derniers jours. Une barre = un jour.`)+barChart({days:d14,vals,color:col[i.fam]||'var(--tint)',fmtV:v=>fmt(v,i.t==='num'&&(i.id==='water')?1:0)}),`Moyenne sur 14 jours : ${fmt(a,1)}${i.t==='scale'?' / 5':' '+fUnit(i)}.`)}).join('')}
+    return sec(`${tr(i.l)}${fUnit(i)&&i.t!=='scale'?' ('+fUnit(i)+')':''}`,gsub(i.t==='scale'?T(`Ta note ${when}, de 1 (très peu) à 5 (beaucoup), sur les 14 derniers jours. Une barre = un jour.`,`Your rating ${i.w==='m'?'each morning':'each evening'}, from 1 (very little) to 5 (a lot), over the last 14 days. One bar = one day.`):T(`Ce que tu as noté ${when}${fUnit(i)?' (en '+fUnit(i)+')':''}, sur les 14 derniers jours. Une barre = un jour.`,`What you logged ${i.w==='m'?'each morning':'each evening'}${fUnit(i)?' (in '+fUnit(i)+')':''}, over the last 14 days. One bar = one day.`))+barChart({days:d14,vals,color:col[i.fam]||'var(--tint)',fmtV:v=>fmt(v,i.t==='num'&&(i.id==='water')?1:0)}),T(`Moyenne sur 14 jours : ${fmt(a,1)}${i.t==='scale'?' / 5':' '+fUnit(i)}.`,`14-day average: ${fmt(a,1)}${i.t==='scale'?' / 5':' '+fUnit(i)}.`))}).join('')}
 /* ================= views: settings ================= */
 const DAYS=LANG==='en'?['M','T','W','T','F','S','S']:['L','M','M','J','V','S','D'];
 function vSettings(){
@@ -1991,8 +1991,8 @@ document.addEventListener('click',ev=>{
    case 'fGoalView':fGoalView(id);break;
    case 'fGoalBack':S.goal=null;render({top:true});break;
    case 'fInds':fIndSheet();break;
-   case 'fgEnd':{const G=fgList().find(x=>x.id===id);if(!G)break;const done=el.dataset.how==='done';asheet(done?T(`« ${fgTitle(G)} » : objectif atteint ?`,`“${fgTitle(G)}”: goal achieved?`):T(`Mettre fin à « ${fgTitle(G)} » ?`,`End “${fgTitle(G)}”?`),[{label:done?'Oui, objectif atteint':'Mettre fin à l’objectif',act:'fgEndGo',danger:done?0:1,data:{id,how:el.dataset.how}}]);break}
-   case 'fgEndGo':{const G=fgList().find(x=>x.id===id);if(!G)break;G.status=el.dataset.how==='done'?'done':'stop';G.end=TODAY();fgSync();save();try{notifSync()}catch(e){}closeSheet();render();hud(G.status==='done'?'Bravo, objectif atteint !':'Objectif arrêté · tu peux en choisir un nouveau');break}
+   case 'fgEnd':{const G=fgList().find(x=>x.id===id);if(!G)break;const done=el.dataset.how==='done';asheet(done?T(`« ${fgTitle(G)} » : objectif atteint ?`,`“${fgTitle(G)}”: goal achieved?`):T(`Mettre fin à « ${fgTitle(G)} » ?`,`End “${fgTitle(G)}”?`),[{label:done?T('Oui, objectif atteint','Yes, goal achieved'):T('Mettre fin à l’objectif','End the goal'),act:'fgEndGo',danger:done?0:1,data:{id,how:el.dataset.how}}]);break}
+   case 'fgEndGo':{const G=fgList().find(x=>x.id===id);if(!G)break;G.status=el.dataset.how==='done'?'done':'stop';G.end=TODAY();fgSync();save();try{notifSync()}catch(e){}closeSheet();render();hud(G.status==='done'?T('Bravo, objectif atteint !','Well done, goal achieved!'):T('Objectif arrêté · tu peux en choisir un nouveau','Goal stopped · you can choose a new one'));break}
    case 'fgBack':{const G=fgList().find(x=>x.id===id);if(!G)break;if(fgOn().length>=FG_MAX){hud(`${FG_MAX} objectifs au plus : termine-en un d’abord`);break}G.status='on';delete G.end;fgSync();save();try{notifSync()}catch(e){}closeSheet();render();hud('Objectif repris');break}
    case 'pastMorning':morningSheet(el.dataset.d);break;
    case 'pastEvening':eveningSheet(el.dataset.d);break;
